@@ -282,7 +282,7 @@
     return new Promise(resolve => {
       const dlg = authDialog('<h3>' + esc(t(channel === "whatsapp" ? "auth.codeTitleWa" : "auth.codeTitle")) + '</h3><p class="muted">' + esc(t(channel === "whatsapp" ? "auth.codeHintWa" : "auth.codeHint", { phone: maskPhone(phone) })) + '</p>' +
         '<input class="auth-input auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="' + esc(t("auth.codeTitle")) + '">' +
-        '<p class="auth-error" hidden></p><div class="auth-actions"><button type="button" class="outline-button" data-x>' + esc(t("auth.cancel")) + '</button><button type="button" class="outline-button" data-again>' + esc(t("auth.resend")) + '</button>' + (other ? '<button type="button" class="outline-button" data-switch>' + esc(t(channel === "whatsapp" ? "auth.otherSms" : "auth.otherWa")) + '</button>' : "") + '</div>');
+        '<p class="auth-error" hidden></p><p class="muted auth-other">' + helpWaLink(phone) + '</p><div class="auth-actions"><button type="button" class="outline-button" data-x>' + esc(t("auth.cancel")) + '</button><button type="button" class="outline-button" data-again>' + esc(t("auth.resend")) + '</button>' + (other ? '<button type="button" class="outline-button" data-switch>' + esc(t(channel === "whatsapp" ? "auth.otherSms" : "auth.otherWa")) + '</button>' : "") + '</div>');
       const input = dlg.q("input"), err = dlg.q(".auth-error");
       const ctl = typeof AbortController === "function" ? new AbortController() : null;
       const done = v => { if (ctl) ctl.abort(); dlg.close(); resolve(v); };
@@ -307,6 +307,20 @@
       setTimeout(() => input.focus(), 50);
     });
   }
+  // Code did not arrive: a direct line to the Friends WhatsApp, so a member is never stuck at the door (T134).
+  const HELP_WA = "77010999592";
+  const helpWaUrl = phone => "https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("auth.helpMsg") + (phone || ""));
+  const helpWaLink = phone => '<a class="auth-help-wa" target="_blank" rel="noopener noreferrer" href="' + esc(helpWaUrl(phone)) + '">' + esc(t("auth.helpHint")) + "</a>";
+  function smsFailedDialog(phone) {
+    return new Promise(resolve => {
+      const dlg = authDialog("<h3>" + esc(t("auth.codeTitle")) + '</h3><p class="muted">' + esc(t("auth.helpFail")) + '</p><div class="auth-actions auth-actions-col">' +
+        '<a class="primary-button" data-wa target="_blank" rel="noopener noreferrer" href="' + esc(helpWaUrl(phone)) + '">' + esc(t("auth.helpBtn")) + "</a>" +
+        '<button type="button" class="outline-button" data-retry>' + esc(t("auth.helpRetry")) + '</button><button type="button" class="text-button" data-x>' + esc(t("auth.cancel")) + "</button></div>");
+      dlg.q("[data-wa]").addEventListener("click", () => { dlg.close(); resolve(false); });
+      dlg.q("[data-retry]").addEventListener("click", () => { dlg.close(); resolve(true); });
+      dlg.q("[data-x]").addEventListener("click", () => { dlg.close(); resolve(false); });
+    });
+  }
   async function ownLogin() {
     const ch = await ownChannels();
     let phone = null, channel = "sms";
@@ -320,6 +334,8 @@
         // a code was already sent less than a minute ago: go straight to entering it
         if (e.code === "sms_retry_later") { status(e.message); break; }
         if (e.code === "sms_daily_limit") { status(t(ch.whatsapp ? "error.sms_daily_limit_wa" : "error.sms_daily_limit"), true); continue; }
+        // SMS gateway refused or another send error: offer the WhatsApp line instead of a dead end.
+        if (e.code === "sms_failed" || e.status >= 500) { if (await smsFailedDialog(phone)) continue; return null; }
         throw e;
       }
     }
@@ -778,6 +794,8 @@
     let bdays = [], news = [];
     try { bdays = (await api("/v1/birthdays?days=7")).items || []; } catch { /* optional widget */ }
     try { news = (await api("/v1/announcements?kind=news&limit=3")).items || []; } catch { /* optional widget */ }
+    let biz = [];
+    try { biz = (await api("/v1/news?limit=5")).items || []; } catch { /* optional widget */ }
     let fbPending = [];
     try { fbPending = (await api("/v1/me/feedback-pending")).items || []; } catch { /* optional widget */ }
     let pulseHtml = "";
@@ -793,6 +811,8 @@
         esc(b.is_today ? t("birthdays.wish") : t("birthdays.inDays", { date: pad2(b.day) + "." + pad2(b.month), days: b.in_days })) + "</p></div></div>").join("") + "</section>" : "";
     const newsHtml = news.length ? '<div class="section-heading"><div><h2>' + esc(t("announcements.newsTitle")) + '</h2></div><button class="text-button" data-view="announcements">' + esc(t("announcements.all")) + '</button></div><div class="empty-panel">' +
       news.map(a => '<div class="list-row"><div><strong>' + (a.pinned ? ic("pin", "ic-inline") + " " : "") + esc(a.title) + "</strong><p>" + esc(a.body) + "</p><small>" + esc(date(a.created_at)) + "</small></div></div>").join("") + "</div>" : "";
+    const bizHtml = biz.length ? '<div class="section-heading"><div><h2>' + esc(t("news.bizTitle")) + '</h2></div></div><div class="empty-panel biz-news">' +
+      biz.map(a => '<a class="list-row" target="_blank" rel="noopener noreferrer" href="' + esc(a.url) + '"><div><strong>' + esc(a.title) + "</strong><small>" + esc(a.source) + (a.published_at ? " · " + esc(date(a.published_at)) : "") + "</small></div></a>").join("") + "</div>" : "";
     const due = (inv.items || []).find(i => i.status !== "paid");
     const recent = (n.items || []).map(x => '<div class="list-row"><div><strong>' + esc(x.title) + "</strong><p>" + esc(x.body) + "</p><small>" + esc(date(x.created_at)) + '</small></div><span class="pill">' + esc(x.read_at ? t("status.read") : t("status.new")) + "</span></div>").join("")
       || '<p class="muted">' + esc(t("notifications.empty")) + "</p>";
@@ -807,7 +827,7 @@
     content.innerHTML = freeBanner + cityCard + needsCard +
       '<div class="block-tiles">' + ["discounts"].map(v => '<button type="button" class="block-tile" data-view="' + v + '"><span class="block-ic" aria-hidden="true">' + BLOCK_ICONS[v] + "</span><strong>" + esc(t("blocks." + v + ".title")) + "</strong><small>" + esc(t("blocks." + v + ".text")) + "</small></button>").join("") + "</div>" +
       (due ? '<div class="stats-grid"><article class="stat-card"><span class="stat-icon green" aria-hidden="true">◇</span><p>' + esc(t("overview.invoicesDue")) + "</p><strong>" + esc(money(due.amount_kzt)) + "</strong><small>" + esc(due.invoice_number) + "</small></article></div>" : "") +
-      fbHtml + bdayHtml + newsHtml + installCard() +
+      fbHtml + bdayHtml + newsHtml + bizHtml + installCard() +
       '<div class="section-heading"><div><h2>' + esc(t("overview.hello", { name: p?.display_name || user?.email || t("overview.participant") })) + '</h2><p class="muted">' + esc(t("overview.helloText")) + '</p></div></div>' +
       ((n.items || []).length ? '<div class="section-heading"><div><h2>' + esc(t("overview.recent")) + '</h2></div></div><div class="empty-panel">' + recent + "</div>" : "");
     document.querySelector("#city-card")?.addEventListener("click", () => { memberCity = sum.my_city_id || ""; render("members"); });

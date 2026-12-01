@@ -13,6 +13,7 @@
       trialText: "Чтобы не потерять доступ к резидентам, мероприятиям и библиотеке, оформите подписку.",
       pay: "Оформить",
       giftTitle: "Подарите другу доступ в Friends",
+      hide: "Скрыть",
       giftText: "Друг получит пробный доступ по вашей ссылке. Когда он оплатит, вам добавятся бонусные месяцы.",
       share: "Поделиться ссылкой",
       copied: "Ссылка скопирована",
@@ -26,6 +27,7 @@
       trialText: "Резиденттерге, іс-шараларға және кітапханаға қолжетімділікті жоғалтпау үшін жазылымды рәсімдеңіз.",
       pay: "Рәсімдеу",
       giftTitle: "Досыңызға Friends қолжетімділігін сыйлаңыз",
+      hide: "Жасыру",
       giftText: "Досыңыз сіздің сілтемеңіз бойынша сынақ қолжетімділік алады. Ол төлегенде сізге бонус айлар қосылады.",
       share: "Сілтемемен бөлісу",
       copied: "Сілтеме көшірілді",
@@ -39,6 +41,7 @@
       trialText: "Subscribe to keep access to members, events and the library.",
       pay: "Subscribe",
       giftTitle: "Give a friend access to Friends",
+      hide: "Hide",
       giftText: "Your friend gets trial access through your link. When they pay, you get bonus months.",
       share: "Share link",
       copied: "Link copied",
@@ -145,11 +148,11 @@
         }
       }
       var link = r[2] && (r[2].link || (r[2].invite && r[2].invite.link));
-      if (acc && acc.paid && link) {
+      if (acc && acc.paid && link && !giftHidden()) {
         var ref = r[3] || {};
         var invited = ref.invited != null ? ref.invited : (ref.items ? ref.items.length : null);
         var paidN = ref.paid != null ? ref.paid : (ref.items ? ref.items.filter(function (x) { return x.paid || x.status === "paid"; }).length : null);
-        html += '<div class="card-cta partner-cta gp-card gp-gift">' +
+        html += '<div class="card-cta partner-cta gp-card gp-gift"><button type="button" class="gp-close" aria-label="' + escH(tr("hide")) + '" title="' + escH(tr("hide")) + '">&times;</button>' +
           "<div><strong>" + escH(tr("giftTitle")) + "</strong><p>" + escH(tr("giftText")) + "</p>" +
           (invited != null ? '<small class="muted gp-stats">' + escH(tr("stats", { inv: invited, paid: paidN || 0 })) + "</small>" : "") +
           '</div><button type="button" class="primary-button gp-share" data-link="' + escH(link) + '">' + escH(tr("share")) + "</button></div>";
@@ -162,7 +165,18 @@
     }, function () { busy = false; });
   }
 
+  var GIFT_KEY = "friends.gpGiftHiddenUntil";
+  function giftHidden() { try { return Number(localStorage.getItem(GIFT_KEY) || 0) > Date.now(); } catch (e) { return false; } }
+
   document.addEventListener("click", function (ev) {
+    var cl = ev.target.closest && ev.target.closest(".gp-close");
+    if (cl) {
+      try { localStorage.setItem(GIFT_KEY, String(Date.now() + 30 * 86400000)); } catch (e) {}
+      var card = cl.closest(".gp-card"), wrap = card && card.parentNode;
+      if (card) card.remove();
+      if (wrap && wrap.classList && wrap.classList.contains("gp-wrap") && !wrap.children.length) wrap.remove();
+      return;
+    }
     var pay = ev.target.closest && ev.target.closest(".gp-pay");
     if (pay) {
       var u = pay.getAttribute("data-pay");
@@ -191,7 +205,7 @@
     if (!c) return;
     var st = document.createElement("style");
     st.textContent = ".gp-wrap{display:grid;gap:12px;margin-bottom:16px}.gp-card{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}" +
-      ".gp-card p{margin:4px 0 0}.gp-card .primary-button{flex:0 0 auto}.gp-hot{outline:2px solid var(--accent,#3b82f6);outline-offset:-2px}" +
+      ".gp-card p{margin:4px 0 0}.gp-gift{position:relative;padding-right:44px}.gp-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:inherit;font-size:22px;line-height:32px;cursor:pointer;padding:0}.gp-close:hover{background:rgba(255,255,255,.24)}.gp-card .primary-button{flex:0 0 auto}.gp-hot{outline:2px solid var(--accent,#3b82f6);outline-offset:-2px}" +
       "@media (max-width:480px){.gp-card .primary-button{width:100%}}";
     document.head.appendChild(st);
     new MutationObserver(function () {

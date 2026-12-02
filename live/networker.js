@@ -224,8 +224,8 @@
   .fn-card{margin:16px 0;padding:18px;border-radius:16px;background:var(--surface,rgba(255,255,255,.04));border:1px solid var(--border,rgba(255,255,255,.1))}
   .fn-card h3{margin:0 0 4px;font-size:18px}.fn-card .fn-sub{margin:0 0 12px;opacity:.75;font-size:14px;line-height:1.4}
   .fn-row{display:flex;gap:8px}.fn-row input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--border,rgba(255,255,255,.18));background:transparent;color:inherit;font:inherit}
-  .fn-btn{padding:12px 16px;border-radius:12px;border:0;background:var(--accent,#2f6bff);color:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
-  .fn-btn.ghost{background:transparent;border:1px solid var(--accent,#2f6bff);color:var(--accent,#2f6bff)}
+  .fn-btn{padding:12px 16px;border-radius:12px;border:0;background:#1f56d6;color:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+  .fn-btn.ghost{background:transparent;border:1px solid #1f56d6;color:#1f56d6}
   .fn-btn[disabled]{opacity:.55;cursor:default}
   .fn-res{margin-top:12px}.fn-res .fn-h{font-size:13px;opacity:.7;margin:4px 0 8px}
   .fn-m{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border,rgba(255,255,255,.08))}

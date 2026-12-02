@@ -1628,7 +1628,11 @@
   // Real book covers (small copies kept next to the app); books without one keep the drawn cover.
   let coverManifest = null;
   async function loadCovers() {
-    if (!coverManifest) { try { coverManifest = await (await fetch("covers/manifest.json", { cache: "no-cache" })).json(); } catch { coverManifest = {}; } }
+    if (!coverManifest) {
+      const get = async u => { try { return await (await fetch(u, { cache: "no-cache" })).json(); } catch { return {}; } };
+      const [books, courses] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json")]);
+      coverManifest = Object.assign({}, courses, books);
+    }
     return coverManifest;
   }
   // Illustrated banners per category (art/<name>.jpg); a drawn gradient stays as the fallback.
@@ -1636,6 +1640,7 @@
   const artBanner = (name, cls) => ART.has(name) ? '<div class="course-cover art ' + (cls || "") + '" aria-hidden="true"><img src="art/' + name + '.jpg" alt="" loading="lazy" decoding="async"></div>' : "";
   function courseCover(c) {
     if (c.category === "books" && coverManifest && coverManifest[c.slug]) return '<div class="book-cover" aria-hidden="true"><img src="' + esc(coverManifest[c.slug]) + '" alt="" loading="lazy" decoding="async"></div>';
+    if (coverManifest && coverManifest[c.slug]) return '<div class="course-cover art" aria-hidden="true"><img src="' + esc(coverManifest[c.slug]) + '" alt="" loading="lazy" decoding="async"></div>';
     const art = artBanner(c.category in COVER ? c.category : "other"); if (art) return art;
     const [a, b, icon] = COVER[c.category] || COVER.other;
     let h = 0; for (const ch of String(c.slug)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -1664,6 +1669,7 @@
     const access = await api("/v1/learn/access");
     if (!access.access) return learnGuest(access);
     const d = await api("/v1/learn/courses");
+    await loadCovers();
     d.items = await sortVoicedFirst(scoped(d.items));
     const via = access.via === "employer" ? '<p class="demo-note">' + esc(t("learn.viaEmployer", { name: access.employer_name || t("admin.member") })) + "</p>" : "";
     const draw = () => {
@@ -3264,6 +3270,7 @@
   // ---------- Learning for non-members: catalog with locks and the AI academy ----------
   async function learnGuest(access) {
     const [d, prods] = await Promise.all([api("/v1/learn/courses"), api("/v1/learn/products").catch(() => ({ items: [] }))]);
+    await loadCovers();
     d.items = await sortVoicedFirst(scoped(d.items));
     const owned = new Set(access.tracks || []);
     const offer = (prods.items || []).map(pr => {

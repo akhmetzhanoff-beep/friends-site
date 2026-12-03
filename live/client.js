@@ -231,6 +231,23 @@
     dlg.q("[data-pw-x]").addEventListener("click", dlg.close);
     dlg.q("[data-pw-go]").addEventListener("click", () => dlg.close());
   }
+  /** Course paywall after the free lessons: the yearly learning pass or Friends membership (learning included). */
+  function paidSheet() {
+    if (document.querySelector(".paywall")) return;
+    trackSend({ view: "paywall-learn", hit: true });
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("learnPay.title")) + "</h3><p>" + esc(t("learnPay.text")) + '</p><div class="auth-actions auth-actions-col">' +
+      '<button type="button" class="primary-button" data-lp-all>' + esc(t("learnPay.all")) + "</button>" +
+      '<a class="outline-button" data-lp-friends href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("learnPay.friends")) + "</a>" +
+      '<button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
+    dlg.q("[data-lp-x]").addEventListener("click", dlg.close);
+    dlg.q("[data-lp-friends]").addEventListener("click", () => dlg.close());
+    dlg.q("[data-lp-all]").addEventListener("click", async () => {
+      dlg.close();
+      try { await api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }); status(t("academy.ordered")); }
+      catch (x) { if (x.code !== "product_already_owned") { status(x.message, true); return; } }
+      render("learn");
+    });
+  }
   const digitsOf = v => String(v).replace(/\D/g, "");
   function maskPhone(v) {
     let d = digitsOf(v);
@@ -1691,8 +1708,8 @@
   async function course() {
     if (!learnCourse) { active = "learn"; setHeading("learn"); return learn(); }
     const c = await api("/v1/learn/courses/" + encodeURIComponent(learnCourse));
-    const items = c.lessons.map((l, i) => '<li class="lesson-row"><button type="button" class="lesson-link" data-lesson="' + esc(l.id) + '"><span class="lesson-num' + (l.completed ? " done" : "") + '" aria-hidden="true">' + (l.completed ? "✓" : i + 1) + '</span><span><strong>' + esc(l.title) + "</strong><small>" +
-      esc(t("learn.minutes", { minutes: l.duration_min })) + (l.completed ? " · " + esc(t("learn.done")) : "") + "</small></span></button></li>").join("");
+    const items = c.lessons.map((l, i) => '<li class="lesson-row' + (l.locked ? " locked" : "") + '"><button type="button" class="lesson-link" data-lesson="' + esc(l.id) + '"' + (l.locked ? ' data-locked="' + esc(l.locked) + '"' : "") + '><span class="lesson-num' + (l.completed ? " done" : "") + '" aria-hidden="true">' + (l.completed ? "✓" : l.locked ? ic("lock") : i + 1) + '</span><span><strong>' + esc(l.title) + "</strong><small>" +
+      esc(t("learn.minutes", { minutes: l.duration_min })) + (l.completed ? " · " + esc(t("learn.done")) : "") + (l.locked ? " · " + esc(t("learn.locked." + l.locked)) : "") + "</small></span></button></li>").join("");
     content.innerHTML =
       panel(c.title, c.description || "", progressBar(c.completed_count, c.lesson_count) + '<ol class="lesson-list">' + items + "</ol>");
     if (c.lesson_count && c.completed_count >= c.lesson_count) {
@@ -1700,7 +1717,12 @@
       box.innerHTML = '<div class="card-cta"><div><strong>' + esc(t("cert.ctaTitle")) + "</strong><p>" + esc(t("cert.ctaText")) + '</p></div><button type="button" class="primary-button" data-view="certificate">' + esc(t("cert.open")) + "</button></div>";
       content.insertBefore(box.firstChild, content.children[1] || null);
     }
-    content.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => { learnLesson = b.dataset.lesson; render("lesson"); }));
+    if (c.preview) content.insertAdjacentHTML("afterbegin", '<p class="app-status dev-note" role="note">' + esc(t("learn.previewBanner", { n: c.free_lessons || 2 })) + "</p>");
+    content.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.locked === "exam") return status(t("learn.locked.examHint"), true);
+      if (b.dataset.locked === "paid") return paidSheet();
+      learnLesson = b.dataset.lesson; render("lesson");
+    }));
     if (/^book-/.test(String(c.slug))) { await loadCovers(); const cv = coverManifest[c.slug]; if (cv) { const box = document.createElement("div"); box.className = "book-cover big"; box.innerHTML = '<img src="' + esc(cv) + '" alt="' + esc(c.title) + '">'; content.insertBefore(box, content.firstChild); } }
     addBookAudio(c);
   }
@@ -1863,7 +1885,13 @@
 
   async function lesson() {
     if (!learnLesson) { active = "learn"; setHeading("learn"); return learn(); }
-    const l = await api("/v1/learn/lessons/" + encodeURIComponent(learnLesson));
+    let l;
+    try { l = await api("/v1/learn/lessons/" + encodeURIComponent(learnLesson)); }
+    catch (x) {
+      if (x.code === "lesson_locked_exam") { status(t("learn.locked.examHint"), true); return course(); }
+      if (x.code === "learning_access_required") { paidSheet(); return course(); }
+      throw x;
+    }
     learnCourse = l.course_slug;
     const takeaways = (l.takeaways || []).length ? '<section class="lesson-box"><h3>' + esc(t("learn.takeaways")) + "</h3><ul>" + l.takeaways.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>" : "";
     const task = l.assignment ? '<section class="lesson-box task-box"><h3>' + esc(t("learn.assignment")) + "</h3><p>" + esc(l.assignment) + "</p></section>" : "";
@@ -3331,7 +3359,8 @@
     const list = d.items.filter(catalogMatch);
     const cards = list.map(c => '<article class="invoice-card course-card' + (c.locked ? " locked" : "") + '">' + courseCover(c) + '<div class="invoice-top"><div><span class="pill">' + esc(I18N.label("courseCategory", c.category)) + "</span>" + (I18N.getLocale() === "kk" && !c.translated ? ' <span class="pill muted-pill">' + esc(t("learn.ruOnly")) + "</span>" : "") + (c.is_free ? ' <span class="pill free-pill">' + esc(t("academy.free")) + "</span>" : "") + "<h3>" + (c.locked ? ic("lock", "ic-inline") + " " : "") + esc(c.title) + '</h3><small>' +
       esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + "</small></div></div><p>" + esc(c.description || "") + "</p>" +
-      (c.locked ? '<p class="muted">' + esc(t(c.track ? "academy.lockedTrack" : "academy.lockedMembers")) + "</p>" : progressBar(c.completed_count, c.lesson_count) + '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? "learn.continue" : "learn.start")) + "</button></div>") + "</article>").join("");
+      (c.locked && c.preview ? '<p class="muted">' + esc(t("learn.previewNote", { n: d.free_lessons || 2 })) + '</p><div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t("learn.previewStart")) + "</button></div>"
+      : c.locked ? '<p class="muted">' + esc(t(c.track ? "academy.lockedTrack" : "academy.lockedMembers")) + "</p>" : progressBar(c.completed_count, c.lesson_count) + '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? "learn.continue" : "learn.start")) + "</button></div>") + "</article>").join("");
     content.innerHTML = offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
       (catalogScope === "books" ? artBanner("books", "hero") : testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
       panel(t("learn.noAccessTitle"), t("learn.noAccessText"), joinForm());

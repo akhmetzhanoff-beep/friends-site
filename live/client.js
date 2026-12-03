@@ -822,9 +822,11 @@
       NEED_TOPICS.map(k => '<label class="needs-chip"><input type="checkbox" name="topic" value="' + k + '"><span>' + esc(t("needs.topic." + k)) + "</span></label>").join("") + '</div><input name="note" maxlength="300" placeholder="' + esc(t("needs.note")) + '"><div class="receipt-actions"><button class="primary-button">' + esc(t("needs.save")) + '</button><button type="button" class="text-button" id="needs-skip">' + esc(t("needs.later")) + "</button></div></form></section>" : "";
     let sum = null; try { sum = await api("/v1/members/summary"); } catch { /* optional */ }
     const cityCard = sum && sum.my_city && sum.in_my_city > 0 ? '<button type="button" class="city-card" id="city-card"><b>' + esc(t("members.inCity", { n: sum.in_my_city, city: sum.my_city })) + "</b><small>" + esc(t("members.inCityHint", { total: sum.total })) + "</small></button>" : "";
+    let pv = null; try { pv = await api("/v1/me/profile-views"); } catch { /* optional */ }
+    const viewsCard = pv && pv.week > 0 ? '<button type="button" class="city-card views-card" data-view="my-card"><b>' + esc(t("views.week", { n: pv.week })) + "</b><small>" + esc(t("views.hint")) + "</small></button>" : "";
     const entO = await entitlements();
     const freeBanner = entO.free_tier_limits && !entO.paid ? '<section class="free-banner"><div><b>' + esc(t("pay.freeTitle")) + "</b><p>" + esc(t("pay.freeText")) + " " + esc(t("pay.guarantee")) + "</p></div>" + payButton() + "</section>" : "";
-    content.innerHTML = freeBanner + cityCard + needsCard +
+    content.innerHTML = freeBanner + viewsCard + cityCard + needsCard +
       '<div class="block-tiles">' + ["discounts"].map(v => '<button type="button" class="block-tile" data-view="' + v + '"><span class="block-ic" aria-hidden="true">' + BLOCK_ICONS[v] + "</span><strong>" + esc(t("blocks." + v + ".title")) + "</strong><small>" + esc(t("blocks." + v + ".text")) + "</small></button>").join("") + "</div>" +
       (due ? '<div class="stats-grid"><article class="stat-card"><span class="stat-icon green" aria-hidden="true">◇</span><p>' + esc(t("overview.invoicesDue")) + "</p><strong>" + esc(money(due.amount_kzt)) + "</strong><small>" + esc(due.invoice_number) + "</small></article></div>" : "") +
       fbHtml + bdayHtml + newsHtml + bizHtml + installCard() +
@@ -1241,6 +1243,7 @@
       const target = document.querySelector("#admin-event-list");
       target.innerHTML = d.items.length
         ? d.items.map(x => '<article class="invoice-card"><div class="invoice-top"><div><h3>' + esc(x.title) + "</h3><small>" + esc(date(x.starts_at)) + '</small></div><span class="pill">' + esc(I18N.label("eventStatus", x.status)) + '</span></div><p class="muted">' + esc(t("eventsAdmin.registrations", { count: Number(x.registered_count || 0) })) + '</p><div class="receipt-actions">' +
+          (x.status === "published" && Math.abs(new Date(x.starts_at) - Date.now()) < 86400000 ? '<button class="primary-button" data-checkin-event="' + esc(x.id) + '">' + esc(t("checkinQr.open")) + "</button>" : "") +
           (x.status === "published" && new Date(x.starts_at) > new Date() ? '<button class="primary-button" data-invite-event="' + esc(x.id) + '">' + esc(t("invite.send")) + '</button><button class="outline-button" data-rsvp-event="' + esc(x.id) + '">' + esc(t("invite.rsvp")) + "</button>" : "") +
           (x.status !== "published" ? '<button class="primary-button" data-publish="' + esc(x.id) + '">' + esc(t("eventsAdmin.publish")) + "</button>" : '<button class="outline-button" data-cancel-publish="' + esc(x.id) + '">' + esc(t("eventsAdmin.unpublish")) + "</button>") + "</div></article>").join("")
         : '<p class="muted">' + esc(t("eventsAdmin.empty")) + "</p>";
@@ -1248,6 +1251,7 @@
       target.querySelectorAll("[data-invite-event]").forEach(b => b.addEventListener("click", async () => {
         try { const r = await api("/v1/admin/events/" + encodeURIComponent(b.dataset.inviteEvent) + "/invite", { method: "POST", body: JSON.stringify({}) }); status(t("invite.sent", { n: r.sent, wa: r.whatsapp })); } catch (e) { status(e.message, true); }
       }));
+      target.querySelectorAll("[data-checkin-event]").forEach(b => b.addEventListener("click", () => eventCheckinForm(b.closest("article"), b.dataset.checkinEvent)));
       target.querySelectorAll("[data-rsvp-event]").forEach(b => b.addEventListener("click", async () => {
         try {
           const r = await api("/v1/admin/events/" + encodeURIComponent(b.dataset.rsvpEvent) + "/rsvp");
@@ -2132,6 +2136,47 @@
     content.querySelectorAll("[data-redeem]").forEach(b => b.addEventListener("click", () => redeemForm(b.dataset.redeem, b.dataset.name)));
   }
 
+  // Scans a Friends card QR («FRIENDS:CODE») with the camera; resolves to the code or null.
+  async function scanFriendsQr(video) {
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      video.srcObject = stream; video.hidden = false; await video.play();
+      const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+      const started = Date.now();
+      while (Date.now() - started < 30000 && document.body.contains(video)) {
+        const codes = await detector.detect(video).catch(() => []);
+        const raw = codes.map(x => x.rawValue).find(v => /^FRIENDS:/.test(v || ""));
+        if (raw) return raw.slice(8);
+        await new Promise(r => setTimeout(r, 250));
+      }
+      return null;
+    } finally { if (stream) stream.getTracks().forEach(tr => tr.stop()); video.hidden = true; }
+  }
+
+  // QR check-in at an event: the resident shows «Моя карта Friends», staff scan it here.
+  function eventCheckinForm(article, eventId) {
+    article.querySelector(".checkin-qr")?.remove();
+    const canScan = "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    const box = document.createElement("form");
+    box.className = "app-form checkin-qr";
+    box.innerHTML = '<p class="muted">' + esc(t("checkinQr.text")) + "</p>" + field(t("partner.code"), "code", "", "text", 'required minlength="6" maxlength="16" autocomplete="off" autocapitalize="characters"') +
+      (canScan ? '<button type="button" class="outline-button" data-scan>' + esc(t("partner.scan")) + '</button><video playsinline muted hidden></video>' : "") +
+      '<button class="primary-button">' + esc(t("checkinQr.mark")) + '</button><div class="checkin-result" aria-live="polite"></div>';
+    article.appendChild(box);
+    const submit = async code => {
+      try {
+        const r = await api("/v1/admin/events/" + encodeURIComponent(eventId) + "/checkin", { method: "POST", body: JSON.stringify({ code: String(code).replace(/^FRIENDS:/i, "").trim() }) });
+        box.querySelector(".checkin-result").innerHTML = '<p class="demo-note">' + esc(t(r.already ? "checkinQr.already" : r.registered ? "checkinQr.done" : "checkinQr.doneWalkIn", { name: r.name || t("admin.member"), n: r.attended })) + "</p>";
+        box.elements.code.value = "";
+      } catch (x) { status(x.code === "card_code_invalid" ? t("checkinQr.badCode") : x.code === "event_not_today" ? t("checkinQr.notToday") : x.message, true); }
+    };
+    if (canScan) box.querySelector("[data-scan]").addEventListener("click", async () => {
+      try { const code = await scanFriendsQr(box.querySelector("video")); if (code) await submit(code); } catch { status(t("partner.scanFailed"), true); }
+    });
+    box.addEventListener("submit", e => { e.preventDefault(); submit(box.elements.code.value); });
+  }
+
   function redeemForm(offerId, title) {
     const box = document.querySelector("#redeem-box");
     const canScan = "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
@@ -2669,7 +2714,7 @@
     const tabs = [["report", BIZ_CAN.money(r)], ["clock", true], ["sales", true], ["expenses", BIZ_CAN.expenses(r)], ["money", mgr], ["calendar", mgr], ["pnl", mgr], ["balance", mgr], ["payroll", true], ["timesheet", mgr], ["tasks", true], ["finance", BIZ_CAN.expenses(r)], ["team", true], ["feedback", true]].filter(x => x[1]).map(x => x[0]);
     if (!tabs.includes(bizTab)) bizTab = tabs[0];
     const picker = bizList.length > 1 ? '<label class="field biz-picker"><span>' + esc(t("biz.workspace")) + '</span><select id="biz-ws">' + bizList.map(w => option(w.id, w.name, w.id === bizWs.id)).join("") + "</select></label>" : "";
-    content.innerHTML = '<div class="biz-head"><div><p class="eyebrow">' + esc(I18N.label("bizRole", r)) + "</p><h2>" + esc(bizWs.name) + "</h2></div>" + picker + "</div>" +
+    content.innerHTML = crmDevNote() + '<div class="biz-head"><div><p class="eyebrow">' + esc(I18N.label("bizRole", r)) + "</p><h2>" + esc(bizWs.name) + "</h2></div>" + picker + "</div>" +
       '<div class="chip-tabs biz-tabs" role="tablist" aria-label="' + esc(t("biz.sections")) + '">' + tabs.map(x => '<button type="button" role="tab" class="chip-tab' + (x === bizTab ? " active" : "") + '" aria-selected="' + (x === bizTab) + '" data-biz-tab="' + x + '">' + esc(t("biz.tab." + x)) + "</button>").join("") + '</div><div id="biz-body"><div class="loading-panel">' + esc(t("common.loading")) + "</div></div>";
     content.querySelectorAll("[data-biz-tab]").forEach(b => b.addEventListener("click", () => { bizTab = b.dataset.bizTab; business().catch(x => status(x.message, true)); }));
     const sel = document.querySelector("#biz-ws");
@@ -2678,8 +2723,9 @@
   }
   const bizBody = html => { document.querySelector("#biz-body").innerHTML = html; return document.querySelector("#biz-body"); };
 
+  const crmDevNote = () => '<p class="app-status dev-note" role="note"><span class="pill dev-pill">' + esc(t("crm.dev")) + "</span> " + esc(t("crm.devNote")) + "</p>";
   function bizStart() {
-    content.innerHTML = panel(t("biz.startTitle"), t("biz.startText"),
+    content.innerHTML = crmDevNote() + panel(t("biz.startTitle"), t("biz.startText"),
         '<ul class="biz-features">' + ["report", "team", "tasks", "feedback"].map(k => "<li>" + esc(t("biz.feature." + k)) + "</li>").join("") + "</ul>" +
         '<form id="biz-create" class="app-form">' + field(t("biz.name"), "name", "", "text", 'required minlength="2" maxlength="160"') + '<button class="primary-button">' + esc(t("biz.create")) + "</button></form>") +
       panel(t("biz.joinTitle"), t("biz.joinText"), '<form id="biz-join" class="app-form">' + field(t("biz.code"), "code", "", "text", 'required minlength="6" maxlength="20" autocomplete="off" autocapitalize="characters"') + '<button class="outline-button">' + esc(t("biz.join")) + "</button></form>");
@@ -3579,7 +3625,7 @@
     const hasPartner = APP === "admin" ? false : await api("/v1/me/partner").then(() => true, () => false);
     const listed = new Set(ME_GROUPS.flatMap(g => g[1].map(x => x[0])).concat(["overview", "business", "card", "learn", "me", "services", "events", "experts", "members", "announcements", "tests", "deals", "discounts", "partner", "messages"].concat(Object.values(BLOCK_TABS).flat()))); // views reachable through a block tab are not repeated under "More"
     const extra = [...document.querySelectorAll(".sidebar nav .nav-item[data-view]:not([hidden]), .sidebar nav a[data-crm-link]")].filter(el => !listed.has(el.dataset.view) && !(APP === "pilot" && el.hasAttribute("data-admin-item")));
-    const row = (view, icon, label) => '<button type="button" class="me-row" data-view="' + view + '"><span class="me-ic">' + ic(icon) + "</span><span>" + esc(t(label || "nav." + view)) + '</span><span class="me-go">' + ic("chevron") + "</span></button>";
+    const row = (view, icon, label) => '<button type="button" class="me-row" data-view="' + view + '"><span class="me-ic">' + ic(icon) + "</span><span>" + esc(t(label || "nav." + view)) + (view === "business" ? ' <span class="pill dev-pill">' + esc(t("crm.dev")) + "</span>" : "") + '</span><span class="me-go">' + ic("chevron") + "</span></button>";
     const name = profile?.display_name || user?.email || "";
     const sub = !m ? t("settings.subNone") : m.active ? (m.ends_at ? t("me.subUntil", { date: day(m.ends_at) }) : t("settings.subActive")) : t("settings.subExpired", { date: m.ends_at ? day(m.ends_at) : "—" });
     content.innerHTML = '<section class="me-head"><div class="member-avatar big" aria-hidden="true">' + esc((name || "?").slice(0, 1).toUpperCase()) + '</div><div><h2>' + esc(name) + '</h2><p class="muted">' + esc(user?.email || "") + '</p><span class="pill">' + esc(sub) + "</span></div></section>" +

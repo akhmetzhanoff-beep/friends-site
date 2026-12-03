@@ -114,5 +114,9 @@
  "book-deep-work": {
   "file": "audio/book-deep-work.mp3",
   "seconds": 71
+ },
+ "book-antifragile-taleb": {
+  "file": "audio/book-antifragile-taleb.mp3",
+  "seconds": 551
  }
 }

@@ -28,6 +28,20 @@
 
   const TXT = {
     ru: {
+      inTitle: "Вас хотят познакомить",
+      inSub: "Знакомство откроется, только если вы нажмёте «Да». Контакты до этого никому не показываются.",
+      looks: "ищет",
+      yes: "Да, познакомиться",
+      no: "Нет",
+      opened: "Знакомство открыто. Диалог в сообщениях.",
+      openChat: "Открыть диалог",
+      declined: "Хорошо, запрос закрыт. Человек не узнает причину.",
+      outTitle: "Ваши запросы на знакомство",
+      stPending: "ждёт ответа",
+      stAccepted: "согласен(на)",
+      stClosed: "закрыт",
+      already: "Вы уже отправили запрос этому резиденту. Дождитесь ответа.",
+      limit: "На сегодня запросов достаточно. Завтра можно отправить ещё.",
       title: "Кого ищете в Friends?",
       sub: "Напишите, кто нужен. Подберём резидентов и познакомим, если обе стороны согласны.",
       ph: "Например: поставщик упаковки, юрист по ТОО, маркетолог в Алматы",
@@ -45,6 +59,20 @@
       msgPost: "Ищу в Friends: «{q}». Подходящего резидента в поиске не нашлось, прошу помочь."
     },
     kk: {
+      inTitle: "Сізді таныстырғысы келеді",
+      inSub: "Таныстық тек «Иә» бассаңыз ашылады. Оған дейін байланыс ешкімге көрсетілмейді.",
+      looks: "іздейді",
+      yes: "Иә, танысу",
+      no: "Жоқ",
+      opened: "Таныстық ашылды. Сұхбат хабарламаларда.",
+      openChat: "Сұхбатты ашу",
+      declined: "Жақсы, сұрау жабылды. Адам себебін білмейді.",
+      outTitle: "Таныстыру сұрауларыңыз",
+      stPending: "жауап күтуде",
+      stAccepted: "келісті",
+      stClosed: "жабық",
+      already: "Бұл резидентке сұрау жібердіңіз. Жауабын күтіңіз.",
+      limit: "Бүгінге сұрау жеткілікті. Ертең тағы жіберуге болады.",
       title: "Friends-тен кімді іздейсіз?",
       sub: "Кім керек екенін жазыңыз. Резиденттерді таңдап, екі жақ келіссе таныстырамыз.",
       ph: "Мысалы: қаптама жеткізушісі, ЖШС бойынша заңгер, Алматыдағы маркетолог",
@@ -62,6 +90,20 @@
       msgPost: "Friends-тен іздеймін: «{q}». Іздеуде сай резидент табылмады, көмектесуіңізді сұраймын."
     },
     en: {
+      inTitle: "Someone wants to meet you",
+      inSub: "The intro opens only if you tap Yes. Until then no contacts are shown to anyone.",
+      looks: "is looking for",
+      yes: "Yes, introduce us",
+      no: "No",
+      opened: "Intro opened. The dialogue is in Messages.",
+      openChat: "Open dialogue",
+      declined: "OK, the request is closed. The person will not see a reason.",
+      outTitle: "Your intro requests",
+      stPending: "waiting",
+      stAccepted: "agreed",
+      stClosed: "closed",
+      already: "You have already asked this resident. Please wait for the answer.",
+      limit: "That is enough requests for today. You can send more tomorrow.",
       title: "Who are you looking for in Friends?",
       sub: "Tell us who you need. We match residents and introduce you when both sides agree.",
       ph: "E.g. packaging supplier, company lawyer, marketer in Almaty",
@@ -214,7 +256,11 @@
     try { // сервер с двойным согласием (BACKEND.md)
       await api("/v1/intros", { method: "POST", body: JSON.stringify({ to_user_id: idOf(m), request: q }) });
       return;
-    } catch (e) { if (e.status && e.status !== 404 && e.status !== 405) throw e; }
+    } catch (e) {
+      if (e.status === 409) { const x = Error("already"); x.note = T("already"); throw x; }
+      if (e.status === 429) { const x = Error("limit"); x.note = T("limit"); throw x; }
+      if (e.status && e.status !== 404 && e.status !== 405) throw e;
+    }
     await supportMessage(fill(T("msgIntro"), { name: nameOf(m), id: idOf(m), q }));
   }
   const track = (view, extra) => { try { window.dispatchEvent(new CustomEvent("friends:networker", { detail: { view, ...extra } })); } catch { /* old browsers */ } };
@@ -233,8 +279,9 @@
   .fn-av img{width:100%;height:100%;object-fit:cover}
   .fn-i{flex:1;min-width:0}.fn-i b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .fn-i small{display:block;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fn-acts{display:flex;gap:8px;flex-wrap:wrap}.fn-in{border-color:#1f56d6}.fn-in .fn-i small{white-space:normal}:root:not([data-theme="light"]) .fn-btn.ghost{color:#8fb0ff;border-color:#4d7cf0}
   .fn-note{margin-top:10px;font-size:14px;opacity:.85}.fn-m .fn-ok{flex-basis:100%;margin:6px 0 0}
-  @media(max-width:480px){.fn-m{flex-wrap:wrap}.fn-m .fn-btn{width:100%}}`;
+  @media(max-width:480px){.fn-m{flex-wrap:wrap}.fn-m .fn-btn{width:100%}.fn-acts{flex-basis:100%}.fn-acts .fn-btn{flex:1;width:auto}}`;
 
   function injectCss() {
     if (document.getElementById("fn-css")) return;
@@ -284,7 +331,7 @@
         res.querySelectorAll("[data-fn-ask]").forEach(b => b.addEventListener("click", async () => {
           const x = top[Number(b.dataset.fnAsk)]; b.disabled = true;
           try { await askIntro(x.m, q); b.insertAdjacentHTML("afterend", `<p class="fn-note fn-ok">${esc(T("sent"))}</p>`); b.remove(); track("ask", { q, to: idOf(x.m) }); }
-          catch { b.disabled = false; b.insertAdjacentHTML("afterend", `<p class="fn-note">${esc(T("err"))}</p>`); }
+          catch (er) { b.disabled = !!er.note; b.insertAdjacentHTML("afterend", `<p class="fn-note">${esc(er.note || T("err"))}</p>`); }
         }));
       } catch {
         res.innerHTML = `<p class="fn-note">${esc(T("err"))}</p>`;
@@ -296,14 +343,83 @@
     else host.insertAdjacentElement("afterbegin", card);
   }
 
+
+  /* ---------- входящие знакомства: «Да» / «Нет» (двойное согласие, /v1/intros) ---------- */
+  let introsCache = null, introsLoading = null;
+  async function intros(force) {
+    if (!force && introsCache && Date.now() - introsCache.at < 60000) return introsCache.v;
+    if (introsLoading) return introsLoading;
+    introsLoading = api("/v1/intros").then(v => { introsCache = { at: Date.now(), v }; return v; }).catch(() => ({ incoming: [], outgoing: [] })).finally(() => { introsLoading = null; });
+    return introsLoading;
+  }
+  const focusIntro = (() => { try { const v = new URLSearchParams(location.search).get("intro"); return v && /^[0-9a-f-]{36}$/i.test(v) ? v : null; } catch { return null; } })();
+  const openChat = room => { if (window.FriendsOpenChat) window.FriendsOpenChat(room); else document.querySelector('[data-view="messages"]')?.click(); };
+
+  function renderInbox(host, d, anchor) {
+    const inc = d.incoming || [], out = (d.outgoing || []).filter(o => o.status === "accepted" && o.room_id && Date.now() - new Date(o.answered_at || o.created_at).getTime() < 7 * 864e5);
+    if (!inc.length && !out.length) return;
+    const card = document.createElement("section");
+    card.className = "fn-card fn-in"; card.id = "fn-in"; card.dataset.loc = locale();
+    const rows = inc.map(i => {
+      const line = [i.headline, i.city].filter(Boolean).join(" · ");
+      return `<div class="fn-m" data-fn-in="${esc(i.id)}"${i.id === focusIntro ? ' tabindex="-1"' : ""}>${avatar({ name: i.name, avatar_url: i.avatar_url })}<div class="fn-i"><b>${esc(i.name)}</b>${line ? `<small>${esc(line)}</small>` : ""}<small>${esc(T("looks"))}: «${esc(i.request)}»</small></div><div class="fn-acts"><button class="fn-btn" type="button" data-fn-yes>${esc(T("yes"))}</button><button class="fn-btn ghost" type="button" data-fn-no>${esc(T("no"))}</button></div></div>`;
+    }).join("");
+    const done = out.map(o => `<div class="fn-m"><div class="fn-i"><b>${esc(o.name)}</b><small>${esc(T("stAccepted"))}: «${esc(o.request)}»</small></div><button class="fn-btn ghost" type="button" data-fn-chat="${esc(o.room_id)}">${esc(T("openChat"))}</button></div>`).join("");
+    card.innerHTML = (inc.length ? `<h3>${esc(T("inTitle"))}</h3><p class="fn-sub">${esc(T("inSub"))}</p>${rows}` : "") + (done ? `${inc.length ? "" : `<h3>${esc(T("outTitle"))}</h3>`}${done}` : "");
+    card.querySelectorAll("[data-fn-chat]").forEach(b => b.addEventListener("click", () => openChat(b.dataset.fnChat)));
+    card.querySelectorAll("[data-fn-in]").forEach(row => {
+      const id = row.dataset.fnIn;
+      const answer = async accept => {
+        row.querySelectorAll("button").forEach(b => { b.disabled = true; });
+        try {
+          const r = await api("/v1/intros/" + encodeURIComponent(id) + "/answer", { method: "POST", body: JSON.stringify({ accept }) });
+          introsCache = null; track(accept ? "intro_yes" : "intro_no", { id });
+          const acts = row.querySelector(".fn-acts");
+          if (accept && r.room_id) { acts.innerHTML = `<p class="fn-note fn-ok">${esc(T("opened"))}</p><button class="fn-btn" type="button">${esc(T("openChat"))}</button>`; acts.querySelector("button").addEventListener("click", () => openChat(r.room_id)); }
+          else acts.innerHTML = `<p class="fn-note fn-ok">${esc(T("declined"))}</p>`;
+        } catch { row.querySelectorAll("button").forEach(b => { b.disabled = false; }); row.insertAdjacentHTML("beforeend", `<p class="fn-note">${esc(T("err"))}</p>`); }
+      };
+      row.querySelector("[data-fn-yes]").addEventListener("click", () => answer(true));
+      row.querySelector("[data-fn-no]").addEventListener("click", () => answer(false));
+    });
+    card.querySelectorAll(".fn-av img").forEach(img => { const fb = () => { const p = img.parentNode; if (p) p.textContent = p.dataset.init || "F"; }; if (img.complete && !img.naturalWidth) fb(); else img.addEventListener("error", fb); });
+    if (anchor && anchor.parentNode === host) anchor.insertAdjacentElement("afterend", card); else host.insertAdjacentElement("afterbegin", card);
+    const f = focusIntro && card.querySelector(`[data-fn-in="${focusIntro}"]`);
+    if (f && !window.__fnFocused) { window.__fnFocused = true; f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); }
+  }
+  let inboxBusy = false;
+  async function tickInbox(host, where) {
+    const old = host.querySelector("#fn-in");
+    if (old && old.dataset.loc === locale() && old.dataset.where === where) return;
+    if (inboxBusy) return; inboxBusy = true;
+    try {
+      const d = await intros();
+      const again = host.querySelector("#fn-in"); if (again) again.remove();
+      if (!document.body.contains(host)) return;
+      const anchor = where === "overview" ? host.querySelector("#ns-card, .ns-card, #gp-card, .gp-card") : host.querySelector(".block-tabs");
+      renderInbox(host, d, anchor);
+      const c = host.querySelector("#fn-in"); if (c) c.dataset.where = where;
+    } finally { inboxBusy = false; }
+  }
+
+  const currentView = () => {
+    const tab = document.querySelector("#view-content .chip-tab.active");
+    if (tab) return tab.dataset.view;
+    const a = document.querySelector(".nav-item.active");
+    return a ? a.dataset.view : "";
+  };
   const onOverview = () => {
     const a = document.querySelector(".nav-item.active");
     return a ? a.dataset.view === "overview" : false;
   };
   function tick() {
     const host = document.querySelector("#view-content");
-    if (!host || !onOverview() || !sessionStorage.getItem(KEY)) return;
+    if (!host || !sessionStorage.getItem(KEY)) return;
+    if (!onOverview() && !["messages", "notifications"].includes(currentView())) return;
     if (host.querySelector(".login-panel, .paywall, .expired-panel")) return;
+    const view = currentView();
+    if (host.children.length && ["overview", "messages", "notifications"].includes(view)) { injectCss(); tickInbox(host, view); }
+    if (!onOverview()) return;
     const old = host.querySelector("#fn-card");
     if (old && old.dataset.loc === locale()) return;
     if (old) old.remove();

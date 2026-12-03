@@ -4745,5 +4745,8 @@
     }
   }
 
+  // Add-on modules (networker.js) open a dialogue the same way the app does.
+  window.FriendsOpenChat = roomId => { if (!roomId) return; chatRoom = roomId; render("chat"); };
+
   boot();
 })();

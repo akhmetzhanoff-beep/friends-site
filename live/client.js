@@ -414,10 +414,11 @@
     await claimRefInvite();
     let needProfile = false;
     try { const pr = await api("/v1/me/profile"); needProfile = !pr.city_id || !pr.social_url || !pr.headline || String(pr.display_name || "").trim().split(/\s+/).length < 2; } catch (e) { if (e.status === 404) needProfile = true; }
-    if (onboard && needProfile && APP !== "admin") { active = "profile"; try { sessionStorage.setItem("friends.welcome", "1"); } catch { /* none */ } }
+    // Lazy registration (04.12): a new person goes straight to the library; the profile is asked later.
+    if (onboard && needProfile && APP !== "admin") active = "learn";
     await render(active);
     applyWatermark();
-    if (onboard && needProfile && APP !== "admin") status(t("profile.welcome"));
+
     showTrialNotice();
     await runClockLink();
   }
@@ -1681,6 +1682,9 @@
       const get = async u => { try { return await (await fetch(u, { cache: "no-cache" })).json(); } catch { return {}; } };
       const [books, courses] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json")]);
       coverManifest = Object.assign({}, courses, books);
+    }
+    if (!libCounts.tests) {
+      const get = async u => { try { return await (await fetch(u, { cache: "no-cache" })).json(); } catch { return {}; } };
       // Counts for the library tiles (owner, 04.12: everything visible on the first screen, no scrolling).
       try {
         const [prof, tpl, tst] = await Promise.all([get("professions.json"), get("templates/manifest.json"), api("/v1/tests").catch(() => ({ items: [] }))]);

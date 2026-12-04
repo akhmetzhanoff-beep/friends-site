@@ -236,7 +236,7 @@ var SCRIPT_URL = "../lead.php";
 var BLOGGERS = {
   kappas: {name:"Азамат Каппас", photo:"", gift:"Friends бір ай тегін + бизнес-талдау", giftText:"Тек Азаматтың сілтемесі бойынша: Friends қосымшасында 30 күн тегін, ал қосылғанда негізін қалаушымен жеке бизнес-талдау."}
 };
-var VIDEOS = ["jZfzWBlJPgA","eNyRFP3947Y","Kv6A1CAVfco","ZnmGq8eBz6k","3E-mzqSy6DQ","x1pbr3Mc4zk"];
+var VIDEOS = ["Kv6A1CAVfco","ZnmGq8eBz6k","2XLYp6zfx54","x1pbr3Mc4zk","sP6ODvro4yg","aTluOt2fYNo","3E-mzqSy6DQ","eNyRFP3947Y","jZfzWBlJPgA"];
 function q(k){try{return new URLSearchParams(location.search).get(k)}catch(e){return null}}
 var seg=(location.pathname.split("/").filter(Boolean).pop()||"").toLowerCase();
 var RESERVED={"":1,"index.html":1,"privacy":1,"support":1,"delete-account":1,"offer":1,"live":1,"app":1,"admin":1,"kk":1,"ru":1,"en":1,"stats":1,"academy":1,"server":1,"landing":1,"terms":1};
@@ -268,7 +268,7 @@ var utmStr=["utm_source","utm_medium","utm_campaign"].map(function(k){return pas
 document.getElementById("wa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(waText);
 document.getElementById("wa").addEventListener("click",function(){try{navigator.sendBeacon("../lead.php",new URLSearchParams({t:"wa",b:source,utm:utmStr}))}catch(e){}});
 var vbox=document.getElementById("videos");
-if(VIDEOS.length){VIDEOS.slice(0,6).forEach(function(id){vbox.insertAdjacentHTML("beforeend",'<div class="vid"><iframe loading="lazy" src="https://www.youtube.com/embed/'+id+'" allowfullscreen></iframe></div>')})}
+if(VIDEOS.length){var vday=Math.floor(Date.now()/864e5),vn=Math.min(6,VIDEOS.length),vs=(vday*vn)%VIDEOS.length;Array.from({length:vn},function(_,i){return VIDEOS[(vs+i)%VIDEOS.length]}).forEach(function(id){vbox.insertAdjacentHTML("beforeend",'<div class="vid"><iframe loading="lazy" src="https://www.youtube.com/embed/'+id+'" allowfullscreen></iframe></div>')})}
 else{document.getElementById("vsec").style.display="none"}
 document.getElementById("frf").addEventListener("submit",function(e){
   e.preventDefault();

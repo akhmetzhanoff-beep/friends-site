@@ -5103,6 +5103,9 @@
     // ?quiz=<slug>: a free self-test link from a broadcast; signed-out people open it right after phone entry.
     const quizParam = (new URLSearchParams(location.search).get("quiz") || "").trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(quizParam)) { pendingQuiz = quizParam; testSlug = quizParam; testResult = null; active = "test"; }
+    // ?prof=<id>: a profession link from a broadcast, matched to the person's niche.
+    const profParam = (new URLSearchParams(location.search).get("prof") || "").trim().toLowerCase();
+    if (/^[a-z0-9-]{2,60}$/.test(profParam)) { profOpen = profParam; pendingView = "professions"; active = "professions"; }
     candidateToken = new URLSearchParams(location.search).get("test");
     if (candidateToken) { document.body.classList.add("candidate-mode"); return candidateTest(candidateToken); }
     authBar();

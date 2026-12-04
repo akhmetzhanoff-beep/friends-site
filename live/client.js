@@ -578,7 +578,7 @@
   const BLOCK_OF = { events: "overview", journal: "overview", thanks: "overview", experts: "overview", members: "overview", member: "overview", announcements: "discounts", polls: "overview",
     "my-card": "me", course: "learn", lesson: "learn", certificate: "learn", tests: "learn", test: "learn", deal: "discounts", deals: "discounts", partner: "discounts", card: "discounts",
     notifications: "messages", together: "messages", support: "messages", chat: "messages", "my-card": "account", host: "overview", blogger: "me", "partner-apply": "me", books: "learn", professions: "learn", templates: "learn", recordings: "learn", profile: "account", settings: "me", trust: "account", membership: "account", team: "account", companies: "account", checkin: "me", services: "me" };
-  const BLOCK_TABS = { overview: ["overview", "events", "experts", "members", "journal", "thanks"], learn: ["learn", "professions", "books", "templates", "tests", "recordings"], business: ["business"], account: ["my-card", "profile", "companies", "trust", "membership", "team"], discounts: ["discounts", "announcements", "deals", "partner", "card"], messages: ["messages", "together", "notifications", "support"] };
+  const BLOCK_TABS = { overview: ["overview", "events", "experts", "members", "journal", "thanks"], learn: ["learn", "books", "professions", "tests", "templates", "recordings"], business: ["business"], account: ["my-card", "profile", "companies", "trust", "membership", "team"], discounts: ["discounts", "announcements", "deals", "partner", "card"], messages: ["messages", "together", "notifications", "support"] };
   const isPrimary = v => !!document.querySelector('.sidebar nav [data-primary][data-view="' + v + '"]');
   // Bottom-bar button that lights up for a screen: its block, or "Сервисы" for everything else.
   const navBlock = v => { const b = BLOCK_OF[v] || v; return isPrimary(b) ? b : isPrimary("me") ? "me" : isPrimary("services") ? "services" : b; };
@@ -617,7 +617,7 @@
     row.className = "chip-tabs block-tabs";
     row.setAttribute("role", "navigation");
     row.setAttribute("aria-label", t("nav." + block));
-    row.innerHTML = tabs.map(v => '<button type="button" class="chip-tab' + (v === active ? " active" : "") + '" data-view="' + v + '"' + (v === active ? ' aria-current="page"' : "") + ">" + esc(t("nav." + v)) + "</button>").join("");
+    row.innerHTML = tabs.map(v => '<button type="button" class="chip-tab' + (v === active ? " active" : "") + '" data-view="' + v + '"' + (v === active ? ' aria-current="page"' : "") + ">" + esc((x => x === "chip." + v ? t("nav." + v) : x)(t("chip." + v))) + "</button>").join("");
     content.insertBefore(row, content.firstChild);
     if (active === "notifications" || active === "together") mountStories(row);
   }
@@ -1642,7 +1642,7 @@
     }
     const cards = list.map(p => { const st = stats(p); return '<article class="invoice-card course-card">' + coverImg("covers-prof/" + p.id + ".jpg") + '<div class="invoice-top"><div><span class="pill">' + ic(p.icon || "star", "ic-inline") + " " + esc(t("prof.pill")) + "</span><h3>" + esc(L(p.title)) + "</h3><small>" + esc(t("prof.meta", { courses: st.cs.length, books: p.books.length })) + "</small></div></div><p>" + esc(L(p.desc)) + "</p>" + progressBar(st.done, st.total) +
       '<div class="receipt-actions"><button class="primary-button" data-prof="' + esc(p.id) + '">' + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</button></div></article>"; }).join("");
-    content.innerHTML = artBanner("professions", "hero") + panel(t("prof.title"), t("prof.text"), '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div>");
+    content.innerHTML = panel(t("prof.title"), t("prof.text"), '<div class="test-track prof-track">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div>");
     content.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.prof; render("professions"); }));
   }
 
@@ -1848,8 +1848,8 @@
     const groups = kinds.map(k => {
       const items = list.filter(x => x.cat === k);
       if (!items.length) return "";
-      return "<h3>" + esc(t("tpl.cat." + k)) + '</h3><div class="course-grid">' + items.map(x =>
-        '<article class="course-card"><h3>' + esc(x.title) + "</h3><p>" + esc(x.desc) + '</p><p class="muted">' + esc(x.type === "xlsx" ? "Excel" : "Word") + " · " + esc(size(x.bytes || 0)) + '</p><a class="primary-button" href="' + esc(x.file) + '" download>' + esc(t("tpl.download")) + "</a></article>").join("") + "</div>";
+      return "<h3>" + esc(t("tpl.cat." + k)) + '</h3><div class="test-track tpl-track">' + items.map(x =>
+        '<article class="course-card test-card"><h3>' + esc(x.title) + "</h3><p>" + esc(x.desc) + '</p><p class="muted">' + esc(x.type === "xlsx" ? "Excel" : "Word") + " · " + esc(size(x.bytes || 0)) + '</p><a class="primary-button" href="' + esc(x.file) + '" download>' + esc(t("tpl.download")) + "</a></article>").join("") + "</div>";
     }).join("");
     content.innerHTML = panel(t("tpl.title"), t("tpl.text"), (groups || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + '<p class="demo-note">' + esc(t("tpl.legal")) + "</p>");
     // Who downloads what: one count per click, shown to staff as "dl-<file>" in the activity report.
@@ -4322,8 +4322,8 @@
     const invRow = i => '<article class="invoice-card"><div class="invoice-top"><div><h3>' + esc(i.candidate_name) + (i.position ? " · " + esc(i.position) : "") + "</h3><small>" + esc(tx(i.test_title)) + " · " + esc(date(i.created_at)) + '</small></div><span class="pill">' + esc(t("tests.status." + i.status)) + "</span></div>" +
       (i.result ? '<details><summary>' + esc(t("tests.showResult")) + (i.result.overall != null ? " · " + i.result.overall + "%" : "") + "</summary>" + resultHtml(i.result, { review: true }) + "</details>" : "") +
       '<div class="receipt-actions"><button type="button" class="text-button" data-invite-del="' + esc(i.id) + '">' + esc(t("tests.deleteInvite")) + "</button></div></article>";
-    content.innerHTML = panel(t("tests.selfTitle"), t("tests.selfText"), '<div class="course-grid">' + self.map(card).join("") + "</div>") +
-      panel(t("tests.hiringTitle"), t("tests.hiringText"), '<div class="course-grid">' + hiring.map(card).join("") + "</div>" + '<div id="invite-box"></div>') +
+    content.innerHTML = panel(t("tests.selfTitle"), t("tests.selfText"), '<div class="test-track">' + self.map(card).join("") + "</div>") +
+      panel(t("tests.hiringTitle"), t("tests.hiringText"), '<div class="test-track">' + hiring.map(card).join("") + "</div>" + '<div id="invite-box"></div>') +
       (inv.items.length ? panel(t("tests.invitesTitle"), t("tests.invitesText"), inv.items.map(invRow).join("")) : "") +
       panel(t("tests.moreTitle"), t("tests.moreText"), '<ul class="tests-more">' + ["mbti", "gallup", "disc", "belbin", "eq", "iq", "motivation", "leadership", "stress", "values"].map(k => "<li>" + esc(t("tests.more." + k)) + "</li>").join("") + "</ul>");
     content.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { testSlug = b.dataset.test; testResult = null; render("test"); }));

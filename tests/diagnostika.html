@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Диагностика бизнеса · FRIENDS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800;900&family=Onest:wght@300;400;500;600;700&display=swap');
+:root{--bg:#14110E;--bg2:#1D1916;--cream:#F4EEE3;--gold:#C9A24B;--softgold:#D9BD7B;--muted:#9A9388;--line:rgba(201,162,75,0.22);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Onest',sans-serif;background:
+  radial-gradient(circle at 1px 1px, rgba(201,162,75,0.05) 1px, transparent 0) 0 0 / 28px 28px,var(--bg);
+  color:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.wrap{width:100%;max-width:620px;}
+.card{background:linear-gradient(165deg,#1D1916,#14110E);border:1px solid var(--line);
+  border-radius:22px;padding:42px 38px;box-shadow:0 30px 80px rgba(0,0,0,0.5);}
+.wordmark{font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:-0.5px;}
+.wordmark .dot{color:var(--gold);}
+.eyebrow{font-weight:600;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:18px 0 14px;}
+h1{font-family:'Unbounded';font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-1px;margin-bottom:14px;}
+.sub{font-weight:300;font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:28px;}
+.progress{height:5px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;margin-bottom:30px;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--softgold));width:0;transition:width .4s ease;border-radius:10px;}
+.q-counter{font-family:'Unbounded';font-weight:700;font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:14px;}
+.q-text{font-family:'Unbounded';font-weight:700;font-size:21px;line-height:1.25;letter-spacing:-0.5px;margin-bottom:24px;}
+.opt{display:block;width:100%;text-align:left;background:rgba(201,162,75,0.04);border:1px solid var(--line);
+  border-radius:13px;padding:17px 20px;margin-bottom:12px;color:var(--cream);font-family:'Onest';
+  font-weight:400;font-size:15px;cursor:pointer;transition:all .18s ease;}
+.opt:hover{background:rgba(201,162,75,0.12);border-color:var(--gold);transform:translateY(-2px);}
+.btn{display:inline-block;background:var(--gold);color:var(--bg);font-family:'Unbounded';font-weight:700;
+  font-size:15px;padding:16px 36px;border-radius:12px;border:none;cursor:pointer;width:100%;transition:all .18s;}
+.btn:hover{background:var(--softgold);transform:translateY(-2px);}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--softgold);margin-top:12px;}
+.btn-ghost:hover{border-color:var(--gold);background:rgba(201,162,75,0.06);}
+.score-ring{width:150px;height:150px;margin:0 auto 24px;position:relative;}
+.score-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Unbounded';
+  font-weight:800;font-size:42px;color:var(--gold);letter-spacing:-2px;}
+.result-title{font-family:'Unbounded';font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-1px;margin-bottom:14px;text-align:center;}
+.zone{display:inline-block;padding:5px 16px;border-radius:30px;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;}
+.findings{margin:24px 0;}
+.finding{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);}
+.finding-dot{min-width:9px;height:9px;border-radius:50%;background:var(--gold);margin-top:6px;}
+.finding b{font-weight:600;}
+.field{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:12px;
+  padding:15px 18px;color:var(--cream);font-family:'Onest';font-size:15px;margin-bottom:12px;}
+.field:focus{outline:none;border-color:var(--gold);}
+.field::placeholder{color:var(--muted);}
+.cta-block{background:rgba(201,162,75,0.06);border:1px solid var(--gold);border-radius:16px;padding:26px;margin-top:24px;text-align:center;}
+.cta-block h3{font-family:'Unbounded';font-weight:700;font-size:18px;margin-bottom:8px;letter-spacing:-0.5px;}
+.cta-block p{font-weight:300;font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:18px;}
+.hidden{display:none;}
+.center{text-align:center;}
+.foot{text-align:center;margin-top:22px;font-size:11px;color:var(--muted);letter-spacing:1px;}
+@media(max-width:520px){.card{padding:32px 22px;}h1{font-size:25px;}.q-text{font-size:19px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div class="wordmark">FRIENDS<span class="dot">.</span></div>
+    <div style="font-size:11px;color:var(--muted);letter-spacing:2px;">БАЗА ЗНАНИЙ FRIENDS · 2 МИН</div>
+  </div>
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="eyebrow">Бесплатная диагностика</div>
+    <h1>Где твой бизнес<br>теряет деньги?</h1>
+    <p class="sub">7 вопросов. За 2 минуты ты увидишь, какие из 4 главных зон риска бьют по твоей прибыли прямо сейчас, и что с этим делать. Без регистрации, результат сразу.</p>
+    <button class="btn" onclick="start()">Начать диагностику →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden">
+    <div class="progress"><div class="progress-bar" id="bar"></div></div>
+    <div class="q-counter" id="counter"></div>
+    <div class="q-text" id="qtext"></div>
+    <div id="opts"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="hidden">
+    <div class="center">
+      <div class="score-ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/><circle id="ring" cx="75" cy="75" r="66" fill="none" stroke="#C9A24B" stroke-width="10" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="415" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset 1s ease"/></svg><div class="score-num" id="scoreNum">0</div></div>
+      <div class="zone" id="zone"></div>
+    </div>
+    <div class="result-title" id="resultTitle"></div>
+    <p class="sub center" id="resultDesc"></p>
+    <div class="findings" id="findings"></div>
+
+    <div class="cta-block">
+      <h3>Хочешь разобрать это вживую?</h3>
+      <p>Friends запускает закрытую фокус-группу — бесплатно для новых участников. Разбор твоего бизнеса среди 500+ предпринимателей. Оставь контакт, и мы расскажем про место первым.</p>
+      <input class="field" id="name" placeholder="Как тебя зовут?">
+      <input class="field" id="phone" placeholder="WhatsApp для связи">
+      <button class="btn" onclick="submitLead()">Забронировать место →</button>
+      <div id="thanks" class="hidden" style="margin-top:16px;color:var(--gold);font-weight:600;font-size:14px;">Открываем WhatsApp... Если не открылся, напиши нам сам — мы уже ждём тебя. До встречи в Friends!</div>
+    </div>
+    <button class="btn btn-ghost" onclick="restart()">Пройти заново</button>
+  </div>
+</div>
+<div class="foot">FRIENDS. COMMUNITY · @frnds.global</div>
+</div>
+
+<script>
+const Q = [
+  {q:"Бывает, что прибыль есть на бумаге, но денег на счету нет?", a:[["Постоянно, кассовый разрыв — моя боль",3,"cash"],["Иногда случается",2,"cash"],["Редко",1,"cash"],["Нет, с деньгами всё под контролем",0,"cash"]]},
+  {q:"Деньги бизнеса и личные деньги у тебя разделены?", a:[["Нет, беру из кассы когда нужно",3,"control"],["Частично, нет чёткой системы",2,"control"],["В основном разделены",1,"control"],["Полностью, есть фикс зарплата собственника",0,"control"]]},
+  {q:"Если ты уедешь на месяц, продажи продолжат идти?", a:[["Нет, всё держится на мне",3,"sales"],["Просядут сильно",2,"sales"],["Немного просядут",1,"sales"],["Да, система работает без меня",0,"sales"]]},
+  {q:"Есть ли у тебя отдел продаж со скриптами и CRM?", a:[["Нет ничего из этого",3,"sales"],["Есть менеджеры, но без системы",2,"sales"],["Есть, но работает слабо",1,"sales"],["Да, всё настроено и работает",0,"sales"]]},
+  {q:"Откуда приходят новые клиенты?", a:[["Сарафан, других каналов нет",3,"mkt"],["Один канал, и тот нестабилен",2,"mkt"],["Пара каналов, но мало лидов",1,"mkt"],["Стабильный поток из нескольких каналов",0,"mkt"]]},
+  {q:"Тебя и твой бренд узнают на рынке?", a:[["Нет, мы невидимы",3,"mkt"],["Знают немногие",2,"mkt"],["Есть узнаваемость в своей нише",1,"mkt"],["Сильный бренд, нас знают",0,"mkt"]]},
+  {q:"Есть ли вокруг тебя предприниматели сильнее тебя, к кому можно прийти за разбором?", a:[["Нет, решаю всё в одиночку",3,"env"],["Пара знакомых, но не близко",2,"env"],["Есть несколько",1,"env"],["Да, у меня сильное окружение",0,"env"]]}
+];
+const ZONES = {
+  cash:"Кассовый разрыв и финансы", control:"Контроль и учёт денег",
+  sales:"Система продаж", mkt:"Маркетинг и поток клиентов", env:"Окружение"
+};
+const FIX = {
+  cash:"Платёжный календарь на 90 дней вперёд и подушка в 1–2 месяца расходов. Деньги бизнеса — отдельно от личных.",
+  control:"Прозрачный управленческий учёт и фиксированная зарплата собственника. Еженедельная сверка движения денег.",
+  sales:"Отдел продаж со скриптами, CRM и воронкой. Минимум два канала привлечения, чтобы не зависеть от одного.",
+  mkt:"Контент, который строит доверие, и постоянный поток лидов. Бренд, который узнают и которому верят.",
+  env:"Войти в среду предпринимателей сильнее тебя. Окружение — самый быстрый способ не совершать дорогих ошибок."
+};
+let cur=0, total=0, cat={cash:0,control:0,sales:0,mkt:0,env:0};
+
+function start(){document.getElementById('intro').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render();}
+function render(){
+  const item=Q[cur];
+  document.getElementById('counter').textContent=`ВОПРОС ${cur+1} / ${Q.length}`;
+  document.getElementById('bar').style.width=`${(cur/Q.length)*100}%`;
+  document.getElementById('qtext').textContent=item.q;
+  const box=document.getElementById('opts');box.innerHTML='';
+  item.a.forEach(opt=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=opt[0];
+    b.onclick=()=>{total+=opt[1];cat[opt[2]]+=opt[1];cur++;cur<Q.length?render():showResult();};
+    box.appendChild(b);
+  });
+}
+function showResult(){
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  const maxScore=Q.length*3;
+  const health=Math.round((1-total/maxScore)*100);
+  // animate score
+  let n=0;const t=setInterval(()=>{n+=2;if(n>=health){n=health;clearInterval(t);}document.getElementById('scoreNum').textContent=n;},20);
+  document.getElementById('ring').style.strokeDashoffset=415-(415*health/100);
+  // zone
+  const z=document.getElementById('zone');
+  let zoneTxt,zoneColor,title,desc;
+  if(health>=70){zoneTxt="Зелёная зона";zoneColor="#7BA05B";title="Крепкий фундамент";desc="Основные системы у тебя работают. Дальше рост идёт через масштаб, связи и новые возможности.";}
+  else if(health>=40){zoneTxt="Жёлтая зона";zoneColor="#C9A24B";title="Есть на чём расти";desc="Бизнес держится, но несколько зон тянут прибыль вниз. Закрыв их, ты ускоришься кратно.";}
+  else{zoneTxt="Красная зона";zoneColor="#C0703B";title="Бизнес теряет деньги";desc="Сразу несколько критичных зон работают против тебя. Хорошая новость: всё это решаемо, и быстрее всего — не в одиночку.";}
+  z.textContent=zoneTxt;z.style.background=zoneColor+"22";z.style.color=zoneColor;
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultDesc').textContent=desc;
+  // top weak zones
+  const sorted=Object.entries(cat).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>0).slice(0,3);
+  const f=document.getElementById('findings');f.innerHTML='';
+  if(sorted.length===0){
+    f.innerHTML='<div class="finding"><div class="finding-dot"></div><div>У тебя нет провальных зон. Сильный результат. Тебе стоит думать про масштаб и окружение на уровень выше.</div></div>';
+  } else {
+    sorted.forEach(([k])=>{
+      const d=document.createElement('div');d.className='finding';
+      d.innerHTML=`<div class="finding-dot"></div><div><b>${ZONES[k]}</b><br><span style="color:var(--muted);font-size:14px;">${FIX[k]}</span></div>`;
+      f.appendChild(d);
+    });
+  }
+}
+async function submitLead(){
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!name||!phone){alert('Заполни имя и WhatsApp');return;}
+  const health=document.getElementById('scoreNum').textContent;
+  const sorted=Object.entries(cat).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>0).slice(0,2).map(e=>ZONES[e[0]]).join(', ');
+  const txt=encodeURIComponent(`Привет! Хочу место в фокус-группе Friends.\nМеня зовут ${name}.\nПрошёл диагностику бизнеса: здоровье ${health}/100${sorted?', слабые зоны: '+sorted:''}.`);
+  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}`,'_blank');
+  document.getElementById('thanks').classList.remove('hidden');
+}
+function restart(){cur=0;total=0;cat={cash:0,control:0,sales:0,mkt:0,env:0};
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('intro').classList.remove('hidden');}
+</script>
+</body>
+</html>

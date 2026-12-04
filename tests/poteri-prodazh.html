@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сколько ты теряешь на продажах · FRIENDS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800;900&family=Onest:wght@300;400;500;600;700&display=swap');
+:root{--bg:#14110E;--bg2:#1D1916;--cream:#F4EEE3;--gold:#C9A24B;--softgold:#D9BD7B;--muted:#9A9388;--line:rgba(201,162,75,0.22);--red:#C0703B;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Onest',sans-serif;background:radial-gradient(circle at 1px 1px, rgba(201,162,75,0.05) 1px, transparent 0) 0 0/28px 28px,var(--bg);color:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.wrap{width:100%;max-width:640px;}
+.card{background:linear-gradient(165deg,#1D1916,#14110E);border:1px solid var(--line);border-radius:22px;padding:42px 38px;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.head{display:flex;justify-content:space-between;align-items:center;}
+.wordmark{font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:-0.5px;}.wordmark .dot{color:var(--gold);}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:2px;}
+.eyebrow{font-weight:600;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:18px 0 12px;}
+h1{font-family:'Unbounded';font-weight:800;font-size:27px;line-height:1.12;letter-spacing:-1px;margin-bottom:12px;}
+.sub{font-weight:300;font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:26px;}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:8px;}
+.hint{font-weight:300;font-size:12px;color:var(--muted);margin-top:-4px;margin-bottom:8px;}
+.field{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:15px 18px;color:var(--cream);font-family:'Onest';font-size:16px;margin-bottom:20px;}
+.field:focus{outline:none;border-color:var(--gold);}.field::placeholder{color:var(--muted);}
+.btn{display:block;width:100%;background:var(--gold);color:var(--bg);font-family:'Unbounded';font-weight:700;font-size:15px;padding:16px;border-radius:12px;border:none;cursor:pointer;transition:.18s;}
+.btn:hover{background:var(--softgold);transform:translateY(-2px);}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--softgold);margin-top:12px;}.btn-ghost:hover{border-color:var(--gold);}
+.hidden{display:none;}
+.lossbox{background:rgba(192,112,59,.1);border:1px solid var(--red);border-radius:16px;padding:30px;text-align:center;margin-bottom:22px;}
+.l-label{font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--red);margin-bottom:12px;}
+.l-big{font-family:'Unbounded';font-weight:800;font-size:38px;letter-spacing:-2px;line-height:1;color:var(--gold);}
+.l-sub{font-weight:300;font-size:14px;color:var(--muted);margin-top:12px;line-height:1.5;}
+.rows{margin:20px 0;}
+.row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.row .k{color:var(--muted);}.row .val{font-family:'Unbounded';font-weight:700;font-size:14px;}
+.tips{background:rgba(201,162,75,.05);border:1px solid var(--line);border-radius:14px;padding:22px;margin:22px 0;}
+.tips h3{font-family:'Unbounded';font-weight:700;font-size:15px;margin-bottom:12px;color:var(--gold);}
+.tip{display:flex;gap:12px;margin-bottom:10px;font-size:14px;line-height:1.45;}
+.tip-dot{min-width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:7px;}
+.cta{background:rgba(201,162,75,.06);border:1px solid var(--gold);border-radius:16px;padding:26px;text-align:center;margin-top:22px;}
+.cta h3{font-family:'Unbounded';font-weight:700;font-size:18px;margin-bottom:8px;}
+.cta p{font-weight:300;font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:18px;}
+.thanks{margin-top:14px;color:var(--gold);font-weight:600;font-size:14px;}
+.foot{text-align:center;margin-top:22px;font-size:11px;color:var(--muted);letter-spacing:1px;}
+@media(max-width:520px){.card{padding:32px 22px;}h1{font-size:23px;}.l-big{font-size:32px;}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="head"><div class="wordmark">FRIENDS<span class="dot">.</span></div><div class="tagline">БАЗА ЗНАНИЙ FRIENDS</div></div>
+
+  <div id="form">
+    <div class="eyebrow">Калькулятор упущенной выручки</div>
+    <h1>Сколько ты теряешь<br>без системы продаж?</h1>
+    <p class="sub">Большинство теряет деньги не на привлечении, а на обработке. Введи цифры и увидь, сколько выручки утекает мимо за год.</p>
+
+    <label>Сколько лидов приходит в месяц?</label>
+    <div class="hint">Заявки, обращения, новые контакты</div>
+    <input class="field" id="leads" type="number" placeholder="Например, 100" inputmode="numeric">
+    <label>Сколько из них реально покупают в месяц?</label>
+    <div class="hint">Количество продаж, не процент</div>
+    <input class="field" id="sales" type="number" placeholder="Например, 15" inputmode="numeric">
+    <label>Средний чек, ₸</label>
+    <input class="field" id="check" type="number" placeholder="Например, 80 000" inputmode="numeric">
+
+    <div id="convHint" class="hidden" style="background:rgba(201,162,75,.06);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:14px;">Твоя конверсия: <b id="convVal" style="color:var(--gold);font-family:'Unbounded';"></b></div>
+
+    <button class="btn" onclick="calc()">Показать потери →</button>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="lossbox">
+      <div class="l-label">Упущенная выручка в год</div>
+      <div class="l-big" id="lossYear">0 ₸</div>
+      <div class="l-sub" id="lossDesc"></div>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="tips">
+      <h3>Что поднимает конверсию быстрее всего</h3>
+      <div class="tip"><div class="tip-dot"></div><div>CRM и скрипты: ни один лид не теряется, каждый получает быстрый ответ.</div></div>
+      <div class="tip"><div class="tip-dot"></div><div>Дожим и follow-up: до 80% продаж случается после 4–5 касания, а большинство сдаётся на первом.</div></div>
+      <div class="tip"><div class="tip-dot"></div><div>Минимум 2 канала привлечения, чтобы не зависеть от одного источника.</div></div>
+      <div class="tip"><div class="tip-dot"></div><div>Отдел продаж, который работает без собственника в ручном режиме.</div></div>
+    </div>
+    <div class="cta">
+      <h3>Хочешь выстроить систему продаж?</h3>
+      <p>На фокус-группе Friends разбираем воронки и продажи среди предпринимателей, у кого это уже работает. Бесплатно для новых. Оставь контакт.</p>
+      <input class="field" id="name" placeholder="Как тебя зовут?">
+      <input class="field" id="phone" placeholder="WhatsApp для связи">
+      <button class="btn" onclick="lead()">Забронировать место →</button>
+      <div id="thanks" class="thanks hidden">Открываем WhatsApp... Если не открылся, напиши нам сам, мы уже ждём!</div>
+    </div>
+    <button class="btn btn-ghost" onclick="reset()">Пересчитать</button>
+  </div>
+</div>
+<div class="foot">FRIENDS. COMMUNITY · @frnds.global</div>
+</div>
+<script>
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+// живой показ конверсии при вводе
+function updateConv(){
+  const leads=+document.getElementById('leads').value||0;
+  const sales=+document.getElementById('sales').value||0;
+  const hint=document.getElementById('convHint');
+  if(leads>0&&sales>0){
+    const c=(sales/leads*100);
+    document.getElementById('convVal').textContent=c.toFixed(1)+'%';
+    hint.classList.remove('hidden');
+  } else { hint.classList.add('hidden'); }
+}
+document.getElementById('leads').addEventListener('input',updateConv);
+document.getElementById('sales').addEventListener('input',updateConv);
+
+function calc(){
+  const leads=+document.getElementById('leads').value||0;
+  const sales=+document.getElementById('sales').value||0;
+  const check=+document.getElementById('check').value||0;
+  if(!leads||!check){alert('Заполни лиды и средний чек');return;}
+  if(sales>leads){alert('Продаж не может быть больше, чем лидов');return;}
+  const conv=sales/leads*100;                      // конверсия в %
+  const curMonth=sales*check;
+  const targetConv=Math.max(conv+15,30);           // цель: +15пп или минимум 30%
+  const potMonth=leads*(targetConv/100)*check;
+  const lossMonth=potMonth-curMonth;
+  const lossYear=lossMonth*12;
+  document.getElementById('form').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('lossYear').textContent=fmt(lossYear);
+  document.getElementById('lossDesc').textContent=`Твоя конверсия сейчас ${conv.toFixed(1)}%. Подняв её до ${targetConv.toFixed(0)}%, ты бы зарабатывал на ${fmt(lossMonth)} в месяц больше. Это деньги, которые уже приходят к тебе лидами, но не доходят до кассы.`;
+  document.getElementById('rows').innerHTML=`
+    <div class="row"><span class="k">Конверсия сейчас</span><span class="val">${conv.toFixed(1)}%</span></div>
+    <div class="row"><span class="k">Выручка сейчас в месяц</span><span class="val">${fmt(curMonth)}</span></div>
+    <div class="row"><span class="k">Потенциал при ${targetConv.toFixed(0)}% конверсии</span><span class="val" style="color:#7BA05B">${fmt(potMonth)}</span></div>
+    <div class="row"><span class="k">Теряешь в месяц</span><span class="val" style="color:#C0703B">${fmt(lossMonth)}</span></div>`;
+}
+async function lead(){
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!name||!phone){alert('Заполни имя и WhatsApp');return;}
+  const txt=encodeURIComponent(`Привет! Хочу место в фокус-группе Friends.\nМеня зовут ${name}.\nСчитал потери на продажах, хочу выстроить систему.`);
+  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}`,'_blank');
+  document.getElementById('thanks').classList.remove('hidden');
+}
+function reset(){document.getElementById('result').classList.add('hidden');document.getElementById('form').classList.remove('hidden');}
+</script>
+</body>
+</html>

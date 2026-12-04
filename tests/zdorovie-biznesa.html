@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чек-лист здоровья бизнеса · FRIENDS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800;900&family=Onest:wght@300;400;500;600;700&display=swap');
+:root{--bg:#14110E;--bg2:#1D1916;--cream:#F4EEE3;--gold:#C9A24B;--softgold:#D9BD7B;--muted:#9A9388;--line:rgba(201,162,75,0.22);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Onest',sans-serif;background:radial-gradient(circle at 1px 1px, rgba(201,162,75,0.05) 1px, transparent 0) 0 0/28px 28px,var(--bg);color:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.wrap{width:100%;max-width:640px;}
+.card{background:linear-gradient(165deg,#1D1916,#14110E);border:1px solid var(--line);border-radius:22px;padding:42px 38px;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.head{display:flex;justify-content:space-between;align-items:center;}
+.wordmark{font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:-0.5px;}.wordmark .dot{color:var(--gold);}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:2px;}
+.eyebrow{font-weight:600;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:18px 0 12px;}
+h1{font-family:'Unbounded';font-weight:800;font-size:28px;line-height:1.12;letter-spacing:-1px;margin-bottom:12px;}
+.sub{font-weight:300;font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:24px;}
+.block-title{font-family:'Unbounded';font-weight:700;font-size:14px;color:var(--gold);letter-spacing:0.5px;margin:22px 0 12px;}
+.item{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s;}
+.item:hover{opacity:.85;}
+.chk{min-width:24px;height:24px;border:2px solid var(--line);border-radius:7px;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.item.on .chk{background:var(--gold);border-color:var(--gold);}
+.item.on .chk:after{content:'✓';color:var(--bg);font-weight:800;font-size:14px;}
+.item-text{font-weight:400;font-size:14.5px;line-height:1.45;}
+.item.on .item-text{color:var(--muted);}
+.btn{display:block;width:100%;background:var(--gold);color:var(--bg);font-family:'Unbounded';font-weight:700;font-size:15px;padding:16px;border-radius:12px;border:none;cursor:pointer;transition:.18s;margin-top:24px;}
+.btn:hover{background:var(--softgold);transform:translateY(-2px);}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--softgold);margin-top:12px;}.btn-ghost:hover{border-color:var(--gold);}
+.hidden{display:none;}
+.score-ring{width:150px;height:150px;margin:0 auto 20px;position:relative;}
+.score-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Unbounded';font-weight:800;font-size:40px;color:var(--gold);letter-spacing:-2px;}
+.score-of{font-size:13px;color:var(--muted);}
+.zone{display:block;text-align:center;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+.r-title{font-family:'Unbounded';font-weight:800;font-size:24px;text-align:center;letter-spacing:-1px;margin-bottom:12px;}
+.r-desc{font-weight:300;font-size:15px;line-height:1.6;text-align:center;color:var(--muted);margin-bottom:22px;}
+.weak-block{background:rgba(201,162,75,.05);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px;}
+.weak-block h3{font-family:'Unbounded';font-weight:700;font-size:15px;margin-bottom:12px;color:var(--gold);}
+.weak-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.weak-row:last-child{border:none;}
+.weak-row .pct{font-family:'Unbounded';font-weight:700;font-size:13px;}
+.cta{background:rgba(201,162,75,.06);border:1px solid var(--gold);border-radius:16px;padding:26px;text-align:center;}
+.cta h3{font-family:'Unbounded';font-weight:700;font-size:18px;margin-bottom:8px;}
+.cta p{font-weight:300;font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:18px;}
+.field{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:15px 18px;color:var(--cream);font-family:'Onest';font-size:15px;margin-bottom:12px;}
+.field:focus{outline:none;border-color:var(--gold);}.field::placeholder{color:var(--muted);}
+.thanks{margin-top:14px;color:var(--gold);font-weight:600;font-size:14px;}
+.foot{text-align:center;margin-top:22px;font-size:11px;color:var(--muted);letter-spacing:1px;}
+@media(max-width:520px){.card{padding:32px 22px;}h1{font-size:24px;}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="head"><div class="wordmark">FRIENDS<span class="dot">.</span></div><div class="tagline">БАЗА ЗНАНИЙ FRIENDS</div></div>
+
+  <div id="form">
+    <div class="eyebrow">Чек-лист · 20 пунктов</div>
+    <h1>Здоровье<br>твоего бизнеса</h1>
+    <p class="sub">Отметь всё, что у тебя уже выстроено. В конце получишь оценку по 5 блокам и увидишь, какой из них тянет тебя вниз.</p>
+    <div id="checklist"></div>
+    <button class="btn" onclick="calc()">Показать результат →</button>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="score-ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/><circle id="ring" cx="75" cy="75" r="66" fill="none" stroke="#C9A24B" stroke-width="10" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="415" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset 1s ease"/></svg><div class="score-num" id="scoreNum">0<span class="score-of">/100</span></div></div>
+    <span class="zone" id="zone"></span>
+    <div class="r-title" id="rTitle"></div>
+    <div class="r-desc" id="rDesc"></div>
+    <div class="weak-block">
+      <h3>Здоровье по блокам</h3>
+      <div id="blocks"></div>
+    </div>
+    <div class="cta">
+      <h3>Хочешь укрепить слабые блоки?</h3>
+      <p>На фокус-группе Friends разбираем именно это среди 500+ предпринимателей. Бесплатно для новых. Оставь контакт.</p>
+      <input class="field" id="name" placeholder="Как тебя зовут?">
+      <input class="field" id="phone" placeholder="WhatsApp для связи">
+      <button class="btn" onclick="lead()">Забронировать место →</button>
+      <div id="thanks" class="thanks hidden">Открываем WhatsApp... Если не открылся, напиши нам сам, мы уже ждём!</div>
+    </div>
+    <button class="btn btn-ghost" onclick="reset()">Пройти заново</button>
+  </div>
+</div>
+<div class="foot">FRIENDS. COMMUNITY · @frnds.global</div>
+</div>
+<script>
+const BLOCKS=[
+  {name:"Финансы",items:["Я веду платёжный календарь и вижу деньги на 1–3 месяца вперёд","У меня есть финансовая подушка на 1–2 месяца расходов","Деньги бизнеса и личные разделены, у меня фикс зарплата собственника","Я знаю свою маржу по каждому продукту или направлению"]},
+  {name:"Продажи",items:["У меня есть CRM, ни один лид не теряется","Есть скрипты и понятный процесс продажи","Продажи идут даже без моего личного участия","У меня минимум 2 канала привлечения клиентов"]},
+  {name:"Маркетинг",items:["У меня стабильный поток новых лидов каждый месяц","Мой бренд узнают на рынке","Я регулярно выпускаю контент","Я знаю стоимость привлечения клиента и она окупается"]},
+  {name:"Команда и процессы",items:["Ключевые процессы описаны, а не только в моей голове","Я делегирую и не тяну всю операционку на себе","У команды есть понятные роли и зоны ответственности","Бизнес проработает месяц, если я уеду"]},
+  {name:"Окружение и рост",items:["Рядом есть предприниматели сильнее меня, к кому можно прийти за разбором","Я регулярно бываю в среде предпринимателей","У меня есть стратегия роста на год вперёд","За последний год я перенял у кого-то решение, сэкономившее деньги или время"]}
+];
+let state=[];
+const cl=document.getElementById('checklist');
+BLOCKS.forEach((b,bi)=>{
+  const t=document.createElement('div');t.className='block-title';t.textContent=b.name;cl.appendChild(t);
+  b.items.forEach((it,ii)=>{
+    const id=`${bi}_${ii}`;state[id]=false;
+    const d=document.createElement('div');d.className='item';d.id='it'+id;
+    d.innerHTML=`<div class="chk"></div><div class="item-text">${it}</div>`;
+    d.onclick=()=>{state[id]=!state[id];d.classList.toggle('on');};
+    cl.appendChild(d);
+  });
+});
+function calc(){
+  let total=0;const blockScores=[];
+  BLOCKS.forEach((b,bi)=>{
+    let c=0;b.items.forEach((it,ii)=>{if(state[`${bi}_${ii}`])c++;});
+    total+=c;blockScores.push({name:b.name,score:c,max:b.items.length});
+  });
+  const pct=Math.round(total/20*100);
+  document.getElementById('form').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  let n=0;const t=setInterval(()=>{n+=2;if(n>=pct){n=pct;clearInterval(t);}document.getElementById('scoreNum').innerHTML=n+'<span class="score-of">/100</span>';},20);
+  document.getElementById('ring').style.strokeDashoffset=415-(415*pct/100);
+  const z=document.getElementById('zone');
+  let zt,zc,title,desc;
+  if(pct>=75){zt="Зелёная зона";zc="#7BA05B";title="Крепкий бизнес";desc="Большинство систем у тебя работает. Дальше рост идёт через масштаб, связи и новые возможности.";}
+  else if(pct>=45){zt="Жёлтая зона";zc="#C9A24B";title="Есть на чём расти";desc="Фундамент есть, но пара блоков тянет вниз. Закрыв их, ты ускоришься заметно.";}
+  else{zt="Красная зона";zc="#C0703B";title="Бизнес уязвим";desc="Сразу несколько блоков провисают. Это решаемо, и быстрее всего — в сильном окружении.";}
+  z.textContent=zt;z.style.color=zc;
+  document.getElementById('rTitle').textContent=title;
+  document.getElementById('rDesc').textContent=desc;
+  const sorted=[...blockScores].sort((a,b)=>(a.score/a.max)-(b.score/b.max));
+  const bx=document.getElementById('blocks');bx.innerHTML='';
+  sorted.forEach(b=>{
+    const p=Math.round(b.score/b.max*100);
+    const col=p>=75?'#7BA05B':p>=50?'#C9A24B':'#C0703B';
+    bx.innerHTML+=`<div class="weak-row"><span>${b.name}</span><span class="pct" style="color:${col}">${b.score}/${b.max}</span></div>`;
+  });
+  window._score=pct;
+}
+async function lead(){
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!name||!phone){alert('Заполни имя и WhatsApp');return;}
+  const txt=encodeURIComponent(`Привет! Хочу место в фокус-группе Friends.\nМеня зовут ${name}.\nПрошёл чек-лист, здоровье бизнеса: ${window._score}/100.`);
+  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}`,'_blank');
+  document.getElementById('thanks').classList.remove('hidden');
+}
+function reset(){location.reload();}
+</script>
+</body>
+</html>

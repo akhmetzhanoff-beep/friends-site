@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор кассового разрыва · FRIENDS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800;900&family=Onest:wght@300;400;500;600;700&display=swap');
+:root{--bg:#14110E;--bg2:#1D1916;--cream:#F4EEE3;--gold:#C9A24B;--softgold:#D9BD7B;--muted:#9A9388;--line:rgba(201,162,75,0.22);--red:#C0703B;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Onest',sans-serif;background:radial-gradient(circle at 1px 1px, rgba(201,162,75,0.05) 1px, transparent 0) 0 0/28px 28px,var(--bg);color:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.wrap{width:100%;max-width:640px;}
+.card{background:linear-gradient(165deg,#1D1916,#14110E);border:1px solid var(--line);border-radius:22px;padding:42px 38px;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.wordmark{font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:-0.5px;}
+.wordmark .dot{color:var(--gold);}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:2px;}
+.eyebrow{font-weight:600;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:18px 0 12px;}
+h1{font-family:'Unbounded';font-weight:800;font-size:28px;line-height:1.12;letter-spacing:-1px;margin-bottom:12px;}
+.sub{font-weight:300;font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:26px;}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:8px;color:var(--cream);}
+.hint{font-weight:300;font-size:12px;color:var(--muted);margin-top:-4px;margin-bottom:8px;}
+.field{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:15px 18px;color:var(--cream);font-family:'Onest';font-size:16px;margin-bottom:20px;}
+.field:focus{outline:none;border-color:var(--gold);}
+.field::placeholder{color:var(--muted);}
+.btn{display:block;width:100%;background:var(--gold);color:var(--bg);font-family:'Unbounded';font-weight:700;font-size:15px;padding:16px;border-radius:12px;border:none;cursor:pointer;transition:.18s;}
+.btn:hover{background:var(--softgold);transform:translateY(-2px);}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--softgold);margin-top:12px;}
+.btn-ghost:hover{border-color:var(--gold);}
+.result{margin-top:8px;}
+.verdict{border-radius:16px;padding:28px;text-align:center;margin-bottom:22px;}
+.verdict.danger{background:rgba(192,112,59,.1);border:1px solid var(--red);}
+.verdict.ok{background:rgba(123,160,91,.1);border:1px solid #7BA05B;}
+.v-label{font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.v-big{font-family:'Unbounded';font-weight:800;font-size:30px;letter-spacing:-1px;line-height:1.1;}
+.v-sub{font-weight:300;font-size:14px;color:var(--muted);margin-top:10px;line-height:1.5;}
+.rows{margin:20px 0;}
+.row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.row .k{color:var(--muted);}
+.row .val{font-family:'Unbounded';font-weight:700;font-size:14px;}
+.tips{background:rgba(201,162,75,.05);border:1px solid var(--line);border-radius:14px;padding:22px;margin:22px 0;}
+.tips h3{font-family:'Unbounded';font-weight:700;font-size:15px;margin-bottom:12px;color:var(--gold);}
+.tip{display:flex;gap:12px;margin-bottom:10px;font-size:14px;line-height:1.45;}
+.tip-dot{min-width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:7px;}
+.cta{background:rgba(201,162,75,.06);border:1px solid var(--gold);border-radius:16px;padding:26px;text-align:center;margin-top:22px;}
+.cta h3{font-family:'Unbounded';font-weight:700;font-size:18px;margin-bottom:8px;}
+.cta p{font-weight:300;font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:18px;}
+.hidden{display:none;}
+.foot{text-align:center;margin-top:22px;font-size:11px;color:var(--muted);letter-spacing:1px;}
+.thanks{margin-top:14px;color:var(--gold);font-weight:600;font-size:14px;}
+@media(max-width:520px){.card{padding:32px 22px;}h1{font-size:24px;}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="head"><div class="wordmark">FRIENDS<span class="dot">.</span></div><div class="tagline">БАЗА ЗНАНИЙ FRIENDS</div></div>
+
+  <div id="form">
+    <div class="eyebrow">Финансовый калькулятор</div>
+    <h1>Когда твой бизнес<br>упрётся в кассовый разрыв?</h1>
+    <p class="sub">Введи 4 цифры и узнай, на сколько месяцев тебе хватит денег и где появится риск остаться без оборотки.</p>
+
+    <label>Деньги на счету сейчас, ₸</label>
+    <input class="field" id="cash" type="number" placeholder="Например, 3 000 000" inputmode="numeric">
+    <label>Выручка в месяц, ₸</label>
+    <input class="field" id="rev" type="number" placeholder="Например, 5 000 000" inputmode="numeric">
+    <label>Расходы в месяц, ₸</label>
+    <div class="hint">Аренда, зарплаты, закуп, всё постоянное</div>
+    <input class="field" id="exp" type="number" placeholder="Например, 5 500 000" inputmode="numeric">
+    <label>Отсрочка оплаты от клиентов, дней</label>
+    <div class="hint">Через сколько в среднем приходят деньги после продажи</div>
+    <input class="field" id="delay" type="number" placeholder="Например, 30" inputmode="numeric">
+
+    <button class="btn" onclick="calc()">Рассчитать →</button>
+  </div>
+
+  <div id="result" class="result hidden">
+    <div class="verdict" id="verdict"></div>
+    <div class="rows" id="rows"></div>
+    <div class="tips">
+      <h3>Как закрыть кассовый разрыв</h3>
+      <div class="tip"><div class="tip-dot"></div><div>Веди платёжный календарь на 90 дней вперёд: видишь разрыв заранее, а не в день зарплаты.</div></div>
+      <div class="tip"><div class="tip-dot"></div><div>Держи подушку в размере 1–2 месяцев расходов на отдельном счету.</div></div>
+      <div class="tip"><div class="tip-dot"></div><div>Сокращай отсрочку клиентам и проси предоплату хотя бы частично.</div></div>
+      <div class="tip"><div class="tip-dot"></div><div>Раздели деньги бизнеса и личные. «Зарплата собственника» — фиксированная.</div></div>
+    </div>
+    <div class="cta">
+      <h3>Хочешь разобрать финансы вживую?</h3>
+      <p>На бесплатной фокус-группе Friends разбираем такие вещи среди 500+ предпринимателей. Оставь контакт, расскажем про место первыми.</p>
+      <input class="field" id="name" placeholder="Как тебя зовут?">
+      <input class="field" id="phone" placeholder="WhatsApp для связи">
+      <button class="btn" onclick="lead()">Забронировать место →</button>
+      <div id="thanks" class="thanks hidden">Открываем WhatsApp... Если не открылся, напиши нам сам, мы уже ждём!</div>
+    </div>
+    <button class="btn btn-ghost" onclick="reset()">Пересчитать</button>
+  </div>
+</div>
+<div class="foot">FRIENDS. COMMUNITY · @frnds.global</div>
+</div>
+<script>
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+function calc(){
+  const cash=+document.getElementById('cash').value||0;
+  const rev=+document.getElementById('rev').value||0;
+  const exp=+document.getElementById('exp').value||0;
+  const delay=+document.getElementById('delay').value||0;
+  if(!cash&&!rev&&!exp){alert('Заполни хотя бы выручку и расходы');return;}
+  const monthlyFlow=rev-exp;                       // чистый поток в месяц
+  const delayGap=rev*(delay/30);                   // деньги, замороженные в отсрочке
+  const effectiveCash=cash-delayGap;               // реально доступно с учётом заморозки
+  document.getElementById('form').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  const v=document.getElementById('verdict');
+  let html='';
+  if(monthlyFlow>=0 && effectiveCash>=0){
+    v.className='verdict ok';
+    html=`<div class="v-label" style="color:#7BA05B;">Зелёная зона</div>
+    <div class="v-big">Поток положительный</div>
+    <div class="v-sub">Ты зарабатываешь больше, чем тратишь. Главный риск — заморозка денег в отсрочках. Держи подушку и платёжный календарь, чтобы рост не съел оборотку.</div>`;
+  } else {
+    // сколько месяцев до нуля
+    const burn = monthlyFlow<0 ? -monthlyFlow : 0;
+    let months = burn>0 ? effectiveCash/burn : 99;
+    if(months<0) months=0;
+    v.className='verdict danger';
+    if(months<=1){
+      html=`<div class="v-label" style="color:#C0703B;">Красная зона</div>
+      <div class="v-big">Разрыв уже близко</div>
+      <div class="v-sub">При текущих цифрах денег хватит меньше чем на месяц. Это критично — нужно срочно закрывать кассовый разрыв.</div>`;
+    } else {
+      html=`<div class="v-label" style="color:#C0703B;">Зона риска</div>
+      <div class="v-big">≈ ${months.toFixed(1)} мес. до разрыва</div>
+      <div class="v-sub">При текущем темпе расходов ты упрёшься в кассовый разрыв примерно через ${months.toFixed(1)} месяца. Время действовать заранее.</div>`;
+    }
+  }
+  v.innerHTML=html;
+  document.getElementById('rows').innerHTML=`
+    <div class="row"><span class="k">Чистый поток в месяц</span><span class="val" style="color:${monthlyFlow>=0?'#7BA05B':'#C0703B'}">${monthlyFlow>=0?'+':''}${fmt(monthlyFlow)}</span></div>
+    <div class="row"><span class="k">Заморожено в отсрочках</span><span class="val">${fmt(delayGap)}</span></div>
+    <div class="row"><span class="k">Реально доступно сейчас</span><span class="val" style="color:${effectiveCash>=0?'var(--cream)':'#C0703B'}">${fmt(effectiveCash)}</span></div>`;
+}
+async function lead(){
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!name||!phone){alert('Заполни имя и WhatsApp');return;}
+  const txt=encodeURIComponent(`Привет! Хочу место в фокус-группе Friends.\nМеня зовут ${name}.\nСчитал кассовый разрыв, хочу разобрать финансы.`);
+  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}`,'_blank');
+  document.getElementById('thanks').classList.remove('hidden');
+}
+function reset(){document.getElementById('result').classList.add('hidden');document.getElementById('form').classList.remove('hidden');}
+</script>
+</body>
+</html>

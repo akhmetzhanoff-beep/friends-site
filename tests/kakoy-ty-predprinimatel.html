@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Какой ты предприниматель · FRIENDS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800;900&family=Onest:wght@300;400;500;600;700&display=swap');
+:root{--bg:#14110E;--bg2:#1D1916;--cream:#F4EEE3;--gold:#C9A24B;--softgold:#D9BD7B;--muted:#9A9388;--line:rgba(201,162,75,0.22);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Onest',sans-serif;background:radial-gradient(circle at 1px 1px, rgba(201,162,75,0.05) 1px, transparent 0) 0 0/28px 28px,var(--bg);color:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.wrap{width:100%;max-width:620px;}
+.card{background:linear-gradient(165deg,#1D1916,#14110E);border:1px solid var(--line);border-radius:22px;padding:42px 38px;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.head{display:flex;justify-content:space-between;align-items:center;}
+.wordmark{font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:-0.5px;}.wordmark .dot{color:var(--gold);}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:2px;}
+.eyebrow{font-weight:600;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:18px 0 12px;}
+h1{font-family:'Unbounded';font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-1px;margin-bottom:12px;}
+.sub{font-weight:300;font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:26px;}
+.progress{height:5px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden;margin-bottom:28px;}
+.bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--softgold));width:0;transition:width .4s;border-radius:10px;}
+.counter{font-family:'Unbounded';font-weight:700;font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:14px;}
+.qtext{font-family:'Unbounded';font-weight:700;font-size:20px;line-height:1.25;letter-spacing:-0.5px;margin-bottom:24px;}
+.opt{display:block;width:100%;text-align:left;background:rgba(201,162,75,.04);border:1px solid var(--line);border-radius:13px;padding:16px 20px;margin-bottom:12px;color:var(--cream);font-family:'Onest';font-size:15px;cursor:pointer;transition:.18s;}
+.opt:hover{background:rgba(201,162,75,.12);border-color:var(--gold);transform:translateY(-2px);}
+.btn{display:block;width:100%;background:var(--gold);color:var(--bg);font-family:'Unbounded';font-weight:700;font-size:15px;padding:16px;border-radius:12px;border:none;cursor:pointer;transition:.18s;}
+.btn:hover{background:var(--softgold);transform:translateY(-2px);}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--softgold);margin-top:12px;}.btn-ghost:hover{border-color:var(--gold);}
+.hidden{display:none;}
+.type-icon{font-family:'Unbounded';font-weight:900;font-size:54px;color:var(--gold);text-align:center;letter-spacing:-2px;margin-bottom:6px;}
+.type-name{font-family:'Unbounded';font-weight:800;font-size:30px;text-align:center;letter-spacing:-1px;margin-bottom:6px;}
+.type-tag{text-align:center;font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+.type-desc{font-weight:300;font-size:15px;line-height:1.6;text-align:center;margin-bottom:22px;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
+.sg-box{border:1px solid var(--line);border-radius:13px;padding:18px;}
+.sg-box h4{font-family:'Unbounded';font-weight:700;font-size:13px;margin-bottom:10px;letter-spacing:-0.3px;}
+.sg-box.str h4{color:#7BA05B;}.sg-box.weak h4{color:#C0703B;}
+.sg-box p{font-weight:300;font-size:13px;line-height:1.5;color:var(--muted);}
+.cta{background:rgba(201,162,75,.06);border:1px solid var(--gold);border-radius:16px;padding:26px;text-align:center;margin-top:8px;}
+.cta h3{font-family:'Unbounded';font-weight:700;font-size:18px;margin-bottom:8px;}
+.cta p{font-weight:300;font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:18px;}
+.field{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:15px 18px;color:var(--cream);font-family:'Onest';font-size:15px;margin-bottom:12px;}
+.field:focus{outline:none;border-color:var(--gold);}.field::placeholder{color:var(--muted);}
+.thanks{margin-top:14px;color:var(--gold);font-weight:600;font-size:14px;}
+.foot{text-align:center;margin-top:22px;font-size:11px;color:var(--muted);letter-spacing:1px;}
+@media(max-width:520px){.card{padding:32px 22px;}h1{font-size:25px;}.sg{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="head"><div class="wordmark">FRIENDS<span class="dot">.</span></div><div class="tagline">БАЗА ЗНАНИЙ FRIENDS</div></div>
+
+  <div id="intro">
+    <div class="eyebrow">Тест · 6 вопросов</div>
+    <h1>Какой ты<br>предприниматель?</h1>
+    <p class="sub">4 типа основателей, у каждого своя сила и своя слепая зона. За 1 минуту узнай свой тип и что тебя тормозит на пути к следующему уровню.</p>
+    <button class="btn" onclick="start()">Пройти тест →</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="counter" id="counter"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="opts"></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="type-icon" id="tIcon"></div>
+    <div class="type-name" id="tName"></div>
+    <div class="type-tag" id="tTag"></div>
+    <div class="type-desc" id="tDesc"></div>
+    <div class="sg">
+      <div class="sg-box str"><h4>Твоя сила</h4><p id="tStr"></p></div>
+      <div class="sg-box weak"><h4>Слепая зона</h4><p id="tWeak"></p></div>
+    </div>
+    <div class="cta">
+      <h3 id="ctaTitle"></h3>
+      <p>Friends — это среда, где твоя слепая зона закрывается за счёт других. Бесплатная фокус-группа для новых участников. Оставь контакт.</p>
+      <input class="field" id="name" placeholder="Как тебя зовут?">
+      <input class="field" id="phone" placeholder="WhatsApp для связи">
+      <button class="btn" onclick="lead()">Хочу в фокус-группу →</button>
+      <div id="thanks" class="thanks hidden">Открываем WhatsApp... Если не открылся, напиши нам сам, мы уже ждём!</div>
+    </div>
+    <button class="btn btn-ghost" onclick="restart()">Пройти заново</button>
+  </div>
+</div>
+<div class="foot">FRIENDS. COMMUNITY · @frnds.global</div>
+</div>
+<script>
+// типы: V-визионер, S-системщик, B-боец, O-одиночка
+const Q=[
+  {q:"Что тебя зажигает в бизнесе больше всего?",a:[["Новые идеи и большие цели","V"],["Отлаженные процессы и порядок","S"],["Драйв, конкуренция, победа","B"],["Свобода делать всё по-своему","O"]]},
+  {q:"Твоя типичная проблема?",a:[["Много идей, мало доведённого до конца","V"],["Застреваю в деталях и операционке","S"],["Выгораю от постоянной гонки","B"],["Тяну всё на себе, не делегирую","O"]]},
+  {q:"Как принимаешь решения?",a:[["Интуиция и видение будущего","V"],["Цифры, данные, расчёт","S"],["Быстро и решительно","B"],["Сам, ни с кем не советуясь","O"]]},
+  {q:"Что чаще говорят про тебя?",a:[["Генератор идей, мечтатель","V"],["Надёжный, системный","S"],["Пробивной, энергичный","B"],["Самодостаточный, упрямый","O"]]},
+  {q:"Что для тебя сложнее всего?",a:[["Доводить до результата","V"],["Рисковать и быстро менять курс","S"],["Останавливаться и думать стратегически","B"],["Просить помощи и доверять","O"]]},
+  {q:"Чего тебе сейчас не хватает для роста?",a:[["Системы, которая удержит идеи","V"],["Смелости масштабироваться","S"],["Стратегии вместо ручного тушения","B"],["Сильного окружения рядом","O"]]}
+];
+const TYPES={
+  V:{icon:"V",name:"Визионер",tag:"Идеи · масштаб · будущее",desc:"Ты видишь то, чего ещё нет. Твои идеи опережают рынок, ты мыслишь крупно и заряжаешь других. Бизнес для тебя — способ менять реальность.",str:"Видение, амбиция, умение вдохновлять и вести за собой.",weak:"Идеи без системы рассыпаются. Тебе нужны люди, которые превращают замысел в результат.",cta:"Тебе нужны системщики и исполнители рядом"},
+  S:{icon:"S",name:"Системщик",tag:"Процессы · порядок · стабильность",desc:"Ты строишь машины, которые работают без сбоев. Там, где другие в хаосе, у тебя регламенты, цифры и предсказуемость. На тебе всё держится.",str:"Дисциплина, надёжность, умение выстроить процесс.",weak:"Можешь застрять в операционке и упустить большой рывок из страха риска.",cta:"Тебе нужны визионеры и бойцы для рывка"},
+  B:{icon:"B",name:"Боец",tag:"Энергия · скорость · результат",desc:"Ты пробиваешь стены. Решения быстрые, действия решительные, конкуренция тебя только заводит. Ты тащишь бизнес вперёд на чистой энергии.",str:"Скорость, решительность, умение добиваться своего.",weak:"Гонка без стратегии ведёт к выгоранию. Тебе нужно научиться думать вдолгую.",cta:"Тебе нужна стратегия и среда, что не даст выгореть"},
+  O:{icon:"O",name:"Одиночка",tag:"Свобода · контроль · независимость",desc:"Ты привык полагаться только на себя и дошёл до всего сам. Это дало тебе свободу и силу, но именно она сейчас стала твоим потолком.",str:"Самостоятельность, упорство, полный контроль над делом.",weak:"Всё на тебе. Без делегирования и окружения ты упрёшься в собственный потолок.",cta:"Тебе критически нужно сильное окружение"}
+};
+let cur=0,score={V:0,S:0,B:0,O:0};
+function start(){document.getElementById('intro').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render();}
+function render(){
+  const item=Q[cur];
+  document.getElementById('counter').textContent=`ВОПРОС ${cur+1} / ${Q.length}`;
+  document.getElementById('bar').style.width=`${cur/Q.length*100}%`;
+  document.getElementById('qtext').textContent=item.q;
+  const box=document.getElementById('opts');box.innerHTML='';
+  item.a.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o[0];
+    b.onclick=()=>{score[o[1]]++;cur++;cur<Q.length?render():show();};box.appendChild(b);});
+}
+function show(){
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  const top=Object.entries(score).sort((a,b)=>b[1]-a[1])[0][0];
+  const t=TYPES[top];
+  document.getElementById('tIcon').textContent=t.icon;
+  document.getElementById('tName').textContent=t.name;
+  document.getElementById('tTag').textContent=t.tag;
+  document.getElementById('tDesc').textContent=t.desc;
+  document.getElementById('tStr').textContent=t.str;
+  document.getElementById('tWeak').textContent=t.weak;
+  document.getElementById('ctaTitle').textContent=t.cta;
+  window._type=t.name;
+}
+async function lead(){
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!name||!phone){alert('Заполни имя и WhatsApp');return;}
+  const txt=encodeURIComponent(`Привет! Хочу место в фокус-группе Friends.\nМеня зовут ${name}.\nПрошёл тест, мой тип: ${window._type}.`);
+  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}`,'_blank');
+  document.getElementById('thanks').classList.remove('hidden');
+}
+function restart(){cur=0;score={V:0,S:0,B:0,O:0};document.getElementById('result').classList.add('hidden');document.getElementById('intro').classList.remove('hidden');}
+</script>
+</body>
+</html>

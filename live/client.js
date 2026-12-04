@@ -363,7 +363,12 @@
       phone = a.phone; channel = a.channel;
       try { localStorage.setItem("friends.phone", phone); } catch { /* storage off */ }
       if (quick) {
-        try { storeSession(await ownPost("/v1/auth/phone/quick", { phone })); return phone; }
+        try {
+          storeSession(await ownPost("/v1/auth/phone/quick", { phone }));
+          // Right after the first entry: show how to put Friends on the home screen (owner, 04.12: people must get the app).
+          if (!isInstalled() && isIos()) setTimeout(showIosInstall, 1500);
+          return phone;
+        }
         catch (e) { if (e.code !== "verify_required") { status(e.message, true); continue; } quick = false; }
       }
       try { const d = await ownPost("/v1/auth/sms/request", { phone, channel }); if (d && d.channel) channel = d.channel; break; }
@@ -681,6 +686,8 @@
   function installDismissed() { try { return localStorage.getItem("friends.install.dismissed") === "1"; } catch { return false; } }
   const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent || "");
   const isIosSafari = () => /safari/i.test(navigator.userAgent || "") && !/(crios|fxios|edgios|opios|instagram|fban|fbav|line\/|gsa\/|twitter|telegram|whatsapp)/i.test(navigator.userAgent || "");
+  // Link «Скачать приложение»: /live/?install=1 (with ?ref= for tracking) opens the install steps at once.
+  if (/[?&]install=1/.test(location.search) && !isInstalled()) setTimeout(() => { if (isIos()) showIosInstall(); else document.querySelector(".install-card")?.scrollIntoView({ block: "center" }); }, 1800);
   function installCard() {
     if (isInstalled() || installDismissed()) return "";
     const ios = isIos();
@@ -1739,7 +1746,7 @@
     const tiles = '<div class="lib-tiles">' + tile("", "lib.tile.books", books.length, "book", "books") + tile("", "lib.tile.courses", courses.length, "learn", cats[0] || "all") +
       tile("professions", "lib.tile.professions", libCounts.professions, "briefcase") + tile("tests", "lib.tile.tests", libCounts.tests, "test") +
       tile("templates", "lib.tile.templates", libCounts.templates, "file") + tile("recordings", "lib.tile.recordings", 0, "play") + "</div>";
-    return '<div class="lib-home">' + tiles + chips + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + installCard() + tiles + chips + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + dayCard + fanRow +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("books.section"), books.slice(0, 30), { cls: "lib-books" }) + "</div>";

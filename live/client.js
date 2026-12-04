@@ -423,6 +423,7 @@
     if (onboard && needProfile && APP !== "admin") active = "learn";
     if (pendingCourse && APP !== "admin") { learnCourse = pendingCourse; pendingCourse = null; active = "course"; }
     if (pendingQuiz && APP !== "admin") { testSlug = pendingQuiz; testResult = null; pendingQuiz = null; active = "test"; }
+    if (pendingView && APP !== "admin") { active = pendingView; pendingView = null; }
     await render(active);
     applyWatermark();
 
@@ -805,23 +806,33 @@
   // Guests see the library before signing in (owner, 05.12): covers are tappable, a tap asks for the phone and opens that book right after.
   var pendingQuiz = null; // var: set in boot() before this line runs
   var pendingCourse = null; // var: afterSignIn may run before this line during start-up
+  const GUEST_QUIZZES = ["entrepreneur-potential", "money-mindset", "leadership-style", "strengths", "stress-burnout", "emotional-intelligence", "decision-style", "logic-iq"];
+  var pendingView = null; // var: afterSignIn may run before this line during start-up
   async function libraryPreview() {
     const get = async u => { try { return await (await fetch(u)).json(); } catch { return {}; } };
-    const [books, courses] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json")]);
+    const [books, courses, profs] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json"), get("professions.json")]);
     const panel = document.querySelector(".login-panel");
     if (!panel || token()) return;
-    const b = Object.entries(books), c = Object.entries(courses);
+    const b = Object.entries(books), c = Object.entries(courses), pr = Array.isArray(profs) ? profs : [];
     if (!b.length && !c.length) return;
+    const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru";
+    const L = o => (o && (o[lang] || o.ru)) || "";
     const pick = (arr, n) => arr.slice().sort(() => Math.random() - 0.5).slice(0, n);
     const card = ([slug, src]) => '<button type="button" class="guest-lib-card" aria-label="' + esc(t("guestLib.open")) + '" data-guest-course="' + esc(slug) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>';
+    const prof = p => '<button type="button" class="guest-lib-card" aria-label="' + esc(L(p.title)) + '" data-guest-view="professions"><img src="covers-prof/' + esc(p.id) + '.jpg" alt="" loading="lazy" decoding="async"></button>';
+    const quiz = q => '<button type="button" class="guest-quiz" data-guest-quiz="' + esc(q) + '">' + esc(t("guestLib.quiz." + q)) + "</button>";
     const box = document.createElement("section");
     box.className = "guest-lib";
-    box.innerHTML = "<h3>" + esc(t("guestLib.title")) + '</h3><p class="muted">' + esc(t("guestLib.text", { books: b.length, courses: c.length })) + "</p>" +
-      '<h4>' + esc(t("guestLib.books")) + '</h4><div class="guest-lib-row">' + pick(b, 12).map(card).join("") + "</div>" +
-      '<h4>' + esc(t("guestLib.courses")) + '</h4><div class="guest-lib-row">' + pick(c, 10).map(card).join("") + "</div>" +
+    box.innerHTML = "<h3>" + esc(t("guestLib.title")) + '</h3><p class="muted">' + esc(t("guestLib.text", { books: b.length, courses: c.length, profs: pr.length })) + "</p>" +
+      (pr.length ? "<h4>" + esc(t("guestLib.profs")) + '</h4><div class="guest-lib-row">' + pick(pr, 10).map(prof).join("") + "</div>" : "") +
+      "<h4>" + esc(t("guestLib.quizzes")) + '</h4><div class="guest-quiz-row">' + GUEST_QUIZZES.map(quiz).join("") + "</div>" +
+      "<h4>" + esc(t("guestLib.courses")) + '</h4><div class="guest-lib-row">' + pick(c, 10).map(card).join("") + "</div>" +
+      "<h4>" + esc(t("guestLib.books")) + '</h4><div class="guest-lib-row">' + pick(b, 12).map(card).join("") + "</div>" +
       '<button type="button" class="primary-button" id="guest-lib-open">' + esc(t("guestLib.cta")) + "</button>";
     panel.after(box);
     box.querySelectorAll("[data-guest-course]").forEach(x => x.addEventListener("click", () => { pendingCourse = x.dataset.guestCourse; login(); }));
+    box.querySelectorAll("[data-guest-quiz]").forEach(x => x.addEventListener("click", () => { pendingQuiz = x.dataset.guestQuiz; login(); }));
+    box.querySelectorAll("[data-guest-view]").forEach(x => x.addEventListener("click", () => { pendingView = x.dataset.guestView; login(); }));
     box.querySelector("#guest-lib-open").addEventListener("click", () => { pendingCourse = null; login(); });
   }
   // «Лица Friends»: members who agreed to be shown, visible to guests before sign-in.

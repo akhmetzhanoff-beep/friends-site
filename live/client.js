@@ -808,6 +808,8 @@
   var pendingCourse = null; // var: afterSignIn may run before this line during start-up
   const GUEST_QUIZZES = ["entrepreneur-potential", "money-mindset", "leadership-style", "strengths", "stress-burnout", "emotional-intelligence", "decision-style", "logic-iq"];
   var pendingView = null; // var: afterSignIn may run before this line during start-up
+  // Chat statuses imported as "niche" are often greetings or emoji; show them only when they read like a business line.
+  const cleanNiche = v => { const x = String(v || "").trim(); return x && x.length <= 70 && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(x) ? x : ""; };
   async function libraryPreview() {
     const get = async u => { try { return await (await fetch(u)).json(); } catch { return {}; } };
     const [books, courses, profs] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json"), get("professions.json")]);
@@ -1073,7 +1075,7 @@
           const box = document.createElement("section");
           box.className = "drafts";
           box.innerHTML = "<h3>" + esc(t("drafts.title", { n: dr.total })) + '</h3><p class="muted">' + esc(t("drafts.text")) + "</p>" +
-            dr.items.map(m => '<div class="member-result draft-row"><div class="member-avatar" aria-hidden="true">' + esc(String(m.name || "?").slice(0, 1)) + '</div><div class="member-copy"><strong>' + esc(m.name) + "</strong><span>" + esc(m.niche || t("drafts.noNiche")) + '</span></div><button type="button" class="outline-button" data-invite="' + esc(m.name) + '">' + esc(t("drafts.invite")) + "</button></div>").join("");
+            dr.items.map(m => '<div class="member-result draft-row"><div class="member-avatar" aria-hidden="true">' + esc(String(m.name || "?").slice(0, 1)) + '</div><div class="member-copy"><strong>' + esc(m.name) + "</strong><span>" + esc(cleanNiche(m.niche) || t("drafts.noNiche")) + "</span></div></div>").join("");
           target.appendChild(box);
           box.querySelectorAll("[data-invite]").forEach(b => b.addEventListener("click", async () => {
             const text = t("drafts.inviteText", { name: b.dataset.invite.split(" ")[0] }) + " https://friendscommunity.kz/live";

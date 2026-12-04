@@ -1718,9 +1718,11 @@
         return;
       }
     }
-    const cards = list.map(p => { const st = stats(p); return '<article class="invoice-card course-card">' + coverImg("covers-prof/" + p.id + ".jpg") + '<div class="invoice-top"><div><span class="pill">' + esc(t("prof.pill")) + "</span><h3>" + esc(L(p.title)) + "</h3><small>" + esc(t(p.books.length ? "prof.meta" : "prof.metaCourses", { courses: st.cs.length, books: p.books.length })) + "</small></div></div><p>" + esc(L(p.desc)) + "</p>" + progressBar(st.done, st.total) +
-      '<div class="receipt-actions"><button class="primary-button" data-prof="' + esc(p.id) + '">' + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</button></div></article>"; }).join("");
-    content.innerHTML = panel(t("prof.title"), t("prof.text"), '<div class="test-track prof-track">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div>");
+    const PROF_ORDER = ["entrepreneur", "marketer", "sales-manager", "head-of-sales", "ai", "finance", "manager", "cfo", "ops-director", "hr", "owner-restaurant", "owner-beauty", "owner-dentistry", "owner-retail", "seller-kaspi", "owner-construction", "owner-education", "owner-manufacturing", "importer-china", "owner-franchise", "b2b-tenders", "smm", "targetologist"];
+    const rank = id => { const i = PROF_ORDER.indexOf(id); return i < 0 ? 900 : i; };
+    list = list.slice().sort((a, b) => rank(a.id) - rank(b.id));
+    const cards = list.map(p => { const st = stats(p); return '<button type="button" class="pcard' + (st.done ? " started" : "") + '" data-prof="' + esc(p.id) + '"><b>' + esc(L(p.title)) + "</b><small>" + esc(t("prof.cert", { courses: st.cs.length })) + "</small>" + (st.done ? '<i class="pbar"><i style="width:' + st.pct + '%"></i></i>' : "") + "<em>" + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</em></button>"; }).join("");
+    content.innerHTML = '<section class="pdark"><h2>' + esc(t("prof.title")) + "</h2><p>" + esc(t("prof.text")) + '</p><div class="pgrid">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div></section>";
     content.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.prof; render("professions"); }));
   }
 

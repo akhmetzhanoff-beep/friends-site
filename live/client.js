@@ -732,7 +732,7 @@
     if (document.querySelector(".trial-cta")) return;
     const box = document.createElement("div");
     box.className = "card-cta partner-cta trial-cta";
-    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(d.name ? t("trial.invitedTitle", { name: d.name }) : t("trial.freeTitle")) + "</strong><p>" + esc(t("trial.invitedText", { days: d.trial_days })) + "</p></div>";
+    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(t("trial.invitedTitle", { name: d.name })) + "</strong><p>" + esc(t("trial.invitedText", { days: d.trial_days })) + "</p></div>";
     content.prepend(box);
   }
   let trialNotice = null;
@@ -1640,7 +1640,7 @@
         return;
       }
     }
-    const cards = list.map(p => { const st = stats(p); return '<article class="invoice-card course-card">' + artBanner(({ marketer: "marketing", targetologist: "marketing", smm: "marketing", "sales-manager": "sales", "head-of-sales": "sales", ai: "ai", finance: "finance", hr: "management", manager: "management", entrepreneur: "growth" })[p.id] || "professions") + '<div class="invoice-top"><div><span class="pill">' + ic(p.icon || "star", "ic-inline") + " " + esc(t("prof.pill")) + "</span><h3>" + esc(L(p.title)) + "</h3><small>" + esc(t("prof.meta", { courses: st.cs.length, books: p.books.length })) + "</small></div></div><p>" + esc(L(p.desc)) + "</p>" + progressBar(st.done, st.total) +
+    const cards = list.map(p => { const st = stats(p); return '<article class="invoice-card course-card">' + coverImg("covers-prof/" + p.id + ".jpg") + '<div class="invoice-top"><div><span class="pill">' + ic(p.icon || "star", "ic-inline") + " " + esc(t("prof.pill")) + "</span><h3>" + esc(L(p.title)) + "</h3><small>" + esc(t("prof.meta", { courses: st.cs.length, books: p.books.length })) + "</small></div></div><p>" + esc(L(p.desc)) + "</p>" + progressBar(st.done, st.total) +
       '<div class="receipt-actions"><button class="primary-button" data-prof="' + esc(p.id) + '">' + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</button></div></article>"; }).join("");
     content.innerHTML = artBanner("professions", "hero") + panel(t("prof.title"), t("prof.text"), '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div>");
     content.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.prof; render("professions"); }));
@@ -1656,17 +1656,35 @@
     }
     return coverManifest;
   }
-  // Illustrated banners per category (art/<name>.jpg); a drawn gradient stays as the fallback.
-  const ART = new Set(["sales", "marketing", "finance", "management", "growth", "ai", "legal", "other", "books", "professions"]);
-  const artBanner = (name, cls) => ART.has(name) ? '<div class="course-cover art ' + (cls || "") + '" aria-hidden="true"><img src="art/' + name + '.jpg" alt="" loading="lazy" decoding="async"></div>' : "";
+  // Book shelf: a horizontal strip of real covers on top of Саммари, voiced books first; it drifts slowly and stops when touched.
+  function bookShelf(items) {
+    const m = audioManifest || {};
+    const books = items.filter(c => c.category === "books" && coverManifest && coverManifest[c.slug]).slice(0, 40);
+    if (!books.length) return "";
+    return '<section class="book-shelf" aria-label="' + esc(t("books.section")) + '"><div class="book-shelf-track">' + books.map(c => '<button type="button" class="shelf-book" data-course="' + esc(c.slug) + '"><img src="' + esc(coverManifest[c.slug]) + '" alt="" loading="lazy" decoding="async">' + (m[c.slug] ? '<span class="shelf-audio">' + ic("speaker", "ic-inline") + "</span>" : "") + "<small>" + esc(c.title) + "</small></button>").join("") + "</div></section>";
+  }
+  function driftShelf() {
+    const track = content.querySelector(".book-shelf-track");
+    if (!track || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let paused = false, last = 0;
+    const stop = () => { paused = true; };
+    ["pointerdown", "touchstart", "wheel"].forEach(e => track.addEventListener(e, stop, { passive: true }));
+    const step = ts => {
+      if (!track.isConnected || paused) return;
+      if (ts - last > 30) { last = ts; track.scrollLeft = track.scrollLeft + 1 >= track.scrollWidth - track.clientWidth ? 0 : track.scrollLeft + 1; }
+      requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), 1500);
+  }
+  // Page banners in the same 4 cover styles Dosbol picked (art/hero-*.jpg).
+  const HERO = { books: "art/hero-books.jpg", professions: "art/hero-professions.jpg" };
+  const artBanner = (name, cls) => cls === "hero" && HERO[name] ? '<div class="course-cover art hero" aria-hidden="true"><img src="' + HERO[name] + '" alt="" decoding="async"></div>' : "";
+  const coverImg = src => '<div class="course-cover art" aria-hidden="true"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></div>';
   function courseCover(c) {
     if (c.category === "books" && coverManifest && coverManifest[c.slug]) return '<div class="book-cover" aria-hidden="true"><img src="' + esc(coverManifest[c.slug]) + '" alt="" loading="lazy" decoding="async"></div>';
-    if (coverManifest && coverManifest[c.slug]) return '<div class="course-cover art" aria-hidden="true"><img src="' + esc(coverManifest[c.slug]) + '" alt="" loading="lazy" decoding="async"></div>';
-    const art = artBanner(c.category in COVER ? c.category : "other"); if (art) return art;
-    const [a, b, icon] = COVER[c.category] || COVER.other;
-    let h = 0; for (const ch of String(c.slug)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const shapes = Array.from({ length: 6 }, (_, k) => { const x = (h >> (k * 3)) % 300, y = (h >> (k * 2 + 1)) % 120, r = 14 + ((h >> k) % 40); return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity="' + (0.06 + (k % 3) * 0.04).toFixed(2) + '"/>'; }).join("");
-    return '<div class="course-cover" aria-hidden="true"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g' + h + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="300" height="120" fill="url(#g' + h + ')"/>' + shapes + '</svg><span class="course-cover-icon">' + ic(icon) + "</span></div>";
+    if (coverManifest && coverManifest[c.slug]) return coverImg(coverManifest[c.slug]);
+    const icon = (COVER[c.category] || COVER.other)[2];
+    return '<div class="course-cover brand-cover" aria-hidden="true"><span class="brand-cover-mark">f.</span><span class="brand-cover-icon">' + ic(icon) + "</span></div>";
   }
   let learnFilter = "all", learnQuery = "", catalogScope = "courses";
   const scoped = items => items.filter(c => catalogScope === "books" ? c.category === "books" : c.category !== "books");
@@ -1698,8 +1716,9 @@
     const cards = list.map(c => '<article class="invoice-card course-card">' + courseCover(c) + '<div class="invoice-top"><div><span class="pill">' + esc(I18N.label("courseCategory", c.category)) + "</span>" + (I18N.getLocale() === "kk" && !c.translated ? ' <span class="pill muted-pill">' + esc(t("learn.ruOnly")) + "</span>" : "") + "<h3>" + esc(c.title) + '</h3><small>' +
       esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + "</small></div></div><p>" + esc(c.description || "") + "</p>" + progressBar(c.completed_count, c.lesson_count) +
       '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? (c.completed_count >= c.lesson_count ? "learn.review" : "learn.continue") : "learn.start")) + "</button></div></article>").join("");
-    content.innerHTML = via + (catalogScope === "books" ? artBanner("books", "hero") : testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "learn.sectionText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>");
+    content.innerHTML = via + (catalogScope === "books" ? bookShelf(d.items) : testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "learn.sectionText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>");
     content.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.course; render("course"); }));
+    if (catalogScope === "books") driftShelf();
     wireCatalog(draw);
     };
     draw();
@@ -1860,13 +1879,15 @@
   const voiceScore = v => (/premium|enhanced|natural|neural|online|\u0443\u043b\u0443\u0447\u0448/i.test(v.name) ? 2 : 0) + (v.localService === false ? 1 : 0);
   const bestVoice = (voices, lang) => voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang)).sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
   const loadVoices = () => new Promise(res => { const v = canSpeak() ? speechSynthesis.getVoices() : []; if (v.length || !canSpeak()) return res(v); const done = () => res(speechSynthesis.getVoices()); speechSynthesis.addEventListener("voiceschanged", done, { once: true }); setTimeout(done, 1500); });
-  function listenBar(getText, lang) {
-    if (!canSpeak()) return "";
+  function listenBar(getText, lang, hasFile) {
+    if (!canSpeak() && !hasFile) return "";
     return '<div class="listen-bar" role="group" aria-label="' + esc(t("listen.label")) + '"><button type="button" class="outline-button" id="listen-play" data-lang="' + lang + '">' + ic("speaker", "ic-inline") + ' ' + esc(t("listen.play")) + '</button><button type="button" class="chip" id="listen-rate" aria-label="' + esc(t("listen.rate")) + '">1×</button><button type="button" class="text-button" data-view="settings">' + esc(t("voice.change")) + "</button></div>";
   }
-  function wireListen(getText) {
+  function wireListen(getText, file, title) {
     const play = document.querySelector("#listen-play"), rateBtn = document.querySelector("#listen-rate");
     if (!play) return;
+    // A recorded mp3 plays through the audio player: it works on iPhone even in silent mode and in the background.
+    if (file) { rateBtn.hidden = true; play.nextElementSibling?.nextElementSibling?.setAttribute("hidden", ""); play.addEventListener("click", () => playBook({ file, title })); return; }
     let playing = false, rate = Number(store.get("friends.voiceRate")) || 1;
     rateBtn.textContent = String(rate).replace(".", ",") + "\u00d7";
     const label = () => { play.innerHTML = ic(playing ? "stop" : "speaker", "ic-inline") + " " + esc(t(playing ? "listen.stop" : "listen.play")); play.setAttribute("aria-pressed", String(playing)); };
@@ -1892,6 +1913,8 @@
       if (x.code === "learning_access_required") { paidSheet(); return course(); }
       throw x;
     }
+    const la = (await loadAudioManifest())[l.course_slug + "/" + l.slug];
+    const lessonFile = la ? la.file : null;
     learnCourse = l.course_slug;
     const takeaways = (l.takeaways || []).length ? '<section class="lesson-box"><h3>' + esc(t("learn.takeaways")) + "</h3><ul>" + l.takeaways.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>" : "";
     const task = l.assignment ? '<section class="lesson-box task-box"><h3>' + esc(t("learn.assignment")) + "</h3><p>" + esc(l.assignment) + "</p></section>" : "";
@@ -1900,11 +1923,11 @@
       : l.video_url ? '<p><a href="' + esc(safeUrl(l.video_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("learn.video")) + "</a></p>" : "";
     content.innerHTML =
       '<article class="empty-panel lesson-article"><p class="eyebrow">' + esc(l.course_title) + "</p><h2>" + esc(l.title) + '</h2><p class="muted">' + esc(t("learn.minutes", { minutes: l.duration_min })) + "</p>" +
-      video + listenBar(null, "ru") + '<div class="lesson-body">' + md(l.body) + '</div><div id="lesson-figure"></div>' + takeaways + task + '<div id="lesson-quiz"></div>' +
+      video + listenBar(null, "ru", !!lessonFile) + '<div class="lesson-body">' + md(l.body) + '</div><div id="lesson-figure"></div>' + takeaways + task + '<div id="lesson-quiz"></div>' +
       '<div class="lesson-nav">' + (l.prev_lesson_id ? '<button type="button" class="outline-button" data-go-lesson="' + esc(l.prev_lesson_id) + '">' + esc(t("learn.prev")) + "</button>" : "<span></span>") +
       (l.completed ? '<span class="pill">' + esc(t("learn.done")) + "</span>" : '<button type="button" class="primary-button" id="complete-lesson" data-complete-slot>' + esc(t("learn.complete")) + "</button>") +
       (l.next_lesson_id ? '<button type="button" class="outline-button" data-go-lesson="' + esc(l.next_lesson_id) + '">' + esc(t("learn.next")) + "</button>" : "<span></span>") + "</div></article>";
-    wireListen(() => l.title + ". " + plain(l.body) + ". " + (l.takeaways || []).join(". "));
+    wireListen(() => l.title + ". " + plain(l.body) + ". " + (l.takeaways || []).join(". "), lessonFile, l.title);
     content.querySelectorAll("[data-go-lesson]").forEach(b => b.addEventListener("click", () => { learnLesson = b.dataset.goLesson; render("lesson"); window.scrollTo(0, 0); }));
     let extras = { figure: null, quiz: null };
     try { extras = await api("/v1/learn/lessons/" + encodeURIComponent(l.id) + "/extras"); } catch { /* lesson still readable */ }
@@ -2615,26 +2638,6 @@
       panel(t("adminPartners.allLinks"), t("adminPartners.allLinksText"), allLinks) +
       panel(t("adminPartners.listTitle"), t("adminPartners.listText"), d.items.length ? d.items.map(card).join("") : '<p class="muted">' + esc(t("adminPartners.empty")) + "</p>") +
       panel(t("adminPartners.addTitle"), t("adminPartners.addText"), form);
-    // Codes from links (fr-…) that people used before a partner was created for them.
-    try {
-      const oc = (await api("/v1/admin/partners/orphan-codes")).items || [];
-      if (oc.length) {
-        const allPanel = content.querySelector("#links-csv")?.closest(".empty-panel") || null;
-        const html = panel(t("adminPartners.orphanTitle"), t("adminPartners.orphanText"), '<div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("adminPartners.orphanCode")) + '</th><th class="num">' + esc(t("adminPartners.visits30")) + '</th><th class="num">' + esc(t("adminPartners.signups")) + '</th><th class="num">' + esc(t("adminPartners.paidUsers")) + '</th><th></th></tr></thead><tbody>' +
-          oc.map(x => "<tr><td>" + esc(x.code) + '</td><td class="num">' + x.visits + '</td><td class="num">' + x.signups + '</td><td class="num">' + x.paid + '</td><td><button type="button" class="outline-button" data-orphan-code="' + esc(x.code) + '">' + esc(t("adminPartners.fromCode")) + "</button></td></tr>").join("") + "</tbody></table></div>");
-        if (allPanel) allPanel.insertAdjacentHTML("afterend", html); else content.insertAdjacentHTML("afterbegin", html);
-        content.querySelectorAll("[data-orphan-code]").forEach(b => b.addEventListener("click", () => {
-          const f = document.querySelector("#partner-form");
-          if (!f) return;
-          f.querySelector('[name="code"]').value = b.dataset.orphanCode;
-          f.querySelector('[name="name"]').value = b.dataset.orphanCode;
-          f.querySelector('[name="first_bonus_pct"]').value = "0";
-          f.querySelector('[name="tiers"]').value = "";
-          f.scrollIntoView({ behavior: "smooth", block: "start" });
-          f.querySelector('[name="name"]').select();
-        }));
-      }
-    } catch { /* optional panel */ }
     if ((await loadRoles()).includes("admin")) {
       content.insertAdjacentHTML("beforeend", panel(t("reportTok.title"), t("reportTok.text"), '<div id="rt-box"></div>'));
       const rtBox = document.querySelector("#rt-box");
@@ -3382,11 +3385,12 @@
       (c.locked && c.preview ? '<p class="muted">' + esc(t("learn.previewNote", { n: d.free_lessons || 2 })) + '</p><div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t("learn.previewStart")) + "</button></div>"
       : c.locked ? '<p class="muted">' + esc(t(c.track ? "academy.lockedTrack" : "academy.lockedMembers")) + "</p>" : progressBar(c.completed_count, c.lesson_count) + '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? "learn.continue" : "learn.start")) + "</button></div>") + "</article>").join("");
     content.innerHTML = offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
-      (catalogScope === "books" ? artBanner("books", "hero") : testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
+      (catalogScope === "books" ? bookShelf(d.items) : testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
       panel(t("learn.noAccessTitle"), t("learn.noAccessText"), joinForm());
     wireJoin(learn);
     wireCatalog(draw);
     content.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.course; render("course"); }));
+    if (catalogScope === "books") driftShelf();
     content.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", async () => {
       try { await api("/v1/learn/products/" + encodeURIComponent(b.dataset.buy) + "/orders", { method: "POST", body: JSON.stringify({}) }); await learn(); status(t("academy.ordered")); } catch (x) { status(x.message, true); }
     }));

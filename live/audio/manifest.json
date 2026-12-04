@@ -118,5 +118,93 @@
  "book-antifragile-taleb": {
   "file": "audio/book-antifragile-taleb.mp3",
   "seconds": 551
+ },
+ "book-black-swan-taleb": {
+  "file": "audio/book-black-swan-taleb.mp3",
+  "seconds": 546
+ },
+ "book-built-to-last-collins": {
+  "file": "audio/book-built-to-last-collins.mp3",
+  "seconds": 578
+ },
+ "book-challenger-sale": {
+  "file": "audio/book-challenger-sale.mp3",
+  "seconds": 559
+ },
+ "book-contagious-berger": {
+  "file": "audio/book-contagious-berger.mp3",
+  "seconds": 573
+ },
+ "accounting-for-owner/monthly-control": {
+  "file": "audio/lessons/accounting-for-owner__monthly-control.mp3",
+  "seconds": 200
+ },
+ "accounting-for-owner/owner-accounting-role": {
+  "file": "audio/lessons/accounting-for-owner__owner-accounting-role.mp3",
+  "seconds": 235
+ },
+ "ai-agents-automation/agent-vs-automation": {
+  "file": "audio/lessons/ai-agents-automation__agent-vs-automation.mp3",
+  "seconds": 286
+ },
+ "ai-agents-automation/no-code-platforms-basics": {
+  "file": "audio/lessons/ai-agents-automation__no-code-platforms-basics.mp3",
+  "seconds": 303
+ },
+ "ai-app-building/idea-to-spec": {
+  "file": "audio/lessons/ai-app-building__idea-to-spec.mp3",
+  "seconds": 267
+ },
+ "ai-app-building/vibe-coding-and-tools": {
+  "file": "audio/lessons/ai-app-building__vibe-coding-and-tools.mp3",
+  "seconds": 274
+ },
+ "ai-content-for-business/ai-toolkit-and-budget": {
+  "file": "audio/lessons/ai-content-for-business__ai-toolkit-and-budget.mp3",
+  "seconds": 213
+ },
+ "ai-content-for-business/brand-brief-for-ai": {
+  "file": "audio/lessons/ai-content-for-business__brand-brief-for-ai.mp3",
+  "seconds": 255
+ },
+ "ai-data-analytics/data-cleaning-with-ai": {
+  "file": "audio/lessons/ai-data-analytics__data-cleaning-with-ai.mp3",
+  "seconds": 245
+ },
+ "ai-data-analytics/raw-data-to-insights": {
+  "file": "audio/lessons/ai-data-analytics__raw-data-to-insights.mp3",
+  "seconds": 246
+ },
+ "ai-finance/cash-flow-with-ai": {
+  "file": "audio/lessons/ai-finance__cash-flow-with-ai.mp3",
+  "seconds": 218
+ },
+ "ai-finance/prepare-finance-data": {
+  "file": "audio/lessons/ai-finance__prepare-finance-data.mp3",
+  "seconds": 249
+ },
+ "ai-hr/resume-screening": {
+  "file": "audio/lessons/ai-hr__resume-screening.mp3",
+  "seconds": 240
+ },
+ "ai-hr/role-profile-and-vacancy": {
+  "file": "audio/lessons/ai-hr__role-profile-and-vacancy.mp3",
+  "seconds": 275
+ },
+ "ai-instagram-automation/content-plan-with-ai": {
+  "file": "audio/lessons/ai-instagram-automation__content-plan-with-ai.mp3",
+  "seconds": 175
+ },
+ "ai-instagram-automation/what-to-automate": {
+  "file": "audio/lessons/ai-instagram-automation__what-to-automate.mp3",
+  "seconds": 194
+ },
+ "ai-marketing-content/content-plan-ai": {
+  "file": "audio/lessons/ai-marketing-content__content-plan-ai.mp3",
+  "seconds": 251
+ },
+ "ai-marketing-content/copywriting-brand-voice": {
+  "file": "audio/lessons/ai-marketing-content__copywriting-brand-voice.mp3",
+  "seconds": 256
  }
 }

@@ -1939,18 +1939,34 @@
     const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
     let cat = "", q = "";
     const row = x => '<a class="tpl-row" href="' + esc(x.file) + '" download><span class="tpl-ic ' + (x.type === "xlsx" ? "xl" : "wd") + '">' + (x.type === "xlsx" ? "XLS" : "DOC") + '</span><span class="tpl-txt"><b>' + esc(x.title) + "</b><small>" + esc(x.desc) + "</small></span><em>" + esc(size(x.bytes || 0)) + "</em></a>";
+    const TPL_IC = {
+      legal: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+      hr: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+      accounting: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/>',
+      finance: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>',
+      sales: '<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+      ops: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      corporate: '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6M9 10h.01M15 10h.01"/>'
+    };
+    const POPULAR = ["templates/trudovoy-dogovor.docx", "templates/dds.xlsx", "templates/dogovor-arendy.docx", "templates/kommercheskoe-predlozhenie.docx", "templates/akt-vypolnennyh-rabot.docx"];
     const draw = () => {
       const ql = q.trim().toLowerCase();
+      const home = !cat && !ql;
       const items = list.filter(x => (!cat || x.cat === cat) && (!ql || (x.title + " " + x.desc).toLowerCase().includes(ql)));
-      const body = cat || ql ? items.map(row).join("") : kinds.map(k => "<h3>" + esc(t("tpl.cat." + k)) + "</h3>" + items.filter(x => x.cat === k).map(row).join("")).join("");
+      let body;
+      if (home) {
+        const tiles = kinds.map(k => '<button type="button" class="tpl-tile" data-tpl-cat="' + k + '"><span class="tpl-tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TPL_IC[k] + '</svg></span><b>' + list.filter(x => x.cat === k).length + "</b><span>" + esc(t("tpl.cat." + k)) + "</span></button>").join("");
+        const pop = POPULAR.map(f => list.find(x => x.file === f)).filter(Boolean);
+        body = '<div class="tpl-tiles">' + tiles + "</div>" + (pop.length ? "<h3>" + esc(t("tpl.popular")) + "</h3>" + pop.map(row).join("") : "");
+      } else {
+        body = '<button type="button" class="text-button" data-tpl-cat="">\u2190 ' + esc(t("tpl.all")) + "</button>" + (cat ? "<h3>" + esc(t("tpl.cat." + cat)) + "</h3>" : "") + items.map(row).join("");
+      }
       content.querySelector("#tpl-list").innerHTML = body || '<p class="muted">' + esc(t("tpl.none")) + "</p>";
-      content.querySelector("#tpl-count").textContent = t("tpl.count", { n: items.length });
-      content.querySelectorAll("[data-tpl-cat]").forEach(c => c.classList.toggle("active", c.dataset.tplCat === cat));
+      content.querySelector("#tpl-count").textContent = home ? "" : t("tpl.count", { n: items.length });
+      content.querySelectorAll("#tpl-list [data-tpl-cat]").forEach(c => c.addEventListener("click", () => { cat = c.dataset.tplCat; q = ""; content.querySelector("#tpl-q").value = ""; draw(); }));
     };
-    const chips = '<div class="chip-row tpl-chips"><button type="button" class="chip" data-tpl-cat="">' + esc(t("tpl.all")) + "</button>" + kinds.map(k => '<button type="button" class="chip" data-tpl-cat="' + k + '">' + esc(t("tpl.cat." + k)) + "</button>").join("") + "</div>";
-    content.innerHTML = panel(t("tpl.title"), t("tpl.text"), '<input type="search" id="tpl-q" class="tpl-search" placeholder="' + esc(t("tpl.search")) + '">' + chips + '<p class="muted" id="tpl-count"></p><div id="tpl-list" class="tpl-list"></div><p class="demo-note">' + esc(t("tpl.legal")) + "</p>");
+    content.innerHTML = panel(t("tpl.title"), t("tpl.text"), '<input type="search" id="tpl-q" class="tpl-search" placeholder="' + esc(t("tpl.search")) + '"><p class="muted" id="tpl-count"></p><div id="tpl-list" class="tpl-list"></div><p class="demo-note">' + esc(t("tpl.legal")) + "</p>");
     content.querySelector("#tpl-q").addEventListener("input", e => { q = e.target.value; draw(); });
-    content.querySelectorAll("[data-tpl-cat]").forEach(c => c.addEventListener("click", () => { cat = c.dataset.tplCat; draw(); }));
     draw();
     // Who downloads what: one count per click, shown to staff as "dl-<file>" in the activity report.
     content.querySelector("#tpl-list").addEventListener("click", e => {

@@ -732,7 +732,7 @@
     if (document.querySelector(".trial-cta")) return;
     const box = document.createElement("div");
     box.className = "card-cta partner-cta trial-cta";
-    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(t("trial.invitedTitle", { name: d.name })) + "</strong><p>" + esc(t("trial.invitedText", { days: d.trial_days })) + "</p></div>";
+    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(d.name ? t("trial.invitedTitle", { name: d.name }) : t("trial.freeTitle")) + "</strong><p>" + esc(t("trial.invitedText", { days: d.trial_days })) + "</p></div>";
     content.prepend(box);
   }
   let trialNotice = null;
@@ -2638,6 +2638,26 @@
       panel(t("adminPartners.allLinks"), t("adminPartners.allLinksText"), allLinks) +
       panel(t("adminPartners.listTitle"), t("adminPartners.listText"), d.items.length ? d.items.map(card).join("") : '<p class="muted">' + esc(t("adminPartners.empty")) + "</p>") +
       panel(t("adminPartners.addTitle"), t("adminPartners.addText"), form);
+    // Codes from links (fr-…) that people used before a partner was created for them.
+    try {
+      const oc = (await api("/v1/admin/partners/orphan-codes")).items || [];
+      if (oc.length) {
+        const allPanel = content.querySelector("#links-csv")?.closest(".empty-panel") || null;
+        const html = panel(t("adminPartners.orphanTitle"), t("adminPartners.orphanText"), '<div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("adminPartners.orphanCode")) + '</th><th class="num">' + esc(t("adminPartners.visits30")) + '</th><th class="num">' + esc(t("adminPartners.signups")) + '</th><th class="num">' + esc(t("adminPartners.paidUsers")) + '</th><th></th></tr></thead><tbody>' +
+          oc.map(x => "<tr><td>" + esc(x.code) + '</td><td class="num">' + x.visits + '</td><td class="num">' + x.signups + '</td><td class="num">' + x.paid + '</td><td><button type="button" class="outline-button" data-orphan-code="' + esc(x.code) + '">' + esc(t("adminPartners.fromCode")) + "</button></td></tr>").join("") + "</tbody></table></div>");
+        if (allPanel) allPanel.insertAdjacentHTML("afterend", html); else content.insertAdjacentHTML("afterbegin", html);
+        content.querySelectorAll("[data-orphan-code]").forEach(b => b.addEventListener("click", () => {
+          const f = document.querySelector("#partner-form");
+          if (!f) return;
+          f.querySelector('[name="code"]').value = b.dataset.orphanCode;
+          f.querySelector('[name="name"]').value = b.dataset.orphanCode;
+          f.querySelector('[name="first_bonus_pct"]').value = "0";
+          f.querySelector('[name="tiers"]').value = "";
+          f.scrollIntoView({ behavior: "smooth", block: "start" });
+          f.querySelector('[name="name"]').select();
+        }));
+      }
+    } catch { /* optional panel */ }
     if ((await loadRoles()).includes("admin")) {
       content.insertAdjacentHTML("beforeend", panel(t("reportTok.title"), t("reportTok.text"), '<div id="rt-box"></div>'));
       const rtBox = document.querySelector("#rt-box");

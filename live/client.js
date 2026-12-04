@@ -352,7 +352,13 @@
         if (e.code === "sms_retry_later") { status(e.message); break; }
         if (e.code === "sms_daily_limit") { status(t(ch.whatsapp ? "error.sms_daily_limit_wa" : "error.sms_daily_limit"), true); continue; }
         // SMS gateway refused or another send error: offer the WhatsApp line instead of a dead end.
-        if (e.code === "sms_failed" || e.status >= 500) { if (await smsFailedDialog(phone)) continue; return null; }
+        if (e.code === "sms_failed" || e.status >= 500) {
+          // SMS did not go: try the code in WhatsApp once, and only then offer to write to Friends in WhatsApp.
+          if (ch.whatsapp && channel !== "whatsapp") {
+            try { const d = await ownPost("/v1/auth/sms/request", { phone, channel: "whatsapp" }); channel = (d && d.channel) || "whatsapp"; break; } catch (_) {}
+          }
+          if (await smsFailedDialog(phone)) continue; return null;
+        }
         throw e;
       }
     }
@@ -732,7 +738,7 @@
     if (document.querySelector(".trial-cta")) return;
     const box = document.createElement("div");
     box.className = "card-cta partner-cta trial-cta";
-    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(d.name ? t("trial.invitedTitle", { name: d.name }) : t("trial.freeTitle")) + "</strong><p>" + esc(t("trial.invitedText", { days: d.trial_days })) + "</p></div>";
+    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(d.name && !/^\u0418\u0441\u0442\u043e\u0447\u043d\u0438\u043a/i.test(d.name) ? t("trial.invitedTitle", { name: d.name }) : t("trial.freeTitle")) + "</strong><p>" + esc(t("trial.invitedText", { days: d.trial_days })) + "</p></div>";
     content.prepend(box);
   }
   let trialNotice = null;
@@ -740,7 +746,7 @@
     if (!trialNotice || document.querySelector(".trial-cta")) return;
     const box = document.createElement("div");
     box.className = "card-cta partner-cta trial-cta";
-    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(trialNotice.invited_by ? t("trial.invitedTitle", { name: trialNotice.invited_by }) : t("trial.freeTitle")) + "</strong><p>" + esc(t("trial.started", { date: day(trialNotice.trial_until) })) + "</p></div>";
+    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(trialNotice.invited_by && !/^\u0418\u0441\u0442\u043e\u0447\u043d\u0438\u043a/i.test(trialNotice.invited_by) ? t("trial.invitedTitle", { name: trialNotice.invited_by }) : t("trial.freeTitle")) + "</strong><p>" + esc(t("trial.started", { date: day(trialNotice.trial_until) })) + "</p></div>";
     content.prepend(box);
   }
   async function claimTrial() {

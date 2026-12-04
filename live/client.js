@@ -1894,20 +1894,29 @@
   async function templates() {
     let list = [];
     try { list = await (await fetch("templates/manifest.json", { cache: "no-cache" })).json(); } catch { list = []; }
-    const kinds = ["finance", "sales", "legal"];
+    const kinds = ["legal", "hr", "accounting", "finance", "sales", "ops", "corporate"].filter(k => list.some(x => x.cat === k));
     const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
-    const groups = kinds.map(k => {
-      const items = list.filter(x => x.cat === k);
-      if (!items.length) return "";
-      return "<h3>" + esc(t("tpl.cat." + k)) + '</h3><div class="test-track tpl-track">' + items.map(x =>
-        '<article class="course-card test-card"><h3>' + esc(x.title) + "</h3><p>" + esc(x.desc) + '</p><p class="muted">' + esc(x.type === "xlsx" ? "Excel" : "Word") + " · " + esc(size(x.bytes || 0)) + '</p><a class="primary-button" href="' + esc(x.file) + '" download>' + esc(t("tpl.download")) + "</a></article>").join("") + "</div>";
-    }).join("");
-    content.innerHTML = panel(t("tpl.title"), t("tpl.text"), (groups || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + '<p class="demo-note">' + esc(t("tpl.legal")) + "</p>");
+    let cat = "", q = "";
+    const row = x => '<a class="tpl-row" href="' + esc(x.file) + '" download><span class="tpl-ic ' + (x.type === "xlsx" ? "xl" : "wd") + '">' + (x.type === "xlsx" ? "XLS" : "DOC") + '</span><span class="tpl-txt"><b>' + esc(x.title) + "</b><small>" + esc(x.desc) + "</small></span><em>" + esc(size(x.bytes || 0)) + "</em></a>";
+    const draw = () => {
+      const ql = q.trim().toLowerCase();
+      const items = list.filter(x => (!cat || x.cat === cat) && (!ql || (x.title + " " + x.desc).toLowerCase().includes(ql)));
+      const body = cat || ql ? items.map(row).join("") : kinds.map(k => "<h3>" + esc(t("tpl.cat." + k)) + "</h3>" + items.filter(x => x.cat === k).map(row).join("")).join("");
+      content.querySelector("#tpl-list").innerHTML = body || '<p class="muted">' + esc(t("tpl.none")) + "</p>";
+      content.querySelector("#tpl-count").textContent = t("tpl.count", { n: items.length });
+      content.querySelectorAll("[data-tpl-cat]").forEach(c => c.classList.toggle("active", c.dataset.tplCat === cat));
+    };
+    const chips = '<div class="chip-row tpl-chips"><button type="button" class="chip" data-tpl-cat="">' + esc(t("tpl.all")) + "</button>" + kinds.map(k => '<button type="button" class="chip" data-tpl-cat="' + k + '">' + esc(t("tpl.cat." + k)) + "</button>").join("") + "</div>";
+    content.innerHTML = panel(t("tpl.title"), t("tpl.text"), '<input type="search" id="tpl-q" class="tpl-search" placeholder="' + esc(t("tpl.search")) + '">' + chips + '<p class="muted" id="tpl-count"></p><div id="tpl-list" class="tpl-list"></div><p class="demo-note">' + esc(t("tpl.legal")) + "</p>");
+    content.querySelector("#tpl-q").addEventListener("input", e => { q = e.target.value; draw(); });
+    content.querySelectorAll("[data-tpl-cat]").forEach(c => c.addEventListener("click", () => { cat = c.dataset.tplCat; draw(); }));
+    draw();
     // Who downloads what: one count per click, shown to staff as "dl-<file>" in the activity report.
-    content.querySelectorAll("a[download]").forEach(a => a.addEventListener("click", () => {
+    content.querySelector("#tpl-list").addEventListener("click", e => {
+      const a = e.target.closest("a[download]"); if (!a) return;
       const slug = "dl-" + String(a.getAttribute("href") || "").replace(/^.*\//, "").replace(/\.[a-z]+$/, "").replace(/[^a-z0-9-]/g, "-").slice(0, 36);
       trackSend({ view: slug, hit: true });
-    }));
+    });
   }
 
   // ---------- Mini player docked above the tab bar (like audiobook apps): keeps playing while you browse ----------
@@ -2551,6 +2560,29 @@
 
   // ---------- Friends staff: statistics, feedback, referrals, team ----------
   const statTile = (label, value, hint) => '<article class="kpi-card"><p>' + esc(label) + "</p><strong>" + esc(String(value)) + "</strong>" + (hint ? "<small>" + esc(hint) + "</small>" : "") + "</article>";
+  let repDays = 1;
+  async function ownerReport() {
+    const box = document.createElement("div"); box.id = "owner-report";
+    const draw = async () => {
+      let r; try { r = await api("/v1/admin/report?days=" + repDays); } catch (e) { box.innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; return; }
+      const k = r.kpi;
+      const chips = '<div class="chip-row tpl-chips">' + [[1, "rep.today"], [7, "rep.week"], [30, "rep.month"]].map(([d, key]) => '<button type="button" class="chip' + (d === repDays ? " active" : "") + '" data-rep-days="' + d + '">' + esc(t(key)) + "</button>").join("") + "</div>";
+      const tiles = '<div class="kpi-grid">' + statTile(t("rep.visits"), k.visits) + statTile(t("rep.signups"), k.signups, t("rep.verified", { n: k.verified })) + statTile(t("rep.active"), k.active, t("rep.minutes", { n: k.minutes })) + statTile(t("rep.logins"), k.logins) + statTile(t("rep.paid"), money(k.paid_sum), t("rep.paidCount", { n: k.paid_count })) + "</div>";
+      const days = r.by_day.length > 1 ? "<h3>" + esc(t("rep.byDay")) + '</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("rep.day")) + '</th><th class="num">' + esc(t("rep.visits")) + '</th><th class="num">' + esc(t("rep.signups")) + '</th><th class="num">' + esc(t("rep.active")) + "</th></tr></thead><tbody>" +
+        r.by_day.map(x => "<tr><td>" + esc(date(x.day)) + '</td><td class="num">' + x.visits + '</td><td class="num">' + x.signups + '</td><td class="num">' + x.active + "</td></tr>").join("") + "</tbody></table></div>" : "";
+      const src = r.sources.length ? "<h3>" + esc(t("rep.sources")) + "</h3>" + r.sources.map(x => '<div class="list-row"><div><strong>' + esc(x.source || t("rep.direct")) + "</strong></div><span class=\"pill\">" + x.signups + "</span></div>").join("") : "";
+      const tel = ph => ph ? '<a href="https://wa.me/' + esc(String(ph).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(ph) + "</a>" : "";
+      const news = r.signups.length ? "<h3>" + esc(t("rep.newPeople")) + "</h3>" + r.signups.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.source ? " · " + esc(x.source) : "") + "</p><small>" + esc(date(x.created_at)) + (x.verified ? " · ✓" : "") + "</small></div></div>").join("") : "";
+      const vis = r.visitors.length ? "<h3>" + esc(t("rep.visitors")) + "</h3>" + r.visitors.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.top_views ? " · " + esc(x.top_views) : "") + "</p><small>" + esc(t("rep.lastSeen")) + ": " + esc(date(x.last_seen)) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
+      const views = r.views.length ? "<h3>" + esc(t("rep.sections")) + "</h3>" + r.views.map(x => '<div class="list-row"><div><strong>' + esc(x.view) + "</strong><small>" + x.people + " " + esc(t("rep.people")) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
+      const empty = !k.visits && !k.signups && !k.active ? '<p class="muted">' + esc(t("rep.empty")) + "</p>" : "";
+      box.innerHTML = panel(t("rep.title"), t("rep.text"), chips + tiles + '<p class="muted">' + esc(t("rep.total", { n: k.total_accounts })) + "</p>" + empty + days + src + news + vis + views);
+      box.querySelectorAll("[data-rep-days]").forEach(b => b.addEventListener("click", () => { repDays = Number(b.dataset.repDays); draw(); }));
+    };
+    await draw();
+    return box;
+  }
+
   async function adminStats() {
     const s = await api("/v1/admin/stats");
     let html = "";
@@ -2573,6 +2605,7 @@
     }
     if (s.whatsapp) html += '<p class="muted">' + esc(s.whatsapp.configured ? t("stats.waConfigured", { pending: s.whatsapp.pending, sent: s.whatsapp.sent_30d }) : t("stats.waNotConfigured", { pending: s.whatsapp.pending })) + "</p>";
     content.innerHTML = html;
+    try { content.prepend(await ownerReport()); } catch { /* report is optional */ }
   }
 
   async function adminFeedback(eventId) {

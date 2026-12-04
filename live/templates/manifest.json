@@ -94,5 +94,977 @@
   "file": "templates/nda.docx",
   "bytes": 38330,
   "type": "docx"
+ },
+ {
+  "cat": "legal",
+  "title": "Договор аренды нежилого помещения",
+  "desc": "Аренда помещения под офис, магазин, кафе или склад: срок, ставка, коммунальные, ремонт, возврат.",
+  "file": "templates/dogovor-arendy-nezhilogo.docx",
+  "bytes": 39343,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор субаренды помещения",
+  "desc": "Передача части арендованного помещения другому бизнесу с согласия собственника.",
+  "file": "templates/dogovor-subarendy.docx",
+  "bytes": 39021,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор аренды оборудования",
+  "desc": "Аренда кухонного, торгового, строительного или офисного оборудования.",
+  "file": "templates/dogovor-arendy-oborudovaniya.docx",
+  "bytes": 38982,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор аренды автомобиля без экипажа",
+  "desc": "Аренда легкового или грузового автомобиля для бизнеса.",
+  "file": "templates/dogovor-arendy-avto.docx",
+  "bytes": 39011,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор найма квартиры",
+  "desc": "Сдача квартиры сотруднику или для бизнеса: залог, оплата, правила проживания.",
+  "file": "templates/dogovor-arendy-kvartiry.docx",
+  "bytes": 38913,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Акт приёма-передачи помещения",
+  "desc": "Фиксирует состояние помещения, ключи и показания счётчиков при въезде и выезде.",
+  "file": "templates/akt-priema-pomeshcheniya.docx",
+  "bytes": 38713,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор поставки товара",
+  "desc": "Регулярные поставки от поставщика: заявки, сроки, приёмка, возврат брака.",
+  "file": "templates/dogovor-postavki.docx",
+  "bytes": 39101,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор купли-продажи",
+  "desc": "Разовая продажа товара или имущества между компаниями или физлицами.",
+  "file": "templates/dogovor-kupli-prodazhi.docx",
+  "bytes": 38928,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор комиссии (товар на реализацию)",
+  "desc": "Товар под реализацию: магазин продаёт товар поставщика и получает комиссию.",
+  "file": "templates/dogovor-realizacii.docx",
+  "bytes": 38906,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Дилерский договор",
+  "desc": "Право продавать продукцию производителя на территории с планом закупок.",
+  "file": "templates/dogovor-dilerskiy.docx",
+  "bytes": 38945,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Агентский договор",
+  "desc": "Агент ищет клиентов или заключает сделки за процент.",
+  "file": "templates/dogovor-agentskiy.docx",
+  "bytes": 38826,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Спецификация к договору поставки",
+  "desc": "Приложение с товарами, ценами, сроками и условиями доставки по одной партии.",
+  "file": "templates/specifikaciya-k-dogovoru.docx",
+  "bytes": 38608,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор возмездного оказания услуг",
+  "desc": "Универсальный договор на услуги: консалтинг, маркетинг, IT, клининг, обучение.",
+  "file": "templates/dogovor-okazaniya-uslug.docx",
+  "bytes": 39036,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор подряда",
+  "desc": "Ремонт, монтаж, изготовление: смета, этапы, приёмка, гарантия.",
+  "file": "templates/dogovor-podryada.docx",
+  "bytes": 38940,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на разработку сайта или приложения",
+  "desc": "Этапы разработки, приёмка, передача исходного кода и прав.",
+  "file": "templates/dogovor-dizain-razrabotka.docx",
+  "bytes": 38958,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на услуги SMM и рекламы",
+  "desc": "Ведение соцсетей и таргета: KPI, бюджет на рекламу, отчётность.",
+  "file": "templates/dogovor-marketing-smm.docx",
+  "bytes": 38999,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на бухгалтерское обслуживание",
+  "desc": "Аутсорсинг бухгалтерии: учёт, отчётность, ответственность за ошибки.",
+  "file": "templates/dogovor-bukhgalterskikh-uslug.docx",
+  "bytes": 38968,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на юридическое обслуживание",
+  "desc": "Абонентское юридическое сопровождение бизнеса.",
+  "file": "templates/dogovor-yuridicheskikh-uslug.docx",
+  "bytes": 38924,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на клининговые услуги",
+  "desc": "Регулярная уборка офиса, ресторана, салона: график, чек-лист, качество.",
+  "file": "templates/dogovor-kliningovyh-uslug.docx",
+  "bytes": 38920,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор перевозки груза",
+  "desc": "Доставка грузов по Казахстану: заявки, сроки, ответственность за груз.",
+  "file": "templates/dogovor-perevozki.docx",
+  "bytes": 38946,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор хранения (склад)",
+  "desc": "Ответственное хранение товара на складе.",
+  "file": "templates/dogovor-hraneniya.docx",
+  "bytes": 38862,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на обучение сотрудников",
+  "desc": "Обучение персонала у внешнего тренера или учебного центра.",
+  "file": "templates/dogovor-obucheniya.docx",
+  "bytes": 38857,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на организацию мероприятия",
+  "desc": "Корпоратив, презентация, бизнес-завтрак: смета, площадка, отмена.",
+  "file": "templates/dogovor-eventa.docx",
+  "bytes": 38915,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на фото- и видеосъёмку",
+  "desc": "Съёмка для бизнеса: сроки монтажа, права на использование материалов.",
+  "file": "templates/dogovor-fotovideo.docx",
+  "bytes": 38914,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор на IT-обслуживание",
+  "desc": "Поддержка компьютеров, сети, касс и ПО: время реакции.",
+  "file": "templates/dogovor-it-podderzhki.docx",
+  "bytes": 38903,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор комплексной предпринимательской лицензии (франшиза)",
+  "desc": "Франшиза по законодательству РК: паушальный взнос, роялти, стандарты.",
+  "file": "templates/dogovor-franchizy.docx",
+  "bytes": 38953,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор о совместной деятельности",
+  "desc": "Партнёры объединяют вклады без создания юрлица: доли, прибыль, выход.",
+  "file": "templates/dogovor-o-sovmestnoy-deyatelnosti.docx",
+  "bytes": 38757,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор займа между компаниями или физлицами",
+  "desc": "Займ с процентами или без, график возврата, обеспечение.",
+  "file": "templates/dogovor-zayma.docx",
+  "bytes": 38728,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Расписка в получении денег",
+  "desc": "Простая расписка при займе между физлицами.",
+  "file": "templates/raspiska-v-poluchenii-deneg.docx",
+  "bytes": 38611,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор поручительства",
+  "desc": "Поручитель отвечает за долг клиента или партнёра.",
+  "file": "templates/dogovor-poruchitelstva.docx",
+  "bytes": 38613,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор уступки права требования (цессия)",
+  "desc": "Передача долга клиента другой компании.",
+  "file": "templates/dogovor-cessii.docx",
+  "bytes": 38867,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Соглашение о взаимозачёте",
+  "desc": "Закрытие встречных долгов двух компаний без перевода денег.",
+  "file": "templates/soglashenie-o-zachete.docx",
+  "bytes": 38570,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Дополнительное соглашение к договору",
+  "desc": "Изменение цены, срока или условий действующего договора.",
+  "file": "templates/dopsoglashenie.docx",
+  "bytes": 38563,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Соглашение о расторжении договора",
+  "desc": "Расторжение по согласию сторон с фиксацией расчётов.",
+  "file": "templates/soglashenie-o-rastorzhenii.docx",
+  "bytes": 38580,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Соглашение о конфиденциальности (двустороннее NDA)",
+  "desc": "Защита коммерческой тайны при переговорах и партнёрстве.",
+  "file": "templates/nda-dvustoronnee.docx",
+  "bytes": 38749,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор дарения имущества",
+  "desc": "Безвозмездная передача имущества (кроме недвижимости).",
+  "file": "templates/dogovor-darenia.docx",
+  "bytes": 38531,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор залога движимого имущества",
+  "desc": "Обеспечение займа автомобилем, оборудованием, товаром.",
+  "file": "templates/dogovor-zaloga.docx",
+  "bytes": 38643,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Лицензионный договор на программу или контент",
+  "desc": "Право использования ПО, курса, фото или музыки.",
+  "file": "templates/dogovor-licenzii-po.docx",
+  "bytes": 38873,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор авторского заказа",
+  "desc": "Создание логотипа, текстов, музыки с передачей прав.",
+  "file": "templates/dogovor-avtorskogo-zakaza.docx",
+  "bytes": 38824,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор спонсорства",
+  "desc": "Спонсор оплачивает мероприятие, получает рекламу.",
+  "file": "templates/dogovor-sponsorstva.docx",
+  "bytes": 38591,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор с блогером на рекламу",
+  "desc": "Реклама у блогера: формат, сроки, маркировка, отчёт.",
+  "file": "templates/dogovor-blogera.docx",
+  "bytes": 38880,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Партнёрское соглашение (взаимный пиар)",
+  "desc": "Две компании продвигают друг друга: скидки, рекомендации, коллаборации.",
+  "file": "templates/partnerskoe-soglashenie.docx",
+  "bytes": 38662,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Договор о вознаграждении за рекомендацию клиента",
+  "desc": "Выплата процента тому, кто привёл клиента.",
+  "file": "templates/dogovor-referalnyy.docx",
+  "bytes": 38768,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Договор ГПХ с физлицом (услуги)",
+  "desc": "Разовые или проектные услуги без трудовых отношений: налоги, акт.",
+  "file": "templates/dogovor-gph.docx",
+  "bytes": 38770,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Договор о полной материальной ответственности",
+  "desc": "Для кассиров, кладовщиков, барменов, продавцов.",
+  "file": "templates/dogovor-o-materialnoy-otvetstvennosti.docx",
+  "bytes": 38684,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Обязательство сотрудника о неразглашении",
+  "desc": "Сотрудник обязуется хранить коммерческую тайну и базу клиентов.",
+  "file": "templates/soglashenie-o-nerazglashenii-sotrudnik.docx",
+  "bytes": 38710,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Договор об обучении работника с отработкой",
+  "desc": "Компания оплачивает обучение, сотрудник отрабатывает срок.",
+  "file": "templates/uchenicheskiy-dogovor.docx",
+  "bytes": 38666,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о приёме на работу",
+  "desc": "Оформление нового сотрудника: должность, оклад, дата начала.",
+  "file": "templates/prikaz-o-prieme.docx",
+  "bytes": 37305,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о расторжении трудового договора",
+  "desc": "Увольнение с указанием основания по Трудовому кодексу РК и расчётом.",
+  "file": "templates/prikaz-ob-uvolnenii.docx",
+  "bytes": 37328,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о предоставлении отпуска",
+  "desc": "Ежегодный оплачиваемый отпуск: даты, период работы, отпускные.",
+  "file": "templates/prikaz-ob-otpuske.docx",
+  "bytes": 37373,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ об отпуске без сохранения зарплаты",
+  "desc": "Неоплачиваемый отпуск по заявлению сотрудника.",
+  "file": "templates/prikaz-otpusk-bez-soderzhaniya.docx",
+  "bytes": 37239,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о премировании",
+  "desc": "Премия сотрудникам за результаты месяца или проекта.",
+  "file": "templates/prikaz-o-premirovanii.docx",
+  "bytes": 37280,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о дисциплинарном взыскании",
+  "desc": "Замечание или выговор с соблюдением процедуры ТК РК.",
+  "file": "templates/prikaz-o-vzyskanii.docx",
+  "bytes": 37339,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о переводе на другую должность",
+  "desc": "Перевод сотрудника с изменением должности или оклада.",
+  "file": "templates/prikaz-o-perevode.docx",
+  "bytes": 37263,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о командировке",
+  "desc": "Направление сотрудника в командировку: цель, срок, расходы.",
+  "file": "templates/prikaz-o-komandirovke.docx",
+  "bytes": 37281,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о совмещении должностей",
+  "desc": "Доплата за выполнение обязанностей другой должности.",
+  "file": "templates/prikaz-o-sovmeshchenii.docx",
+  "bytes": 37261,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ об утверждении графика отпусков",
+  "desc": "Утверждение графика отпусков на год.",
+  "file": "templates/prikaz-o-grafike-otpuskov.docx",
+  "bytes": 37252,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Приказ о материальной помощи",
+  "desc": "Выплата помощи сотруднику по семейным обстоятельствам.",
+  "file": "templates/prikaz-o-materialnoy-pomoshchi.docx",
+  "bytes": 37237,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Заявление о приёме на работу",
+  "desc": "Заявление кандидата перед оформлением.",
+  "file": "templates/zayavlenie-o-prieme.docx",
+  "bytes": 36798,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Заявление об увольнении по собственному желанию",
+  "desc": "С уведомлением за месяц по ТК РК.",
+  "file": "templates/zayavlenie-ob-uvolnenii.docx",
+  "bytes": 36821,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Заявление на ежегодный отпуск",
+  "desc": "Сотрудник просит отпуск на определённые даты.",
+  "file": "templates/zayavlenie-na-otpusk.docx",
+  "bytes": 36855,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Заявление на отпуск без содержания",
+  "desc": "Неоплачиваемые дни по семейным обстоятельствам.",
+  "file": "templates/zayavlenie-bez-soderzhaniya.docx",
+  "bytes": 36846,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Объяснительная записка",
+  "desc": "Объяснение причин опоздания, прогула или нарушения.",
+  "file": "templates/obyasnitelnaya.docx",
+  "bytes": 36846,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Служебная записка",
+  "desc": "Внутренний документ руководителю: проблема, предложение, нарушение.",
+  "file": "templates/sluzhebnaya-zapiska.docx",
+  "bytes": 36806,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Заявление о перечислении зарплаты на карту",
+  "desc": "Реквизиты для выплаты заработной платы.",
+  "file": "templates/zayavlenie-na-vyplatu-na-kartu.docx",
+  "bytes": 36827,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Акт об отсутствии на рабочем месте",
+  "desc": "Фиксация прогула тремя свидетелями.",
+  "file": "templates/akt-ob-otsutstvii.docx",
+  "bytes": 37072,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Акт об отказе дать объяснение",
+  "desc": "Если сотрудник не дал объяснительную в течение двух рабочих дней.",
+  "file": "templates/akt-ob-otkaze-ot-obyasneniy.docx",
+  "bytes": 37057,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Табель учёта рабочего времени",
+  "desc": "Отметка явок, выходных, больничных и отпусков за месяц.",
+  "file": "templates/tabel-ucheta-vremeni.docx",
+  "bytes": 37217,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "График сменности",
+  "desc": "Смены для ресторана, магазина, салона на месяц.",
+  "file": "templates/grafik-smen.docx",
+  "bytes": 37147,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Личная карточка сотрудника",
+  "desc": "Анкетные данные, образование, контакты, родственники для экстренной связи.",
+  "file": "templates/lichnaya-kartochka.docx",
+  "bytes": 37056,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Обходной лист при увольнении",
+  "desc": "Сдача имущества, ключей, доступов перед расчётом.",
+  "file": "templates/obhodnoy-list.docx",
+  "bytes": 37109,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "hr",
+  "title": "Акт приёма-передачи дел при смене сотрудника",
+  "desc": "Передача документов, клиентов, паролей и задач.",
+  "file": "templates/akt-peredachi-del.docx",
+  "bytes": 37156,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Акт выполненных работ (оказанных услуг)",
+  "desc": "Подтверждение оказанных услуг для оплаты и бухгалтерии.",
+  "file": "templates/akt-vypolnennyh-rabot.docx",
+  "bytes": 37292,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Накладная на отпуск товаров на сторону",
+  "desc": "Передача товара покупателю или между точками.",
+  "file": "templates/nakladnaya-na-otpusk.docx",
+  "bytes": 37184,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Счёт на оплату",
+  "desc": "Счёт клиенту с реквизитами и перечнем товаров или услуг.",
+  "file": "templates/schet-na-oplatu.docx",
+  "bytes": 37250,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Доверенность на получение товара",
+  "desc": "Доверенность сотруднику на получение ценностей у поставщика.",
+  "file": "templates/doverennost.docx",
+  "bytes": 37244,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Доверенность на представление интересов",
+  "desc": "Представитель компании в госорганах, банках, у контрагентов.",
+  "file": "templates/doverennost-predstavitelstvo.docx",
+  "bytes": 37113,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Акт сверки взаиморасчётов",
+  "desc": "Сверка долгов с поставщиком или клиентом за период.",
+  "file": "templates/akt-sverki.docx",
+  "bytes": 37178,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Авансовый отчёт",
+  "desc": "Отчёт сотрудника о потраченных подотчётных деньгах с чеками.",
+  "file": "templates/avansovyy-otchet.docx",
+  "bytes": 37195,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Инвентаризационная опись товаров",
+  "desc": "Пересчёт остатков на складе, в ресторане, магазине.",
+  "file": "templates/akt-inventarizacii.docx",
+  "bytes": 37295,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Акт списания товаров и материалов",
+  "desc": "Списание порчи, брака, просрочки, боя.",
+  "file": "templates/akt-spisaniya.docx",
+  "bytes": 37228,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Журнал прихода и расхода наличных (касса)",
+  "desc": "Учёт наличных денег в кассе по дням.",
+  "file": "templates/kassovaya-kniga.docx",
+  "bytes": 37187,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Приходный кассовый ордер",
+  "desc": "Оформление поступления наличных в кассу.",
+  "file": "templates/pko.docx",
+  "bytes": 36993,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Расходный кассовый ордер",
+  "desc": "Оформление выдачи наличных из кассы.",
+  "file": "templates/rko.docx",
+  "bytes": 37022,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "accounting",
+  "title": "Акт возврата товара поставщику",
+  "desc": "Возврат брака или излишков поставщику.",
+  "file": "templates/akt-vozvrata-tovara.docx",
+  "bytes": 37175,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Претензия о погашении задолженности",
+  "desc": "Досудебное требование оплатить долг с расчётом неустойки.",
+  "file": "templates/pretenziya-o-dolge.docx",
+  "bytes": 37071,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Претензия о некачественном товаре или услуге",
+  "desc": "Требование замены, устранения недостатков или возврата денег.",
+  "file": "templates/pretenziya-kachestvo.docx",
+  "bytes": 36926,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Ответ на претензию",
+  "desc": "Мотивированный ответ контрагенту на его претензию.",
+  "file": "templates/otvet-na-pretenziyu.docx",
+  "bytes": 36892,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Уведомление о расторжении договора",
+  "desc": "Одностороннее расторжение договора в порядке, предусмотренном договором.",
+  "file": "templates/uvedomlenie-o-rastorzhenii.docx",
+  "bytes": 36905,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "legal",
+  "title": "Гарантийное письмо об оплате",
+  "desc": "Обязательство оплатить счёт в определённый срок.",
+  "file": "templates/garantiynoe-pismo.docx",
+  "bytes": 36825,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "sales",
+  "title": "Коммерческое предложение",
+  "desc": "Структура КП: проблема клиента, решение, цены, кейсы, следующий шаг.",
+  "file": "templates/kommercheskoe-predlozhenie.docx",
+  "bytes": 37124,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "corporate",
+  "title": "Решение единственного участника ТОО",
+  "desc": "Назначение директора, изменение адреса, распределение прибыли.",
+  "file": "templates/reshenie-uchreditelya.docx",
+  "bytes": 37041,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "corporate",
+  "title": "Протокол общего собрания участников ТОО",
+  "desc": "Решения нескольких участников: повестка, голосование, подписи.",
+  "file": "templates/protokol-sobraniya-uchastnikov.docx",
+  "bytes": 37025,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "corporate",
+  "title": "Приказ о вступлении в должность директора",
+  "desc": "Первый приказ нового руководителя ТОО.",
+  "file": "templates/prikaz-o-vstuplenii-v-dolzhnost.docx",
+  "bytes": 37294,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "corporate",
+  "title": "Чек-лист документов при открытии ТОО и ИП",
+  "desc": "Что подготовить: регистрация на eGov, ЭЦП, банк, налоговый режим, касса.",
+  "file": "templates/ustav-too-kratkiy.docx",
+  "bytes": 37387,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Правила трудового распорядка",
+  "desc": "Режим работы, опоздания, дресс-код, поведение, поощрения и взыскания.",
+  "file": "templates/pravila-trudovogo-rasporyadka.docx",
+  "bytes": 37328,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Положение о премировании сотрудников",
+  "desc": "KPI, размер премий, условия депремирования — прозрачно для команды.",
+  "file": "templates/polozhenie-o-premirovanii.docx",
+  "bytes": 37196,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Положение о коммерческой тайне",
+  "desc": "Что считается тайной компании и как её защищать.",
+  "file": "templates/polozhenie-o-kommercheskoy-tayne.docx",
+  "bytes": 37158,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Должностная инструкция администратора",
+  "desc": "Администратор ресторана, салона, клиники: обязанности, KPI, права.",
+  "file": "templates/dolzhnostnaya-administrator.docx",
+  "bytes": 37282,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Должностная инструкция управляющего ресторана",
+  "desc": "Управляющий общепитом: P&L, персонал, закупки, сервис.",
+  "file": "templates/dolzhnostnaya-upravlyayushchiy.docx",
+  "bytes": 37210,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Должностная инструкция кассира",
+  "desc": "Работа с кассой, наличными, возвратами и отчётами.",
+  "file": "templates/dolzhnostnaya-kassir.docx",
+  "bytes": 37018,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Должностная инструкция бухгалтера",
+  "desc": "Учёт, налоги, зарплата, отчётность.",
+  "file": "templates/dolzhnostnaya-buhgalter.docx",
+  "bytes": 36983,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Должностная инструкция маркетолога",
+  "desc": "Реклама, соцсети, заявки, аналитика.",
+  "file": "templates/dolzhnostnaya-marketolog.docx",
+  "bytes": 36999,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Стандарт обслуживания клиентов",
+  "desc": "Скрипт встречи, сервиса, работы с жалобами и прощания.",
+  "file": "templates/standart-obsluzhivaniya.docx",
+  "bytes": 37119,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Чек-лист открытия и закрытия смены",
+  "desc": "Порядок действий для ресторана, кофейни, магазина.",
+  "file": "templates/chek-list-otkrytiya-smeny.docx",
+  "bytes": 37160,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Журнал обращений и жалоб клиентов",
+  "desc": "Учёт жалоб и принятых мер — для контроля качества.",
+  "file": "templates/zhurnal-zhalob.docx",
+  "bytes": 37127,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "Анкета кандидата на работу",
+  "desc": "Опыт, навыки, ожидания по зарплате, рекомендации.",
+  "file": "templates/anketa-kandidata.docx",
+  "bytes": 37050,
+  "type": "docx",
+  "gen": 1
+ },
+ {
+  "cat": "ops",
+  "title": "План адаптации нового сотрудника",
+  "desc": "Первые 30 дней: обучение, наставник, контрольные точки.",
+  "file": "templates/plan-adaptacii.docx",
+  "bytes": 37118,
+  "type": "docx",
+  "gen": 1
  }
 ]

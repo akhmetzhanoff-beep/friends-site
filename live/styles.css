@@ -1023,3 +1023,12 @@ html[data-theme="dark"] .brand-cover-icon .ic{color:#8bb5ff}
 .decode-blur{padding:18px;filter:blur(5px);opacity:.55;user-select:none;pointer-events:none}
 .decode-cta{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.96))}
 .decode-cta h3{margin:0;font-size:20px}.decode-cta p{margin:0}.decode-cta .primary-button,.decode-cta .outline-button{width:100%}
+
+.tgroups{display:grid;gap:10px}
+.tgroup{background:var(--fb-card,#fff);border-radius:16px;padding:12px 14px}
+.tgroup h3{margin:0 0 8px;font-size:15px}
+.tchips{display:flex;flex-wrap:wrap;gap:7px}
+.tchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--c);background:transparent;color:inherit;border-radius:99px;padding:7px 12px;font:600 13.5px/1.1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.tchip i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:0 0 9px}
+.tchip.done{background:color-mix(in srgb,var(--c) 14%,transparent)}
+#hire-card:empty{display:none}

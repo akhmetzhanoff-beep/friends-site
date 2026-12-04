@@ -4438,6 +4438,7 @@
     });
   }
 
+  const TEST_GROUPS = [["psy", [["stress-burnout", "battery-low", "#ea580c"], ["emotional-intelligence", "heart", "#e11d48"], ["ext:depressiya", "cloud-rain", "#2563eb"], ["ext:trevoga", "activity", "#0891b2"]]], ["money", [["money-mindset", "wallet", "#059669"], ["entrepreneur-potential", "rocket", "#db2777"], ["decision-style", "git-branch", "#4f46e5"], ["manager-roles-paei", "briefcase", "#4338ca"]]], ["person", [["strengths", "sparkles", "#7c3aed"], ["behavior-style", "users", "#9333ea"], ["big-five", "layers", "#1d4ed8"], ["personality-types", "compass", "#c2410c"], ["logic-iq", "brain", "#0d9488"]]], ["career", [["career-interests", "map", "#15803d"], ["career-values", "gem", "#be123c"], ["work-motivation", "flame", "#dc2626"]]], ["team", [["leadership-style", "crown", "#d97706"], ["conflict-style", "swords", "#b45309"], ["team-roles", "puzzle", "#0369a1"]]], ["hire", [["hire-sales-manager", "handshake", "#334155"], ["hire-administrator", "clipboard", "#334155"], ["hire-customer-service", "smile", "#334155"], ["hire-logic-numbers", "calculator", "#334155"], ["hire-reliability", "shield-check", "#334155"], ["hire-team-lead", "user-check", "#334155"]]]];
   async function tests() {
     const [d, inv] = await Promise.all([api("/v1/tests"), api("/v1/tests/invites").catch(() => ({ items: [] }))]);
     const card = x => '<article class="invoice-card test-card"><div class="invoice-top"><div><span class="pill">' + esc(t("tests.meta", { n: x.item_count, minutes: x.minutes })) + "</span><h3>" + esc(tx(x.title)) + "</h3></div></div><p>" + esc(tx(x.description)) + "</p>" +
@@ -4448,11 +4449,25 @@
     const invRow = i => '<article class="invoice-card"><div class="invoice-top"><div><h3>' + esc(i.candidate_name) + (i.position ? " · " + esc(i.position) : "") + "</h3><small>" + esc(tx(i.test_title)) + " · " + esc(date(i.created_at)) + '</small></div><span class="pill">' + esc(t("tests.status." + i.status)) + "</span></div>" +
       (i.result ? '<details><summary>' + esc(t("tests.showResult")) + (i.result.overall != null ? " · " + i.result.overall + "%" : "") + "</summary>" + resultHtml(i.result, { review: true }) + "</details>" : "") +
       '<div class="receipt-actions"><button type="button" class="text-button" data-invite-del="' + esc(i.id) + '">' + esc(t("tests.deleteInvite")) + "</button></div></article>";
-    content.innerHTML = panel(t("tests.selfTitle"), t("tests.selfText"), '<div class="test-track">' + self.map(card).join("") + "</div>") +
-      panel(t("tests.hiringTitle"), t("tests.hiringText"), '<div class="test-track">' + hiring.map(card).join("") + "</div>" + '<div id="invite-box"></div>') +
+    // One screen: every test as a chip in a themed group; hiring chips open their card below the groups.
+    const bySlug = Object.fromEntries(d.items.map(x => [x.slug, x]));
+    const chip = ([slug, , color]) => {
+      const ext = slug.startsWith("ext:"), x = bySlug[slug];
+      if (!ext && !x) return "";
+      const label = esc(t("testShort." + slug.replace("ext:", "")));
+      const done = x && x.last ? " done" : "";
+      return ext ? '<a class="tchip" style="--c:' + color + '" href="/tests/' + slug.slice(4) + '.html?s=app"><i></i>' + label + "</a>"
+        : '<button type="button" class="tchip' + done + '" style="--c:' + color + '" ' + (x.audience === "hiring" ? 'data-hire="' : 'data-test="') + esc(slug) + '"><i></i>' + label + "</button>";
+    };
+    const groups = TEST_GROUPS.map(([g, list]) => '<section class="tgroup"><h3>' + esc(t("testGroup." + g)) + '</h3><div class="tchips">' + list.map(chip).join("") + "</div></section>").join("");
+    content.innerHTML = '<div class="tgroups">' + groups + '</div><div id="hire-card"></div><div id="invite-box"></div>' +
       (inv.items.length ? panel(t("tests.invitesTitle"), t("tests.invitesText"), inv.items.map(invRow).join("")) : "");
-    content.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { testSlug = b.dataset.test; testResult = null; render("test"); }));
-    content.querySelectorAll("[data-invite]").forEach(b => b.addEventListener("click", () => {
+    const wireTest = root => root.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { testSlug = b.dataset.test; testResult = null; render("test"); }));
+    wireTest(content);
+    content.querySelectorAll("[data-hire]").forEach(b => b.addEventListener("click", () => {
+      const box = document.querySelector("#hire-card"); box.innerHTML = card(bySlug[b.dataset.hire]); wireTest(box); wireInvite(box); box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }));
+    const wireInvite = root => root.querySelectorAll("[data-invite]").forEach(b => b.addEventListener("click", () => {
       const x = d.items.find(y => y.slug === b.dataset.invite);
       const box = document.querySelector("#invite-box");
       box.innerHTML = '<form id="invite-form" class="app-form lesson-box"><h3>' + esc(t("tests.inviteTitle", { test: tx(x.title) })) + "</h3>" + field(t("tests.candidate"), "candidate_name", "", "text", 'required maxlength="120"') + field(t("tests.position"), "position", "", "text", 'maxlength="120"') +

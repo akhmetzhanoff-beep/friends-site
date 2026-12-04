@@ -851,14 +851,16 @@
     try { biz = (await api("/v1/news?limit=8")).items || []; } catch { /* optional widget */ }
     let fbPending = [];
     try { fbPending = (await api("/v1/me/feedback-pending")).items || []; } catch { /* optional widget */ }
+    const ctaHidden = k => { try { return !!localStorage.getItem("friends.ctaHide." + k); } catch { return false; } };
+    const ctaX = k => '<button type="button" class="cta-close" data-cta-hide="' + esc(k) + '" aria-label="' + esc(t("common.close")) + '">&times;</button>';
     let pulseHtml = "";
     try {
       const [ck, pl] = await Promise.all([api("/v1/me/checkin"), api("/v1/polls")]);
-      if (ck.eligible && !ck.current) pulseHtml += '<div class="card-cta"><div><strong>' + esc(t("checkin.ctaTitle", { month: monthName(ck.period) })) + "</strong><p>" + esc(t("checkin.ctaText")) + '</p></div><button type="button" class="primary-button" data-view="checkin">' + esc(t("checkin.open")) + "</button></div>";
-      const open = (pl.items || []).filter(x => !x.answered);
-      if (open.length) pulseHtml += '<div class="card-cta"><div><strong>' + esc(t("polls.ctaTitle")) + "</strong><p>" + esc(open[0].question) + '</p></div><button type="button" class="primary-button" data-view="polls">' + esc(t("polls.answer")) + "</button></div>";
+      if (ck.eligible && !ck.current && !ctaHidden("checkin." + ck.period)) pulseHtml += '<div class="card-cta">' + ctaX("checkin." + ck.period) + '<div><strong>' + esc(t("checkin.ctaTitle", { month: monthName(ck.period) })) + "</strong><p>" + esc(t("checkin.ctaText")) + '</p></div><button type="button" class="primary-button" data-view="checkin">' + esc(t("checkin.open")) + "</button></div>";
+      const open = (pl.items || []).filter(x => !x.answered && !ctaHidden("poll." + x.id));
+      if (open.length) pulseHtml += '<div class="card-cta">' + ctaX("poll." + open[0].id) + '<div><strong>' + esc(t("polls.ctaTitle")) + "</strong><p>" + esc(open[0].question) + '</p></div><button type="button" class="primary-button" data-view="polls">' + esc(t("polls.answer")) + "</button></div>";
     } catch { /* optional widget */ }
-    const fbHtml = pulseHtml + fbPending.map(ev => '<div class="card-cta"><div><strong>' + esc(t("feedback.askTitle", { title: ev.title })) + "</strong><p>" + esc(t("feedback.askText")) + '</p></div><button type="button" class="primary-button" data-feedback-event="' + esc(ev.id) + '" data-title="' + esc(ev.title) + '">' + esc(t("feedback.rate")) + "</button></div>").join("");
+    const fbHtml = pulseHtml + fbPending.filter(ev => !ctaHidden("fb." + ev.id)).map(ev => '<div class="card-cta">' + ctaX("fb." + ev.id) + '<div><strong>' + esc(t("feedback.askTitle", { title: ev.title })) + "</strong><p>" + esc(t("feedback.askText")) + '</p></div><button type="button" class="primary-button" data-feedback-event="' + esc(ev.id) + '" data-title="' + esc(ev.title) + '">' + esc(t("feedback.rate")) + "</button></div>").join("");
     const bdayHtml = bdays.length ? '<section class="empty-panel birthday-panel" aria-labelledby="bday-title"><h2 id="bday-title">' + esc(t("birthdays.title")) + "</h2>" +
       bdays.map(b => '<div class="list-row"><div class="member-avatar" aria-hidden="true">' + (b.is_today ? ic("cake") : esc((b.display_name || "?").slice(0, 1))) + "</div><div><strong>" + esc(b.is_today ? t("birthdays.today", { name: b.display_name }) : b.display_name) + "</strong><p>" +
         esc(b.is_today ? t("birthdays.wish") : t("birthdays.inDays", { date: pad2(b.day) + "." + pad2(b.month), days: b.in_days })) + "</p></div></div>").join("") + "</section>" : "";
@@ -874,7 +876,7 @@
     const needsCard = needs && !needs.answered && !needsSkipped ? '<section class="needs-card"><h3>' + esc(t("needs.title")) + '</h3><p class="muted">' + esc(t("needs.text")) + '</p><form id="needs-form"><div class="needs-chips">' +
       NEED_TOPICS.map(k => '<label class="needs-chip"><input type="checkbox" name="topic" value="' + k + '"><span>' + esc(t("needs.topic." + k)) + "</span></label>").join("") + '</div><input name="note" maxlength="300" placeholder="' + esc(t("needs.note")) + '"><div class="receipt-actions"><button class="primary-button">' + esc(t("needs.save")) + '</button><button type="button" class="text-button" id="needs-skip">' + esc(t("needs.later")) + "</button></div></form></section>" : "";
     let sum = null; try { sum = await api("/v1/members/summary"); } catch { /* optional */ }
-    const cityCard = sum && sum.my_city && sum.in_my_city > 0 ? '<button type="button" class="city-card" id="city-card"><b>' + esc(t("members.inCity", { n: sum.in_my_city, city: sum.my_city })) + "</b><small>" + esc(t("members.inCityHint", { total: sum.total })) + "</small></button>" : "";
+    const cityCard = sum && sum.my_city && sum.in_my_city > 0 && sum.total >= 50 ? '<button type="button" class="city-card" id="city-card"><b>' + esc(t("members.inCity", { n: sum.in_my_city, city: sum.my_city })) + "</b><small>" + esc(t("members.inCityHint", { total: sum.total })) + "</small></button>" : "";
     let pv = null; try { pv = await api("/v1/me/profile-views"); } catch { /* optional */ }
     const viewsCard = pv && pv.week > 0 ? '<button type="button" class="city-card views-card" data-view="my-card"><b>' + esc(t("views.week", { n: pv.week })) + "</b><small>" + esc(t("views.hint")) + "</small></button>" : "";
     const entO = await entitlements();
@@ -886,6 +888,7 @@
       '<div class="section-heading"><div><h2>' + esc(t("overview.hello", { name: p?.display_name || user?.email || t("overview.participant") })) + '</h2><p class="muted">' + esc(t("overview.helloText")) + '</p></div></div>' +
       ((n.items || []).length ? '<div class="section-heading"><div><h2>' + esc(t("overview.recent")) + '</h2></div></div><div class="empty-panel">' + recent + "</div>" : "");
     document.querySelector("#city-card")?.addEventListener("click", () => { memberCity = sum.my_city_id || ""; render("members"); });
+    document.querySelectorAll("[data-cta-hide]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem("friends.ctaHide." + b.dataset.ctaHide, "1"); } catch { /* ignore */ } b.closest(".card-cta")?.remove(); }));
     document.querySelector("#needs-skip")?.addEventListener("click", () => { try { localStorage.setItem("friends.needsSkip", String(Date.now() + 7 * 86400000)); } catch { /* ignore */ } document.querySelector(".needs-card")?.remove(); });
     document.querySelector("#needs-form")?.addEventListener("submit", async e => { e.preventDefault(); const f = new FormData(e.currentTarget);
       try { await api("/v1/me/needs", { method: "PUT", body: JSON.stringify({ topics: f.getAll("topic"), note: String(f.get("note") || "") }) }); document.querySelector(".needs-card")?.remove(); status(t("needs.thanks")); } catch (x) { status(x.message, true); } });

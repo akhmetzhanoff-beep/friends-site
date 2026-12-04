@@ -101,7 +101,7 @@
   });
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // Monochrome line icons (inherit the text colour) instead of colour emoji.
-  const ICON_PATHS = {
+  const ICON_PATHS = { heart: "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z", flag: "M5 21V4m0 0h11l-2 4 2 4H5",
     home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
     business: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
     qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",
@@ -812,7 +812,7 @@
     try { bdays = (await api("/v1/birthdays?days=7")).items || []; } catch { /* optional widget */ }
     try { news = (await api("/v1/announcements?kind=news&limit=3")).items || []; } catch { /* optional widget */ }
     let biz = [];
-    try { biz = (await api("/v1/news?limit=5")).items || []; } catch { /* optional widget */ }
+    try { biz = (await api("/v1/news?limit=8")).items || []; } catch { /* optional widget */ }
     let fbPending = [];
     try { fbPending = (await api("/v1/me/feedback-pending")).items || []; } catch { /* optional widget */ }
     let pulseHtml = "";
@@ -829,7 +829,7 @@
     const newsHtml = news.length ? '<div class="section-heading"><div><h2>' + esc(t("announcements.newsTitle")) + '</h2></div><button class="text-button" data-view="announcements">' + esc(t("announcements.all")) + '</button></div><div class="empty-panel">' +
       news.map(a => '<div class="list-row"><div><strong>' + (a.pinned ? ic("pin", "ic-inline") + " " : "") + esc(a.title) + "</strong><p>" + esc(a.body) + "</p><small>" + esc(date(a.created_at)) + "</small></div></div>").join("") + "</div>" : "";
     const bizHtml = biz.length ? '<div class="section-heading"><div><h2>' + esc(t("news.bizTitle")) + '</h2></div></div><div class="empty-panel biz-news">' +
-      biz.map(a => '<a class="list-row" target="_blank" rel="noopener noreferrer" href="' + esc(a.url) + '"><div><strong>' + esc(a.title) + "</strong><small>" + esc(a.source) + (a.published_at ? " · " + esc(date(a.published_at)) : "") + "</small></div></a>").join("") + "</div>" : "";
+      biz.map(a => '<a class="list-row" target="_blank" rel="noopener noreferrer" href="' + esc(a.url) + '"><div><strong>' + esc(a.title) + "</strong><small>" + (a.region ? '<span class="news-reg">' + esc(t(a.region === "kz" ? "news.kz" : "news.world")) + "</span> " : "") + esc(a.source) + (a.published_at ? " · " + esc(date(a.published_at)) : "") + "</small></div></a>").join("") + "</div>" : "";
     const due = (inv.items || []).find(i => i.status !== "paid");
     const recent = (n.items || []).map(x => '<div class="list-row"><div><strong>' + esc(x.title) + "</strong><p>" + esc(x.body) + "</p><small>" + esc(date(x.created_at)) + '</small></div><span class="pill">' + esc(x.read_at ? t("status.read") : t("status.new")) + "</span></div>").join("")
       || '<p class="muted">' + esc(t("notifications.empty")) + "</p>";
@@ -1656,6 +1656,95 @@
     }
     return coverManifest;
   }
+  // Library home modelled on Litres / Blinkist / Skillbox: topic chips, «Моё обучение» (goal, in progress with %, saved),
+  // a personal row after a 2-question survey, «Книга дня», topic rows and fanned collections. Per-viewer state lives in localStorage.
+  const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage off */ } };
+  const COLLECTIONS = [
+    { key: "sales", books: ["100m-offers-hormozi", "challenger-sale", "fanatical-prospecting", "little-red-book-selling", "exactly-what-to-say", "influence-cialdini", "never-split-difference-voss", "getting-to-yes-fisher-ury"] },
+    { key: "team", books: ["five-dysfunctions", "first-break-all-rules", "culture-code", "no-rules-rules", "leaders-eat-last", "multipliers-wiseman", "extreme-ownership", "new-one-minute-manager"] },
+    { key: "money", books: ["financial-intelligence-entrepreneurs", "millionaire-next-door-stanley", "intelligent-investor-graham", "black-swan-taleb", "antifragile-taleb"] },
+    { key: "start", books: ["lean-startup", "mom-test-fitzpatrick", "business-model-generation", "e-myth-revisited", "crossing-the-chasm-moore", "hooked-eyal"] },
+    { key: "marketing", books: ["22-laws-marketing-ries-trout", "contagious-berger", "made-to-stick-heath", "blue-ocean-strategy", "hooked-eyal"] },
+    { key: "focus", books: ["atomic-habits", "deep-work", "getting-things-done", "essentialism-mckeown", "eat-that-frog-tracy", "jedi-techniques-dorofeev", "make-time-knapp", "7-habits"] },
+    { key: "founders", books: ["everything-store-stone", "grinding-it-out-kroc", "made-in-america-walton", "delivering-happiness", "hard-thing-about-hard-things"] }
+  ];
+  const ROLE_CATS = { owner: ["finance", "management", "growth"], sales: ["sales", "marketing"], marketing: ["marketing", "ai"], manager: ["management", "sales"], start: ["growth", "finance", "marketing"] };
+  const listenPct = slug => { const p = lsGet("friends.listen", {})["audio/" + slug + ".mp3"]; return p ? Math.round(p * 100) : 0; };
+  function libraryHome(all) {
+    if (learnQuery.trim()) return "";
+    const covers = coverManifest || {}, audio = audioManifest || {}, saved = lsGet("friends.saved", []), prefs = lsGet("friends.prefs", null);
+    const pct = c => c.category === "books" ? listenPct(c.slug) : (c.lesson_count ? Math.round(100 * (c.completed_count || 0) / c.lesson_count) : 0);
+    const card = (c, showPct) => { const p = pct(c); return '<button type="button" class="row-card' + (c.category === "books" ? " is-book" : "") + '" data-course="' + esc(c.slug) + '">' +
+      (covers[c.slug] ? '<img src="' + esc(covers[c.slug]) + '" alt="" loading="lazy" decoding="async">' : '<span class="row-ph">' + ic((COVER[c.category] || COVER.other)[2]) + "</span>") +
+      (audio[c.slug] ? '<span class="row-badge">' + esc(t("lib.badgeAudio")) + "</span>" : "") +
+      '<span class="row-save' + (saved.includes(c.slug) ? " on" : "") + '" data-save="' + esc(c.slug) + '" role="button" aria-label="' + esc(t("lib.save")) + '">' + ic("heart") + "</span>" +
+      (showPct && p ? '<i class="row-prog" style="width:' + p + '%"></i><em class="row-pct">' + p + "%</em>" : "") + "<small>" + esc(c.title) + "</small></button>"; };
+    const row = (title, list, opts = {}) => list.length ? '<section class="lib-row' + (opts.cls ? " " + opts.cls : "") + '"><h3>' + esc(title) + (opts.count ? ' <span class="lib-count">' + list.length + "</span>" : "") + '</h3><div class="lib-track">' + list.map(c => card(c, opts.pct)).join("") + "</div></section>" : "";
+    const courses = all.filter(c => c.category !== "books"), books = all.filter(c => c.category === "books" && covers[c.slug]);
+    const bySlug = Object.fromEntries(all.map(c => [c.slug, c]));
+    const cats = ["sales", "marketing", "finance", "ai", "management", "growth", "legal"].filter(k => courses.some(c => c.category === k));
+    const chips = '<div class="chip-row lib-chips" role="group" aria-label="' + esc(t("learn.categories")) + '">' + ["all", ...cats, "books"].map(k => '<button type="button" class="chip' + (k === learnFilter ? " active" : "") + '" data-learn-cat="' + k + '">' + esc(k === "all" ? t("lib.all") : k === "books" ? t("books.section") : I18N.label("courseCategory", k)) + "</button>").join("") + "</div>";
+    if (learnFilter !== "all") {
+      const list = learnFilter === "books" ? books : courses.filter(c => c.category === learnFilter);
+      return '<div class="lib-home">' + chips + row(learnFilter === "books" ? t("books.section") : I18N.label("courseCategory", learnFilter), list, { count: true, cls: learnFilter === "books" ? "lib-books" : "" }) + "</div>";
+    }
+    const going = [...courses.filter(c => c.completed_count > 0 && c.completed_count < c.lesson_count), ...books.filter(c => listenPct(c.slug) > 0 && listenPct(c.slug) < 98)];
+    const goal = lsGet("friends.goal", 0), today = lsGet("friends.today", {}), todayKey = new Date().toISOString().slice(0, 10), done = today.day === todayKey ? today.min || 0 : 0;
+    const goalCard = '<button type="button" class="lib-goal" data-lib="goal"><span class="lib-goal-ic">' + ic("flag") + "</span><span><b>" + esc(t("lib.goal")) + "</b><small>" + esc(goal ? t("lib.goalProgress", { done: Math.min(done, goal), goal }) : t("lib.goalSet")) + "</small></span>" + (goal ? '<i class="lib-goal-bar"><i style="width:' + Math.min(100, Math.round(100 * done / goal)) + '%"></i></i>' : '<span class="me-go">›</span>') + "</button>";
+    const forYou = prefs ? courses.filter(c => (prefs.cats || []).concat(ROLE_CATS[prefs.role] || []).includes(c.category)).slice(0, 20) : [];
+    const survey = prefs ? "" : '<button type="button" class="lib-survey" data-lib="survey"><b>' + esc(t("lib.surveyTitle")) + "</b><span>" + esc(t("lib.surveyBtn")) + "</span></button>";
+    const day = books.length ? books[Math.floor(Date.now() / 864e5) % books.length] : null;
+    const dayCard = day ? '<button type="button" class="book-day" data-course="' + esc(day.slug) + '"><img src="' + esc(covers[day.slug]) + '" alt="" decoding="async"><span><small>' + esc(t("lib.bookDay")) + "</small><b>" + esc(day.title) + "</b><em>" + esc(t("lib.bookDayHint")) + "</em></span></button>" : "";
+    const fans = COLLECTIONS.map(col => ({ col, list: col.books.map(s => bySlug["book-" + s]).filter(c => c && covers[c.slug]) })).filter(x => x.list.length >= 3);
+    const fanRow = fans.length ? '<section class="lib-row"><h3>' + esc(t("lib.collections")) + '</h3><div class="lib-track">' + fans.map(({ col, list }) => '<button type="button" class="fan-card" data-collection="' + col.key + '"><span class="fan">' + list.slice(0, 3).map((c, i) => '<img class="f' + i + '" src="' + esc(covers[c.slug]) + '" alt="" loading="lazy">').join("") + "</span><b>" + esc(t("lib.col." + col.key)) + "</b><small>" + esc(t("lib.books", { n: list.length })) + "</small></button>").join("") + "</div></section>" : "";
+    return '<div class="lib-home">' + chips + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+      (forYou.length ? row(t("lib.forYou"), forYou) : survey) + dayCard + fanRow +
+      cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
+      row(t("books.section"), books.slice(0, 30), { cls: "lib-books" }) + "</div>";
+  }
+  // Clicks inside the library home that are not «open this course»: save heart, goal, survey, collection.
+  let libCtx = null, libWired = false;
+  function wireLibraryHome(rerender, all) {
+    libCtx = { rerender, all };
+    if (libWired) return;
+    libWired = true;
+    content.addEventListener("click", e => {
+      if (!libCtx || !content.querySelector(".lib-home")) return;
+      const { rerender, all } = libCtx;
+      const sv = e.target.closest("[data-save]");
+      if (sv) { e.stopPropagation(); e.preventDefault(); const list = lsGet("friends.saved", []); const s = sv.dataset.save; lsSet("friends.saved", list.includes(s) ? list.filter(x => x !== s) : [s, ...list]); rerender(); return; }
+      const lib = e.target.closest("[data-lib]");
+      if (lib && lib.dataset.lib === "goal") { e.stopPropagation(); return libSheet(t("lib.goal"), [5, 15, 30, 60].map(m => ({ label: t("lib.goalMin", { n: m }), act: () => { lsSet("friends.goal", m); rerender(); } }))); }
+      if (lib && lib.dataset.lib === "survey") { e.stopPropagation(); return librarySurvey(rerender); }
+      const col = e.target.closest("[data-collection]");
+      if (col) { e.stopPropagation(); const c = COLLECTIONS.find(x => x.key === col.dataset.collection); const covers = coverManifest || {}; const list = c.books.map(s => all.find(i => i.slug === "book-" + s)).filter(i => i && covers[i.slug]);
+        return libSheet(t("lib.col." + c.key), list.map(i => ({ label: i.title, img: covers[i.slug], act: () => { learnCourse = i.slug; render("course"); } }))); }
+    }, true);
+  }
+  function libSheet(title, items) {
+    const d = document.createElement("dialog"); d.className = "menu-sheet lib-sheet";
+    d.innerHTML = "<h3>" + esc(title) + '</h3><div class="lib-sheet-list">' + items.map((x, i) => '<button type="button" class="lib-sheet-item" data-i="' + i + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : "") + "<span>" + esc(x.label) + "</span></button>").join("") + '</div><button type="button" class="outline-button" data-close>' + esc(t("common.close")) + "</button>";
+    document.body.appendChild(d); d.showModal();
+    d.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { d.close(); items[Number(b.dataset.i)].act(); } else if (e.target.closest("[data-close]") || e.target === d) d.close(); });
+    d.addEventListener("close", () => d.remove());
+  }
+  function librarySurvey(rerender) {
+    const roles = ["owner", "manager", "sales", "marketing", "start"], cats = ["sales", "marketing", "finance", "ai", "management", "growth", "legal"];
+    const d = document.createElement("dialog"); d.className = "menu-sheet lib-sheet";
+    d.innerHTML = "<h3>" + esc(t("lib.surveyTitle")) + "</h3><p><b>" + esc(t("lib.q1")) + '</b></p><div class="chip-row">' + roles.map(r => '<button type="button" class="chip" data-role="' + r + '">' + esc(t("lib.role." + r)) + "</button>").join("") +
+      "</div><p><b>" + esc(t("lib.q2")) + '</b></p><div class="chip-row">' + cats.map(k => '<button type="button" class="chip" data-cat="' + k + '">' + esc(I18N.label("courseCategory", k)) + "</button>").join("") + '</div><button type="button" class="primary-button" data-done>' + esc(t("lib.surveyDone")) + "</button>";
+    document.body.appendChild(d); d.showModal();
+    let role = "", picked = [];
+    d.addEventListener("click", e => {
+      const r = e.target.closest("[data-role]"), c = e.target.closest("[data-cat]");
+      if (r) { role = r.dataset.role; d.querySelectorAll("[data-role]").forEach(b => b.classList.toggle("active", b === r)); }
+      if (c) { const k = c.dataset.cat; picked = picked.includes(k) ? picked.filter(x => x !== k) : [...picked, k]; c.classList.toggle("active"); }
+      if (e.target.closest("[data-done]")) { lsSet("friends.prefs", { role, cats: picked }); d.close(); rerender(); }
+      if (e.target === d) d.close();
+    });
+    d.addEventListener("close", () => d.remove());
+  }
   // Book shelf: a horizontal strip of real covers on top of Саммари, voiced books first; it drifts slowly and stops when touched.
   function bookShelf(items) {
     const m = audioManifest || {};
@@ -1690,15 +1779,18 @@
   const scoped = items => items.filter(c => catalogScope === "books" ? c.category === "books" : c.category !== "books");
   const switchCatalog = scope => { if (catalogScope !== scope) { catalogScope = scope; learnFilter = "all"; learnQuery = ""; } };
   const testsTeaser = () => typeof RENDERERS !== "undefined" && RENDERERS.tests ? '<div class="card-cta tests-cta"><div><strong>' + esc(t("tests.teaserTitle")) + "</strong><p>" + esc(t("tests.teaserText")) + '</p></div><button type="button" class="primary-button" data-view="tests">' + esc(t("tests.open")) + "</button></div>" : "";
+  const quickQueries = () => t(catalogScope === "books" ? "lib.qBooks" : "lib.qCourses").split("|");
+  const quickRow = () => '<div class="lib-q"><small>' + esc(t("lib.searchedToday")) + "</small>" + quickQueries().map(q => '<button type="button" class="chip" data-learn-q="' + esc(q) + '">' + esc(q) + "</button>").join("") + "</div>";
   function catalogTools(items) {
     const cats = ["all", ...Object.keys(COVER).filter(k => items.some(c => c.category === k))];
     const ph = t(catalogScope === "books" ? "books.search" : "learn.search");
-    if (catalogScope === "books") return '<div class="learn-tools"><input type="search" id="learn-search" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" value="' + esc(learnQuery) + '"></div>';
-    return '<div class="learn-tools"><input type="search" id="learn-search" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" value="' + esc(learnQuery) + '"><div class="chip-row" role="group" aria-label="' + esc(t("learn.categories")) + '">' +
+    if (catalogScope === "books") return '<div class="learn-tools"><input type="search" id="learn-search" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" value="' + esc(learnQuery) + '">' + quickRow() + '</div>';
+    return '<div class="learn-tools"><input type="search" id="learn-search" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" value="' + esc(learnQuery) + '">' + quickRow() + '<div class="chip-row" role="group" aria-label="' + esc(t("learn.categories")) + '">' +
       cats.map(k => '<button type="button" class="chip' + (k === learnFilter ? " active" : "") + '" aria-pressed="' + (k === learnFilter) + '" data-learn-cat="' + k + '">' + esc(k === "all" ? t("learn.all", { n: items.length }) : I18N.label("courseCategory", k) + " · " + items.filter(c => c.category === k).length) + "</button>").join("") + "</div></div>";
   }
   function wireCatalog(rerender) {
     content.querySelectorAll("[data-learn-cat]").forEach(b => b.addEventListener("click", () => { learnFilter = b.dataset.learnCat; rerender(); }));
+    content.querySelectorAll("[data-learn-q]").forEach(b => b.addEventListener("click", () => { learnQuery = learnQuery === b.dataset.learnQ ? "" : b.dataset.learnQ; rerender(); }));
     const s = document.querySelector("#learn-search");
     if (s) s.addEventListener("input", () => { learnQuery = s.value; const pos = s.selectionStart; rerender(); const n = document.querySelector("#learn-search"); n.focus(); n.setSelectionRange(pos, pos); });
   }
@@ -1709,6 +1801,7 @@
     if (!access.access) return learnGuest(access);
     const d = await api("/v1/learn/courses");
     await loadCovers();
+    const allItems = d.items.slice();
     d.items = await sortVoicedFirst(scoped(d.items));
     const via = access.via === "employer" ? '<p class="demo-note">' + esc(t("learn.viaEmployer", { name: access.employer_name || t("admin.member") })) + "</p>" : "";
     const draw = () => {
@@ -1716,9 +1809,9 @@
     const cards = list.map(c => '<article class="invoice-card course-card">' + courseCover(c) + '<div class="invoice-top"><div><span class="pill">' + esc(I18N.label("courseCategory", c.category)) + "</span>" + (I18N.getLocale() === "kk" && !c.translated ? ' <span class="pill muted-pill">' + esc(t("learn.ruOnly")) + "</span>" : "") + "<h3>" + esc(c.title) + '</h3><small>' +
       esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + "</small></div></div><p>" + esc(c.description || "") + "</p>" + progressBar(c.completed_count, c.lesson_count) +
       '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? (c.completed_count >= c.lesson_count ? "learn.review" : "learn.continue") : "learn.start")) + "</button></div></article>").join("");
-    content.innerHTML = via + (catalogScope === "books" ? bookShelf(d.items) : testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "learn.sectionText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>");
+    content.innerHTML = via + (catalogScope === "books" ? bookShelf(d.items) : libraryHome(allItems) + testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "learn.sectionText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>");
     content.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.course; render("course"); }));
-    if (catalogScope === "books") driftShelf();
+    if (catalogScope === "books") driftShelf(); else wireLibraryHome(draw, allItems);
     wireCatalog(draw);
     };
     draw();
@@ -1780,9 +1873,19 @@
     const playBtn = miniBar.querySelector('[data-mp="play"]'), seek = miniBar.querySelector(".mp-seek"), time = miniBar.querySelector(".mp-time");
     const paint = () => { playBtn.innerHTML = ic(miniAudio.paused ? "play" : "pause"); playBtn.setAttribute("aria-label", t(miniAudio.paused ? "player.play" : "player.pause")); };
     miniAudio.addEventListener("play", paint); miniAudio.addEventListener("pause", paint); miniAudio.addEventListener("ended", paint);
+    let lastTick = 0;
     miniAudio.addEventListener("timeupdate", () => {
       if (miniAudio.duration) { seek.value = String(Math.round(miniAudio.currentTime / miniAudio.duration * 1000)); time.textContent = "−" + mmss(miniAudio.duration - miniAudio.currentTime); }
+      // Remember how far each book is listened (shown as % in «Продолжить») and count minutes toward the daily goal.
+      const now = Date.now();
+      if (miniAudio.duration && now - lastTick > 15000) {
+        const key = miniAudio.getAttribute("data-file") || ""; const prog = lsGet("friends.listen", {}); prog[key] = miniAudio.currentTime / miniAudio.duration; lsSet("friends.listen", prog);
+        if (lastTick && !miniAudio.paused) { const day = new Date().toISOString().slice(0, 10), td = lsGet("friends.today", {}); const sec = (td.day === day ? td.sec || 0 : 0) + (now - lastTick) / 1000; lsSet("friends.today", { day, sec, min: Math.floor(sec / 60) }); }
+        lastTick = now;
+      }
     });
+    miniBar.querySelector(".mp-cover").addEventListener("click", openFullPlayer);
+    miniBar.querySelector(".mp-title").addEventListener("click", openFullPlayer);
     seek.addEventListener("input", () => { if (miniAudio.duration) miniAudio.currentTime = Number(seek.value) / 1000 * miniAudio.duration; });
     miniBar.addEventListener("click", e => {
       const b = e.target.closest("[data-mp]"); if (!b) return;
@@ -1793,9 +1896,41 @@
     });
     paint();
   }
+  // Full-screen player like Litres: big cover, −15 / +30, speed, sleep timer.
+  let sleepTimer = null;
+  function openFullPlayer() {
+    if (!miniAudio) return;
+    const cover = miniBar.querySelector(".mp-cover"), title = miniBar.querySelector(".mp-title").textContent;
+    const d = document.createElement("dialog"); d.className = "full-player";
+    const speeds = [1, 1.2, 1.5, 0.8];
+    d.innerHTML = '<button type="button" class="fp-close" data-fp="close" aria-label="' + esc(t("common.close")) + '">⌄</button>' + (cover.hidden ? "" : '<img class="fp-cover" src="' + esc(cover.src) + '" alt="">') + "<h3>" + esc(title) + '</h3><input type="range" class="fp-seek" min="0" max="1000" value="0" aria-label="' + esc(t("player.seek")) + '"><div class="fp-times"><span class="fp-cur">0:00</span><span class="fp-dur">0:00</span></div>' +
+      '<div class="fp-ctrl"><button type="button" data-fp="back">−15</button><button type="button" class="fp-play" data-fp="play"></button><button type="button" data-fp="fwd">+30</button></div>' +
+      '<div class="fp-extra"><button type="button" data-fp="sleep">' + esc(t("player.sleep")) + '</button><button type="button" data-fp="speed">' + String(miniAudio.playbackRate || 1).replace(".", ",") + "×</button></div>";
+    document.body.appendChild(d); d.showModal();
+    const seek = d.querySelector(".fp-seek"), play = d.querySelector(".fp-play");
+    const paint = () => { play.innerHTML = ic(miniAudio.paused ? "play" : "pause"); if (miniAudio.duration) { seek.value = String(Math.round(miniAudio.currentTime / miniAudio.duration * 1000)); d.querySelector(".fp-cur").textContent = mmss(miniAudio.currentTime); d.querySelector(".fp-dur").textContent = mmss(miniAudio.duration); } };
+    const timer = setInterval(paint, 500); paint();
+    seek.addEventListener("input", () => { if (miniAudio.duration) miniAudio.currentTime = Number(seek.value) / 1000 * miniAudio.duration; });
+    d.addEventListener("click", e => {
+      const b = e.target.closest("[data-fp]"); if (!b) return;
+      const a = b.dataset.fp;
+      if (a === "close") d.close();
+      else if (a === "play") miniAudio.paused ? miniAudio.play().catch(() => undefined) : miniAudio.pause();
+      else if (a === "back") miniAudio.currentTime = Math.max(0, miniAudio.currentTime - 15);
+      else if (a === "fwd") miniAudio.currentTime = Math.min(miniAudio.duration || 1e9, miniAudio.currentTime + 30);
+      else if (a === "speed") { const r = speeds[(speeds.indexOf(miniAudio.playbackRate) + 1) % speeds.length] || 1; miniAudio.playbackRate = r; b.textContent = String(r).replace(".", ",") + "×"; }
+      else if (a === "sleep") { const opts = [0, 15, 30, 60]; const cur = Number(b.dataset.min || 0); const next = opts[(opts.indexOf(cur) + 1) % opts.length]; b.dataset.min = String(next); clearTimeout(sleepTimer); if (next) sleepTimer = setTimeout(() => miniAudio.pause(), next * 60000); b.textContent = next ? t("player.sleepIn", { n: next }) : t("player.sleep"); }
+      paint();
+    });
+    d.addEventListener("close", () => { clearInterval(timer); d.remove(); });
+  }
   function playBook({ file, title, cover }) {
     ensureMiniPlayer();
-    if (!miniAudio.src.endsWith(file)) miniAudio.src = file;
+    if (!miniAudio.src.endsWith(file)) {
+      miniAudio.src = file; miniAudio.setAttribute("data-file", file);
+      const p = lsGet("friends.listen", {})[file];
+      if (p && p < 0.98) miniAudio.addEventListener("loadedmetadata", () => { miniAudio.currentTime = p * miniAudio.duration; }, { once: true });
+    }
     miniBar.querySelector(".mp-title").textContent = title;
     const img = miniBar.querySelector(".mp-cover");
     if (cover) { img.src = cover; img.hidden = false; } else img.hidden = true;
@@ -3388,6 +3523,7 @@
   async function learnGuest(access) {
     const [d, prods] = await Promise.all([api("/v1/learn/courses"), api("/v1/learn/products").catch(() => ({ items: [] }))]);
     await loadCovers();
+    const allItems = d.items.slice();
     d.items = await sortVoicedFirst(scoped(d.items));
     const owned = new Set(access.tracks || []);
     const offer = (prods.items || []).map(pr => {
@@ -3405,12 +3541,12 @@
       (c.locked && c.preview ? '<p class="muted">' + esc(t("learn.previewNote", { n: d.free_lessons || 2 })) + '</p><div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t("learn.previewStart")) + "</button></div>"
       : c.locked ? '<p class="muted">' + esc(t(c.track ? "academy.lockedTrack" : "academy.lockedMembers")) + "</p>" : progressBar(c.completed_count, c.lesson_count) + '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? "learn.continue" : "learn.start")) + "</button></div>") + "</article>").join("");
     content.innerHTML = offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
-      (catalogScope === "books" ? bookShelf(d.items) : testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
+      (catalogScope === "books" ? bookShelf(d.items) : libraryHome(allItems) + testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
       panel(t("learn.noAccessTitle"), t("learn.noAccessText"), joinForm());
     wireJoin(learn);
     wireCatalog(draw);
     content.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.course; render("course"); }));
-    if (catalogScope === "books") driftShelf();
+    if (catalogScope === "books") driftShelf(); else wireLibraryHome(draw, allItems);
     content.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", async () => {
       try { await api("/v1/learn/products/" + encodeURIComponent(b.dataset.buy) + "/orders", { method: "POST", body: JSON.stringify({}) }); await learn(); status(t("academy.ordered")); } catch (x) { status(x.message, true); }
     }));

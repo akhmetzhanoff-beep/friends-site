@@ -968,11 +968,13 @@ html[data-theme="dark"] .brand-cover-icon .ic{color:#8bb5ff}
 .fan img{position:absolute;bottom:0;width:86px;height:128px;object-fit:cover;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .fan .f0{left:42px;z-index:3}.fan .f1{left:6px;transform:rotate(-9deg);z-index:2}.fan .f2{left:78px;transform:rotate(9deg);z-index:1}
 .fan-card b{display:block;font-size:14px}.fan-card small{opacity:.6}
-.lib-sheet{max-width:520px;width:calc(100% - 24px)}
+.lib-sheet{max-width:520px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.lib-sheet h3{margin:4px 0 12px;font-size:20px}
+.lib-sheet > button:last-child{width:100%;margin-top:6px}
 .lib-sheet-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:10px 0;max-height:60vh;overflow:auto}
 .lib-sheet-item{background:none;border:0;color:inherit;text-align:left;padding:0;font-size:12px}
 .lib-sheet-item img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px}
-.lib-sheet-item:not(:has(img)){padding:10px;border:1px solid var(--fb-line,#e4e6eb);border-radius:10px;font-size:14px}
+.lib-sheet-item:not(:has(img)){padding:14px;font-weight:600;border:1px solid var(--fb-line,#e4e6eb);border-radius:10px;font-size:14px}
 .lib-q{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:8px 0;scrollbar-width:none}
 .lib-q small{opacity:.6;white-space:nowrap}
 .mp-cover,.mp-title{cursor:pointer}

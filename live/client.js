@@ -1718,7 +1718,7 @@
         return;
       }
     }
-    const cards = list.map(p => { const st = stats(p); return '<article class="invoice-card course-card">' + coverImg("covers-prof/" + p.id + ".jpg") + '<div class="invoice-top"><div><span class="pill">' + ic(p.icon || "star", "ic-inline") + " " + esc(t("prof.pill")) + "</span><h3>" + esc(L(p.title)) + "</h3><small>" + esc(t("prof.meta", { courses: st.cs.length, books: p.books.length })) + "</small></div></div><p>" + esc(L(p.desc)) + "</p>" + progressBar(st.done, st.total) +
+    const cards = list.map(p => { const st = stats(p); return '<article class="invoice-card course-card">' + coverImg("covers-prof/" + p.id + ".jpg") + '<div class="invoice-top"><div><span class="pill">' + esc(t("prof.pill")) + "</span><h3>" + esc(L(p.title)) + "</h3><small>" + esc(t(p.books.length ? "prof.meta" : "prof.metaCourses", { courses: st.cs.length, books: p.books.length })) + "</small></div></div><p>" + esc(L(p.desc)) + "</p>" + progressBar(st.done, st.total) +
       '<div class="receipt-actions"><button class="primary-button" data-prof="' + esc(p.id) + '">' + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</button></div></article>"; }).join("");
     content.innerHTML = panel(t("prof.title"), t("prof.text"), '<div class="test-track prof-track">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div>");
     content.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.prof; render("professions"); }));

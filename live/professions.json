@@ -355,5 +355,347 @@
    "breakeven",
    "dds"
   ]
+ },
+ {
+  "id": "owner-dentistry",
+  "icon": "star",
+  "title": {
+   "ru": "Владелец стоматологии и клиники",
+   "kk": "Стоматология мен клиника иесі",
+   "en": "Dental and clinic owner"
+  },
+  "desc": {
+   "ru": "Загрузка кресел, расписание, рассрочка, врачи на проценте, отзывы и 2ГИС.",
+   "kk": "Креслолардың жүктемесі, кесте, бөліп төлеу, пайыздағы дәрігерлер, пікірлер және 2ГИС.",
+   "en": "Chair load, schedule, instalments, doctors on commission, reviews and 2GIS."
+  },
+  "courses": [
+   "private-clinic-management",
+   "clinic-dentistry-management",
+   "marketing-2gis-local",
+   "marketing-reviews-reputation",
+   "sales-service-standards",
+   "management-motivation-pay",
+   "finance-pnl-margin",
+   "legal-personal-data"
+  ],
+  "books": [],
+  "templates": [
+   "dds",
+   "breakeven"
+  ]
+ },
+ {
+  "id": "owner-beauty",
+  "icon": "star",
+  "title": {
+   "ru": "Владелец салона красоты",
+   "kk": "Сұлулық салонының иесі",
+   "en": "Beauty salon owner"
+  },
+  "desc": {
+   "ru": "Запись, мастера на проценте, повторные визиты, Instagram и отзывы.",
+   "kk": "Жазылу, пайыздағы шеберлер, қайта келу, Instagram және пікірлер.",
+   "en": "Bookings, stylists on commission, repeat visits, Instagram and reviews."
+  },
+  "courses": [
+   "beauty-salon-business",
+   "beauty-salon",
+   "marketing-instagram-business",
+   "sales-retention",
+   "marketing-reviews-reputation",
+   "management-motivation-pay",
+   "marketing-2gis-local"
+  ],
+  "books": [],
+  "templates": [
+   "dds"
+  ]
+ },
+ {
+  "id": "owner-restaurant",
+  "icon": "star",
+  "title": {
+   "ru": "Владелец ресторана и кафе",
+   "kk": "Мейрамхана мен кафе иесі",
+   "en": "Restaurant and cafe owner"
+  },
+  "desc": {
+   "ru": "Фудкост, смены, выручка по каналам, доставка, сервис и команда.",
+   "kk": "Фудкост, ауысымдар, арналар бойынша түсім, жеткізу, сервис және команда.",
+   "en": "Food cost, shifts, revenue by channel, delivery, service and team."
+  },
+  "courses": [
+   "restaurant-cafe-operations",
+   "coffee-shop-launch",
+   "sales-service-standards",
+   "logistics-delivery",
+   "finance-costing-pricing",
+   "management-hiring",
+   "marketing-2gis-local"
+  ],
+  "books": [],
+  "templates": [
+   "dds",
+   "breakeven"
+  ]
+ },
+ {
+  "id": "owner-retail",
+  "icon": "star",
+  "title": {
+   "ru": "Владелец магазина",
+   "kk": "Дүкен иесі",
+   "en": "Store owner"
+  },
+  "desc": {
+   "ru": "Ассортимент, остатки, наценка, неликвид, продавцы и касса.",
+   "kk": "Ассортимент, қалдықтар, үстеме баға, өтімсіз тауар, сатушылар және касса.",
+   "en": "Assortment, stock, markup, dead stock, staff and till."
+  },
+  "courses": [
+   "retail-store-management",
+   "retail-store",
+   "finance-costing-pricing",
+   "sales-pricing-discounts",
+   "china-sourcing-kz",
+   "sales-service-standards"
+  ],
+  "books": [],
+  "templates": [
+   "dds"
+  ]
+ },
+ {
+  "id": "seller-kaspi",
+  "icon": "trend",
+  "title": {
+   "ru": "Продавец на Kaspi и маркетплейсах",
+   "kk": "Kaspi мен маркетплейстердегі сатушы",
+   "en": "Kaspi and marketplace seller"
+  },
+  "desc": {
+   "ru": "Карточки, цены, отзывы, юнит-экономика товара, Wildberries и Ozon.",
+   "kk": "Карточкалар, бағалар, пікірлер, тауардың юнит-экономикасы, Wildberries және Ozon.",
+   "en": "Listings, prices, reviews, product unit economics, Wildberries and Ozon."
+  },
+  "courses": [
+   "kaspi-shop-sales",
+   "kaspi-marketplaces",
+   "marketplace-unit-economics",
+   "wildberries-ozon-from-kz",
+   "china-sourcing-kz",
+   "legal-ecommerce-consumers"
+  ],
+  "books": [],
+  "templates": [
+   "breakeven"
+  ]
+ },
+ {
+  "id": "owner-construction",
+  "icon": "star",
+  "title": {
+   "ru": "Владелец строительной и ремонтной компании",
+   "kk": "Құрылыс және жөндеу компаниясының иесі",
+   "en": "Construction and renovation business owner"
+  },
+  "desc": {
+   "ru": "Сметы, авансы, закуп, акты, бригады, тендеры и договоры.",
+   "kk": "Сметалар, аванстар, сатып алу, актілер, бригадалар, тендерлер және шарттар.",
+   "en": "Estimates, advances, purchasing, acts, crews, tenders and contracts."
+  },
+  "courses": [
+   "construction-renovation-business",
+   "construction-renovation",
+   "legal-contracts-check",
+   "legal-public-procurement",
+   "b2b-sales-tenders-kz",
+   "legal-receivables-collection",
+   "finance-cash-flow"
+  ],
+  "books": [],
+  "templates": [
+   "dds"
+  ]
+ },
+ {
+  "id": "owner-education",
+  "icon": "star",
+  "title": {
+   "ru": "Владелец онлайн-школы и учебного центра",
+   "kk": "Онлайн-мектеп пен оқу орталығының иесі",
+   "en": "Online school and training centre owner"
+  },
+  "desc": {
+   "ru": "Продукт, запуски, воронка, контент, личный бренд и удержание учеников.",
+   "kk": "Өнім, іске қосулар, воронка, контент, жеке бренд және оқушыларды ұстап қалу.",
+   "en": "Product, launches, funnel, content, personal brand and student retention."
+  },
+  "courses": [
+   "online-school",
+   "growth-product-launch",
+   "marketing-content-short-video",
+   "owner-personal-brand",
+   "sales-whatsapp-instagram",
+   "sales-retention"
+  ],
+  "books": [],
+  "templates": []
+ },
+ {
+  "id": "owner-manufacturing",
+  "icon": "star",
+  "title": {
+   "ru": "Владелец производства",
+   "kk": "Өндіріс иесі",
+   "en": "Manufacturing business owner"
+  },
+  "desc": {
+   "ru": "Цех как система, себестоимость, закуп, логистика, регламенты и B2B-продажи.",
+   "kk": "Цех жүйе ретінде, өзіндік құн, сатып алу, логистика, регламенттер және B2B сату.",
+   "en": "The shop floor as a system, cost, purchasing, logistics, procedures and B2B sales."
+  },
+  "courses": [
+   "manufacturing-system",
+   "finance-costing-pricing",
+   "ai-procurement-logistics",
+   "logistics-delivery",
+   "operations-regulations",
+   "sales-b2b-long-deals"
+  ],
+  "books": [],
+  "templates": [
+   "dds",
+   "breakeven"
+  ]
+ },
+ {
+  "id": "importer-china",
+  "icon": "trend",
+  "title": {
+   "ru": "Импортёр из Китая",
+   "kk": "Қытайдан импорттаушы",
+   "en": "Importer from China"
+  },
+  "desc": {
+   "ru": "Поиск поставщиков, образцы, карго, таможня РК, цена и продажи.",
+   "kk": "Жеткізушілерді іздеу, үлгілер, карго, ҚР кедені, баға және сату.",
+   "en": "Finding suppliers, samples, cargo, Kazakhstan customs, pricing and sales."
+  },
+  "courses": [
+   "china-sourcing-kz",
+   "finance-costing-pricing",
+   "kaspi-shop-sales",
+   "logistics-delivery",
+   "legal-contracts-check",
+   "sales-b2b-long-deals"
+  ],
+  "books": [],
+  "templates": [
+   "breakeven"
+  ]
+ },
+ {
+  "id": "owner-franchise",
+  "icon": "star",
+  "title": {
+   "ru": "Франчайзи и владелец франшизы",
+   "kk": "Франчайзи және франшиза иесі",
+   "en": "Franchisee and franchise owner"
+  },
+  "desc": {
+   "ru": "Купить франшизу или упаковать свою, стандарты, регламенты и выход в регионы.",
+   "kk": "Франшиза сатып алу немесе өз франшизаңызды қаптау, стандарттар, регламенттер және өңірлерге шығу.",
+   "en": "Buy a franchise or package your own, standards, procedures and regional growth."
+  },
+  "courses": [
+   "growth-franchising-kz",
+   "operations-regulations",
+   "management-processes",
+   "growth-new-markets",
+   "legal-trademark-brand",
+   "growth-unit-economics"
+  ],
+  "books": [],
+  "templates": [
+   "breakeven"
+  ]
+ },
+ {
+  "id": "b2b-tenders",
+  "icon": "trend",
+  "title": {
+   "ru": "B2B-продажи и госзакупки",
+   "kk": "B2B сату және мемлекеттік сатып алу",
+   "en": "B2B sales and public tenders"
+  },
+  "desc": {
+   "ru": "Длинные сделки, ключевые клиенты, тендеры, КП и дебиторка.",
+   "kk": "Ұзақ мәмілелер, негізгі клиенттер, тендерлер, коммерциялық ұсыныс және дебиторлық берешек.",
+   "en": "Long deals, key accounts, tenders, proposals and receivables."
+  },
+  "courses": [
+   "b2b-sales-tenders-kz",
+   "legal-public-procurement",
+   "sales-b2b-long-deals",
+   "sales-key-accounts",
+   "sales-proposal-presentation",
+   "legal-receivables-collection"
+  ],
+  "books": [],
+  "templates": []
+ },
+ {
+  "id": "ops-director",
+  "icon": "trend",
+  "title": {
+   "ru": "Операционный директор",
+   "kk": "Операциялық директор",
+   "en": "Operations director"
+  },
+  "desc": {
+   "ru": "Регламенты, процессы, KPI, проекты, делегирование и команда.",
+   "kk": "Регламенттер, процестер, KPI, жобалар, делегирлеу және команда.",
+   "en": "Procedures, processes, KPIs, projects, delegation and team."
+  },
+  "courses": [
+   "operations-regulations",
+   "business-processes-improve",
+   "management-kpi-okr",
+   "project-management-kanban-sprints",
+   "management-delegation",
+   "management-feedback-1on1"
+  ],
+  "books": [],
+  "templates": []
+ },
+ {
+  "id": "cfo",
+  "icon": "trend",
+  "title": {
+   "ru": "Финансовый директор",
+   "kk": "Қаржы директоры",
+   "en": "Finance director"
+  },
+  "desc": {
+   "ru": "Платёжный календарь, кассовые разрывы, бюджет, P&L, налоги и инвесторы.",
+   "kk": "Төлем күнтізбесі, кассалық алшақтықтар, бюджет, P&L, салықтар және инвесторлар.",
+   "en": "Payment calendar, cash gaps, budget, P&L, taxes and investors."
+  },
+  "courses": [
+   "cfo-for-owner",
+   "finance-cash-flow",
+   "finance-annual-budget",
+   "finance-pnl-margin",
+   "kz-taxes-too",
+   "finance-investors",
+   "investment-payback"
+  ],
+  "books": [],
+  "templates": [
+   "dds",
+   "breakeven"
+  ]
  }
 ]

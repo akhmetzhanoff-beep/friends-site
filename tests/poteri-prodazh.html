@@ -137,10 +137,11 @@ async function lead(){
   const phone=document.getElementById('phone').value.trim();
   if(!name||!phone){alert('Заполни имя и WhatsApp');return;}
   const txt=encodeURIComponent(`Привет! Хочу место в фокус-группе Friends.\nМеня зовут ${name}.\nСчитал потери на продажах, хочу выстроить систему.`);
-  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}`,'_blank');
+  var _src=new URLSearchParams(location.search).get('s')||'';try{navigator.sendBeacon('/lead.php',new URLSearchParams({t:'test_done',b:_src,page:location.pathname}))}catch(e){}
+  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}${_src?encodeURIComponent(' [код '+_src+']'):''}`,'_blank');
   document.getElementById('thanks').classList.remove('hidden');
 }
 function reset(){document.getElementById('result').classList.add('hidden');document.getElementById('form').classList.remove('hidden');}
 </script>
-</body>
+<script>try{navigator.sendBeacon('/lead.php',new URLSearchParams({t:'test_open',b:new URLSearchParams(location.search).get('s')||'',page:location.pathname}))}catch(e){}</script></body>
 </html>

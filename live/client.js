@@ -422,6 +422,7 @@
     // Lazy registration (04.12): a new person goes straight to the library; the profile is asked later.
     if (onboard && needProfile && APP !== "admin") active = "learn";
     if (pendingCourse && APP !== "admin") { learnCourse = pendingCourse; pendingCourse = null; active = "course"; }
+    if (pendingQuiz && APP !== "admin") { testSlug = pendingQuiz; testResult = null; pendingQuiz = null; active = "test"; }
     await render(active);
     applyWatermark();
 
@@ -802,6 +803,7 @@
     return libraryPreview();
   }
   // Guests see the library before signing in (owner, 05.12): covers are tappable, a tap asks for the phone and opens that book right after.
+  var pendingQuiz = null; // var: set in boot() before this line runs
   var pendingCourse = null; // var: afterSignIn may run before this line during start-up
   async function libraryPreview() {
     const get = async u => { try { return await (await fetch(u)).json(); } catch { return {}; } };
@@ -5085,6 +5087,9 @@
     if (evParam && /^[0-9a-f-]{36}$/i.test(evParam)) { focusEvent = evParam; active = "events"; }
     const expertToken = new URLSearchParams(location.search).get("expert");
     if (expertToken) { try { sessionStorage.setItem("friends.expertInvite", expertToken); } catch { /* single page */ } history.replaceState(null, "", location.pathname); }
+    // ?quiz=<slug>: a free self-test link from a broadcast; signed-out people open it right after phone entry.
+    const quizParam = (new URLSearchParams(location.search).get("quiz") || "").trim().toLowerCase();
+    if (/^[a-z0-9-]{2,60}$/.test(quizParam)) { pendingQuiz = quizParam; testSlug = quizParam; testResult = null; active = "test"; }
     candidateToken = new URLSearchParams(location.search).get("test");
     if (candidateToken) { document.body.classList.add("candidate-mode"); return candidateTest(candidateToken); }
     authBar();

@@ -13,6 +13,12 @@ $privateDir = function () {
   if (!is_dir($dir) && !@mkdir($dir, 0700, true)) { $dir = __DIR__ . '/.leads'; @mkdir($dir, 0700, true); @file_put_contents($dir . '/.htaccess', "Require all denied\n"); }
   return $dir;
 };
+// Free tests: opens and completions by test page and broadcast code (no personal data).
+if (in_array($in['t'] ?? '', ['test_open', 'test_done'], true)) {
+  $fh = @fopen($privateDir() . '/friends-tests.csv', 'a');
+  if ($fh) { flock($fh, LOCK_EX); fputcsv($fh, [date('c'), $in['t'], $clean($in['page'] ?? '', 80), $clean($in['b'] ?? '', 40)], ';'); flock($fh, LOCK_UN); fclose($fh); }
+  exit('ok');
+}
 // Click on «Задать вопрос в WhatsApp»: no personal data, just which blogger page it came from.
 if (($in['t'] ?? '') === 'wa') {
   $fh = @fopen($privateDir() . '/friends-wa-clicks.csv', 'a');

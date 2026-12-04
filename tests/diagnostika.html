@@ -176,12 +176,13 @@ async function submitLead(){
   const health=document.getElementById('scoreNum').textContent;
   const sorted=Object.entries(cat).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>0).slice(0,2).map(e=>ZONES[e[0]]).join(', ');
   const txt=encodeURIComponent(`Привет! Хочу место в фокус-группе Friends.\nМеня зовут ${name}.\nПрошёл диагностику бизнеса: здоровье ${health}/100${sorted?', слабые зоны: '+sorted:''}.`);
-  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}`,'_blank');
+  var _src=new URLSearchParams(location.search).get('s')||'';try{navigator.sendBeacon('/lead.php',new URLSearchParams({t:'test_done',b:_src,page:location.pathname}))}catch(e){}
+  window.open(`https://api.whatsapp.com/send?phone=77010999592&text=${txt}${_src?encodeURIComponent(' [код '+_src+']'):''}`,'_blank');
   document.getElementById('thanks').classList.remove('hidden');
 }
 function restart(){cur=0;total=0;cat={cash:0,control:0,sales:0,mkt:0,env:0};
   document.getElementById('result').classList.add('hidden');
   document.getElementById('intro').classList.remove('hidden');}
 </script>
-</body>
+<script>try{navigator.sendBeacon('/lead.php',new URLSearchParams({t:'test_open',b:new URLSearchParams(location.search).get('s')||'',page:location.pathname}))}catch(e){}</script></body>
 </html>

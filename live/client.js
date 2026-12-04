@@ -421,6 +421,7 @@
     try { const pr = await api("/v1/me/profile"); needProfile = !pr.city_id || !pr.social_url || !pr.headline || String(pr.display_name || "").trim().split(/\s+/).length < 2; } catch (e) { if (e.status === 404) needProfile = true; }
     // Lazy registration (04.12): a new person goes straight to the library; the profile is asked later.
     if (onboard && needProfile && APP !== "admin") active = "learn";
+    if (pendingCourse && APP !== "admin") { learnCourse = pendingCourse; pendingCourse = null; active = "course"; }
     await render(active);
     applyWatermark();
 
@@ -797,7 +798,29 @@
       '</p><div class="login-actions"><button class="primary-button" id="login-main">' + esc(t("login.sms")) + '</button>' +
       '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard();
     document.querySelector("#login-main").addEventListener("click", login);
+    libraryPreview();
     showcase();
+  }
+  // Guests see the library before signing in (owner, 05.12): covers are tappable, a tap asks for the phone and opens that book right after.
+  var pendingCourse = null; // var: afterSignIn may run before this line during start-up
+  async function libraryPreview() {
+    const get = async u => { try { return await (await fetch(u)).json(); } catch { return {}; } };
+    const [books, courses] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json")]);
+    const panel = document.querySelector(".login-panel");
+    if (!panel || token()) return;
+    const b = Object.entries(books), c = Object.entries(courses);
+    if (!b.length && !c.length) return;
+    const pick = (arr, n) => arr.slice().sort(() => Math.random() - 0.5).slice(0, n);
+    const card = ([slug, src]) => '<button type="button" class="guest-lib-card" aria-label="' + esc(t("guestLib.open")) + '" data-guest-course="' + esc(slug) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>';
+    const box = document.createElement("section");
+    box.className = "guest-lib";
+    box.innerHTML = "<h3>" + esc(t("guestLib.title")) + '</h3><p class="muted">' + esc(t("guestLib.text", { books: b.length, courses: c.length })) + "</p>" +
+      '<h4>' + esc(t("guestLib.books")) + '</h4><div class="guest-lib-row">' + pick(b, 12).map(card).join("") + "</div>" +
+      '<h4>' + esc(t("guestLib.courses")) + '</h4><div class="guest-lib-row">' + pick(c, 10).map(card).join("") + "</div>" +
+      '<button type="button" class="primary-button" id="guest-lib-open">' + esc(t("guestLib.cta")) + "</button>";
+    panel.after(box);
+    box.querySelectorAll("[data-guest-course]").forEach(x => x.addEventListener("click", () => { pendingCourse = x.dataset.guestCourse; login(); }));
+    box.querySelector("#guest-lib-open").addEventListener("click", () => { pendingCourse = null; login(); });
   }
   // «Лица Friends»: members who agreed to be shown, visible to guests before sign-in.
   function socialHref(v) {

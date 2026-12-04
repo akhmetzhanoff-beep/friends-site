@@ -1,46 +1,18 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Тест на депрессию · FRIENDS</title><style>
-@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800;900&family=Onest:wght@300;400;500;600;700&display=swap');
-:root{--bg:#14110E;--bg2:#1D1916;--cream:#F4EEE3;--gold:#C9A24B;--softgold:#D9BD7B;--muted:#9A9388;--line:rgba(201,162,75,0.22);}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Onest',sans-serif;background:radial-gradient(circle at 1px 1px, rgba(201,162,75,0.05) 1px, transparent 0) 0 0/28px 28px,var(--bg);color:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
-.wrap{width:100%;max-width:620px;}
-.card{background:linear-gradient(165deg,#1D1916,#14110E);border:1px solid var(--line);border-radius:22px;padding:42px 38px;box-shadow:0 30px 80px rgba(0,0,0,.5);}
-.head{display:flex;justify-content:space-between;align-items:center;}
-.wordmark{font-family:'Unbounded';font-weight:800;font-size:16px;letter-spacing:-0.5px;}.wordmark .dot{color:var(--gold);}
-.tagline{font-size:11px;color:var(--muted);letter-spacing:2px;}
-.eyebrow{font-weight:600;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:18px 0 12px;}
-h1{font-family:'Unbounded';font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-1px;margin-bottom:12px;}
-.sub{font-weight:300;font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:26px;}
-.progress{height:5px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden;margin-bottom:28px;}
-.bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--softgold));width:0;transition:width .4s;border-radius:10px;}
-.counter{font-family:'Unbounded';font-weight:700;font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:14px;}
-.qtext{font-family:'Unbounded';font-weight:700;font-size:20px;line-height:1.25;letter-spacing:-0.5px;margin-bottom:24px;}
-.opt{display:block;width:100%;text-align:left;background:rgba(201,162,75,.04);border:1px solid var(--line);border-radius:13px;padding:16px 20px;margin-bottom:12px;color:var(--cream);font-family:'Onest';font-size:15px;cursor:pointer;transition:.18s;}
-.opt:hover{background:rgba(201,162,75,.12);border-color:var(--gold);transform:translateY(-2px);}
-.btn{display:block;width:100%;background:var(--gold);color:var(--bg);font-family:'Unbounded';font-weight:700;font-size:15px;padding:16px;border-radius:12px;border:none;cursor:pointer;transition:.18s;}
-.btn:hover{background:var(--softgold);transform:translateY(-2px);}
-.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--softgold);margin-top:12px;}.btn-ghost:hover{border-color:var(--gold);}
-.hidden{display:none;}
-.type-icon{font-family:'Unbounded';font-weight:900;font-size:54px;color:var(--gold);text-align:center;letter-spacing:-2px;margin-bottom:6px;}
-.type-name{font-family:'Unbounded';font-weight:800;font-size:30px;text-align:center;letter-spacing:-1px;margin-bottom:6px;}
-.type-tag{text-align:center;font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
-.type-desc{font-weight:300;font-size:15px;line-height:1.6;text-align:center;margin-bottom:22px;}
-.sg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
-.sg-box{border:1px solid var(--line);border-radius:13px;padding:18px;}
-.sg-box h4{font-family:'Unbounded';font-weight:700;font-size:13px;margin-bottom:10px;letter-spacing:-0.3px;}
-.sg-box.str h4{color:#7BA05B;}.sg-box.weak h4{color:#C0703B;}
-.sg-box p{font-weight:300;font-size:13px;line-height:1.5;color:var(--muted);}
-.cta{background:rgba(201,162,75,.06);border:1px solid var(--gold);border-radius:16px;padding:26px;text-align:center;margin-top:8px;}
-.cta h3{font-family:'Unbounded';font-weight:700;font-size:18px;margin-bottom:8px;}
-.cta p{font-weight:300;font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:18px;}
-.field{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:15px 18px;color:var(--cream);font-family:'Onest';font-size:15px;margin-bottom:12px;}
-.field:focus{outline:none;border-color:var(--gold);}.field::placeholder{color:var(--muted);}
-.thanks{margin-top:14px;color:var(--gold);font-weight:600;font-size:14px;}
-.foot{text-align:center;margin-top:22px;font-size:11px;color:var(--muted);letter-spacing:1px;}
-@media(max-width:520px){.card{padding:32px 22px;}h1{font-size:25px;}.sg{grid-template-columns:1fr;}}
-
-.help{border:1px solid #e0a3a3;background:rgba(224,163,163,.08);border-radius:14px;padding:18px;margin:18px 0;line-height:1.55;font-size:15px}.help a{color:#F4EEE3;font-weight:700}.help p{margin-top:8px}
-.score{font-family:'Unbounded';font-weight:900;font-size:58px;color:var(--gold);text-align:center}.lvl{font-family:'Unbounded';font-weight:800;font-size:22px;text-align:center;margin-bottom:12px}.txt{font-weight:300;font-size:15px;line-height:1.6;margin-bottom:16px}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}a.btn{text-align:center;text-decoration:none;margin-top:10px}
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Тест на депрессию · FRIENDS</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.wrap{width:100%;max-width:560px}.card{background:#fff;border-radius:28px;padding:34px 28px;box-shadow:0 10px 40px rgba(0,0,0,.06)}
+.head{display:flex;justify-content:space-between;align-items:center}.wordmark{font-weight:800;font-size:17px;letter-spacing:-.3px}.wordmark .dot{color:#0071e3}.tagline{font-size:12px;color:#86868b}
+.eyebrow{font-size:13px;font-weight:600;color:#0071e3;margin:22px 0 8px}h1{font-size:34px;line-height:1.08;letter-spacing:-1px;margin-bottom:12px}.sub{font-size:17px;line-height:1.5;color:#6e6e73;margin-bottom:24px}
+.progress{height:4px;background:#e8e8ed;border-radius:4px;overflow:hidden;margin-bottom:22px}.bar{height:100%;background:#0071e3;width:0;transition:width .35s}
+.counter{font-size:13px;color:#86868b;font-weight:600;margin-bottom:10px}.qtext{font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.5px;margin-bottom:30px;min-height:88px}
+.btn{display:block;width:100%;background:#0071e3;color:#fff;font-size:17px;font-weight:600;padding:16px;border-radius:14px;border:none;cursor:pointer}.btn:active{transform:scale(.98)}
+.btn-ghost{background:#f5f5f7;color:#0071e3;margin-top:10px}.hidden{display:none}
+input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:8px;background:linear-gradient(90deg,#34c759,#ffcc00,#ff9500,#ff3b30);outline:none;margin:6px 0 10px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:#86868b;margin-bottom:8px}.ticks span{width:25%;text-align:center}.ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right}
+.val{text-align:center;font-size:20px;font-weight:700;margin:18px 0 24px;color:#1d1d1f}
+.help{border:1px solid #ffb4ab;background:#fff4f2;border-radius:14px;padding:18px;margin:18px 0;line-height:1.55;font-size:15px}.help a{color:#1d1d1f;font-weight:700}.help p{margin-top:8px}
+.score{font-weight:800;font-size:64px;color:#0071e3;text-align:center;letter-spacing:-2px}.lvl{font-weight:700;font-size:22px;text-align:center;margin-bottom:12px}.txt{font-weight:300;font-size:15px;line-height:1.6;margin-bottom:16px}.note{font-size:12px;color:#86868b;line-height:1.5;margin-top:18px}a.btn{text-align:center;text-decoration:none;margin-top:10px}
 </style></head><body><div class="wrap"><div class="card">
 <div class="head"><div class="wordmark">FRIENDS<span class="dot">.</span></div><div class="tagline">БЕСПЛАТНО · 3 МИН</div></div>
 <div id="start"><div class="eyebrow">Шкала PHQ-9 · 9 вопросов</div><h1>Тест на депрессию</h1><p class="sub">Девять вопросов о настроении, сне, энергии и концентрации за последние две недели. Международная шкала, которой пользуются врачи во всём мире.</p><button class="btn" onclick="go()">Начать</button><p class="note">Анонимно, ответы никуда не отправляются. Это самопроверка по международной шкале PHQ-9, а не диагноз. Диагноз ставит только врач.</p></div>
@@ -50,12 +22,13 @@ h1{font-family:'Unbounded';font-weight:800;font-size:30px;line-height:1.1;letter
 <script>
 const D={"items": ["Мало интереса или удовольствия от того, что вы делаете", "Подавленное настроение, тоска или безнадёжность", "Трудно заснуть, сон прерывается — или вы спите слишком много", "Усталость, мало сил", "Плохой аппетит или переедание", "Плохое мнение о себе: кажется, что вы неудачник или подвели себя и близких", "Трудно сосредоточиться: на чтении, работе, переписке", "Вы двигаетесь или говорите заметно медленнее — или наоборот, суетитесь и не можете усидеть", "Мысли, что лучше было бы умереть, или о том, чтобы причинить себе вред"], "opts": ["Ни разу", "Несколько дней", "Больше половины дней", "Почти каждый день"], "bands": [[4, "Минимальные признаки", "Сейчас признаков депрессии почти нет. Берегите сон, движение и общение — это лучшая профилактика."], [9, "Лёгкие признаки", "Есть лёгкие признаки. Понаблюдайте за собой пару недель: режим сна, нагрузка, отдых, люди рядом. Если не проходит — поговорите с врачом."], [14, "Умеренные признаки", "Признаки заметные. Стоит обсудить их с врачом или психологом: вовремя начатая помощь работает лучше всего."], [19, "Выраженные признаки", "Признаки выраженные. Рекомендуем в ближайшее время обратиться к врачу (терапевт, психиатр или психотерапевт). Это лечится."], [27, "Тяжёлые признаки", "Признаки сильные. Пожалуйста, не откладывайте: обратитесь к врачу в ближайшие дни и расскажите близким, как вам сейчас."]], "max": 27, "safety": 8};let i=0,a=[];
 function go(){document.getElementById('start').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');show()}
-function show(){document.getElementById('bar').style.width=(i/D.items.length*100)+'%';document.getElementById('cnt').textContent=(i+1)+' / '+D.items.length;document.getElementById('q').textContent=D.items[i];document.getElementById('o').innerHTML=D.opts.map((t,k)=>'<button class="opt" onclick="pick('+k+')">'+t+'</button>').join('')}
+function show(){document.getElementById('bar').style.width=(i/D.items.length*100)+'%';document.getElementById('cnt').textContent=(i+1)+' / '+D.items.length;document.getElementById('q').textContent=D.items[i];document.getElementById('o').innerHTML='<input type="range" min="0" max="3" step="1" value="0" id="rg" aria-label="Как часто"><div class="ticks">'+D.opts.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="val" id="vl">'+D.opts[0]+'</div><button class="btn" onclick="pickR()">'+(i+1<D.items.length?'Далее':'Показать результат')+'</button>';const rg=document.getElementById('rg');rg.oninput=()=>document.getElementById('vl').textContent=D.opts[rg.value]}
+function pickR(){pick(+document.getElementById('rg').value)}
 function pick(k){a.push(k);i++;if(i<D.items.length)show();else done()}
 function done(){const s=a.reduce((x,y)=>x+y,0);const b=D.bands.find(b=>s<=b[0]);const risk=D.safety>=0&&a[D.safety]>0;
 var src=new URLSearchParams(location.search).get('s')||'';try{navigator.sendBeacon('/lead.php',new URLSearchParams({t:'test_done',b:src,page:location.pathname}))}catch(e){}
 document.getElementById('quiz').classList.add('hidden');const r=document.getElementById('res');r.classList.remove('hidden');
-r.innerHTML=(risk?`<div class="help"><b>Если сейчас тяжело — вы не один.</b><p>Бесплатно и круглосуточно: <a href="tel:111">111</a> — контакт-центр, есть психологи (каз/рус). Экстренно: <a href="tel:103">103</a> скорая, <a href="tel:112">112</a>. Астана, Центр психического здоровья: <a href="tel:+77172547603">8 7172 54-76-03</a>.</p><p>Позвоните или напишите близкому человеку прямо сейчас.</p></div>`:'')+'<div class="eyebrow">Ваш результат</div><div class="score">'+s+'<span style="font-size:22px;color:var(--muted)"> / '+D.max+'</span></div><div class="lvl">'+b[1]+'</div><p class="txt">'+b[2]+'</p>'+(!risk&&s>=10?`<div class="help"><b>Если сейчас тяжело — вы не один.</b><p>Бесплатно и круглосуточно: <a href="tel:111">111</a> — контакт-центр, есть психологи (каз/рус). Экстренно: <a href="tel:103">103</a> скорая, <a href="tel:112">112</a>. Астана, Центр психического здоровья: <a href="tel:+77172547603">8 7172 54-76-03</a>.</p><p>Позвоните или напишите близкому человеку прямо сейчас.</p></div>`:'')+
+r.innerHTML=(risk?`<div class="help"><b>Если сейчас тяжело — вы не один.</b><p>Бесплатно и круглосуточно: <a href="tel:111">111</a> — контакт-центр, есть психологи (каз/рус). Экстренно: <a href="tel:103">103</a> скорая, <a href="tel:112">112</a>. Астана, Центр психического здоровья: <a href="tel:+77172547603">8 7172 54-76-03</a>.</p><p>Позвоните или напишите близкому человеку прямо сейчас.</p></div>`:'')+'<div class="eyebrow">Ваш результат</div><div class="score">'+s+'<span style="font-size:22px;color:#86868b"> / '+D.max+'</span></div><div class="lvl">'+b[1]+'</div><p class="txt">'+b[2]+'</p>'+(!risk&&s>=10?`<div class="help"><b>Если сейчас тяжело — вы не один.</b><p>Бесплатно и круглосуточно: <a href="tel:111">111</a> — контакт-центр, есть психологи (каз/рус). Экстренно: <a href="tel:103">103</a> скорая, <a href="tel:112">112</a>. Астана, Центр психического здоровья: <a href="tel:+77172547603">8 7172 54-76-03</a>.</p><p>Позвоните или напишите близкому человеку прямо сейчас.</p></div>`:'')+
 '<a class="btn" href="https://friendscommunity.kz/live/?quiz=stress-burnout">Тест на выгорание — бесплатно</a><a class="btn btn-ghost" href="https://api.whatsapp.com/send?phone=77010999592&text='+encodeURIComponent('Прошёл тест на депрессию (PHQ-9). Результат: '+s+(src?' [код '+src+']':''))+'" target="_blank">Получить бесплатные материалы в WhatsApp</a><p class="note">Шкала PHQ-9 — международный инструмент самопроверки. Результат не заменяет консультацию врача или психолога. Если состояние держится больше двух недель или мешает жить и работать — обратитесь к врачу, это нормальный и сильный шаг.</p>'}
 </script>
 <script>try{navigator.sendBeacon('/lead.php',new URLSearchParams({t:'test_open',b:new URLSearchParams(location.search).get('s')||'',page:location.pathname}))}catch(e){}</script></body></html>

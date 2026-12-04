@@ -828,6 +828,7 @@
       "<h4>" + esc(t("guestLib.quizzes")) + '</h4><div class="guest-quiz-row">' + GUEST_QUIZZES.map(quiz).join("") + "</div>" +
       "<h4>" + esc(t("guestLib.courses")) + '</h4><div class="guest-lib-row">' + pick(c, 10).map(card).join("") + "</div>" +
       "<h4>" + esc(t("guestLib.books")) + '</h4><div class="guest-lib-row">' + pick(b, 12).map(card).join("") + "</div>" +
+      COLLECTIONS.slice(0, 5).map(col => { const list = col.books.map(x => ["book-" + x, books["book-" + x]]).filter(x => x[1]); return list.length >= 3 ? "<h4>" + esc(t("lib.col." + col.key)) + '</h4><div class="guest-lib-row">' + list.map(card).join("") + "</div>" : ""; }).join("") +
       '<button type="button" class="primary-button" id="guest-lib-open">' + esc(t("guestLib.cta")) + "</button>";
     panel.after(box);
     box.querySelectorAll("[data-guest-course]").forEach(x => x.addEventListener("click", () => { pendingCourse = x.dataset.guestCourse; login(); }));

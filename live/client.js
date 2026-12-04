@@ -4447,8 +4447,7 @@
       '<div class="receipt-actions"><button type="button" class="text-button" data-invite-del="' + esc(i.id) + '">' + esc(t("tests.deleteInvite")) + "</button></div></article>";
     content.innerHTML = panel(t("tests.selfTitle"), t("tests.selfText"), '<div class="test-track">' + self.map(card).join("") + "</div>") +
       panel(t("tests.hiringTitle"), t("tests.hiringText"), '<div class="test-track">' + hiring.map(card).join("") + "</div>" + '<div id="invite-box"></div>') +
-      (inv.items.length ? panel(t("tests.invitesTitle"), t("tests.invitesText"), inv.items.map(invRow).join("")) : "") +
-      panel(t("tests.moreTitle"), t("tests.moreText"), '<ul class="tests-more">' + ["mbti", "gallup", "disc", "belbin", "eq", "iq", "motivation", "leadership", "stress", "values"].map(k => "<li>" + esc(t("tests.more." + k)) + "</li>").join("") + "</ul>");
+      (inv.items.length ? panel(t("tests.invitesTitle"), t("tests.invitesText"), inv.items.map(invRow).join("")) : "");
     content.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { testSlug = b.dataset.test; testResult = null; render("test"); }));
     content.querySelectorAll("[data-invite]").forEach(b => b.addEventListener("click", () => {
       const x = d.items.find(y => y.slug === b.dataset.invite);

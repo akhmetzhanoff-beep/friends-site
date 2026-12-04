@@ -4400,7 +4400,10 @@
     const sorted = [...r.scales].sort((a, b) => b.score - a.score);
     return (r.overall != null ? '<div class="kpi-grid">' + statTile(t("tests.overall"), r.overall + "%") + "</div>" : "") +
       '<figure class="lesson-figure"><figcaption class="fig-title">' + esc(t("tests.profile")) + '</figcaption><div class="fig-rows" role="img" aria-label="' + esc(sorted.map(s => tx(s.title) + " " + s.score + "%").join("; ")) + '"><div aria-hidden="true">' + sorted.map(bar).join("") + "</div></div></figure>" +
-      '<div class="test-scales">' + sorted.map(s => '<section class="lesson-box' + (r.top.includes(s.id) && s.band === "high" ? " top-scale" : "") + '"><h3>' + esc(tx(s.title)) + " · " + s.score + "%</h3><p>" + esc(tx(s.text)) + "</p></section>").join("") + "</div>" +
+      (opts.locked
+        ? '<div class="test-scales">' + sorted.slice(0, 1).map(s => '<section class="lesson-box top-scale"><h3>' + esc(tx(s.title)) + " · " + s.score + "%</h3><p>" + esc(tx(s.text)) + "</p></section>").join("") + "</div>" +
+          '<section class="decode-lock"><div class="decode-blur" aria-hidden="true">' + sorted.slice(1, 4).map(s => "<h3>" + esc(tx(s.title)) + "</h3><p>" + esc(tx(s.text)).slice(0, 160) + "</p>").join("") + '</div><div class="decode-cta"><p class="eyebrow">' + esc(t("decode.eyebrow")) + "</p><h3>" + esc(t("decode.title")) + "</h3><p>" + esc(t("decode.text", { n: sorted.length - 1 })) + '</p><button type="button" class="primary-button" data-decode-buy="ai-academy">' + esc(t("decode.ai")) + '</button><button type="button" class="outline-button" data-decode-buy="all-access">' + esc(t("decode.all")) + '</button><a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>"
+        : '<div class="test-scales">' + sorted.map(s => '<section class="lesson-box' + (r.top.includes(s.id) && s.band === "high" ? " top-scale" : "") + '"><h3>' + esc(tx(s.title)) + " · " + s.score + "%</h3><p>" + esc(tx(s.text)) + "</p></section>").join("") + "</div>") +
       (opts.review && r.review ? '<details class="lesson-box"><summary>' + esc(t("tests.review")) + "</summary><ol>" + r.review.map(q => "<li><p>" + esc(tx(q.text)) + "</p><p class=\"" + (q.answer === q.correct ? "good-text" : "warn-text") + '">' + esc(t("tests.answered")) + ": " + esc(tx(q.options[q.answer])) + (q.answer === q.correct ? " ✓" : " ✕ · " + esc(t("tests.correctIs")) + ": " + esc(tx(q.options[q.correct]))) + "</p>" + (q.explanation ? '<p class="muted">' + esc(tx(q.explanation)) + "</p>" : "") + "</li>").join("") + "</ol></details>" : "") +
       '<p class="muted test-disclaimer">' + esc(tx(r.disclaimer)) + "</p>";
   }
@@ -4478,9 +4481,17 @@
     if (!testSlug) { active = "tests"; setHeading("tests"); return tests(); }
     const back = "";
     if (testResult) {
-      content.innerHTML = back + '<section class="lesson-box"><p class="eyebrow">' + esc(t("tests.result")) + "</p><h2>" + esc(tx(testResult.test.title)) + "</h2></section>" + resultHtml(testResult, { review: true }) +
+      // Self tests: the profile is free, the full decoding comes with any paid learning (AI academy, all-access) or membership.
+      const acc = testResult.test.audience === "self" ? await api("/v1/learn/access").catch(() => ({ access: true })) : { access: true };
+      const locked = !(acc.access || (acc.tracks || []).length);
+      content.innerHTML = back + '<section class="lesson-box"><p class="eyebrow">' + esc(t("tests.result")) + "</p><h2>" + esc(tx(testResult.test.title)) + "</h2></section>" + resultHtml(testResult, { review: true, locked }) +
         '<div class="receipt-actions"><button type="button" class="outline-button" id="test-again">' + esc(t("tests.retake")) + "</button></div>";
       document.querySelector("#test-again").addEventListener("click", () => { testResult = null; render("test"); });
+      content.querySelectorAll("[data-decode-buy]").forEach(b => b.addEventListener("click", async () => {
+        try { await api("/v1/learn/products/" + encodeURIComponent(b.dataset.decodeBuy) + "/orders", { method: "POST", body: JSON.stringify({}) }); status(t("academy.ordered")); }
+        catch (x) { if (x.code !== "product_already_owned") { status(x.message, true); return; } }
+        render("learn");
+      }));
       return;
     }
     const tdef = await api("/v1/tests/" + encodeURIComponent(testSlug));

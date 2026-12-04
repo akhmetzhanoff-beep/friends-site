@@ -798,8 +798,8 @@
       '</p><div class="login-actions"><button class="primary-button" id="login-main">' + esc(t("login.sms")) + '</button>' +
       '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard();
     document.querySelector("#login-main").addEventListener("click", login);
-    libraryPreview();
     showcase();
+    return libraryPreview();
   }
   // Guests see the library before signing in (owner, 05.12): covers are tappable, a tap asks for the phone and opens that book right after.
   var pendingCourse = null; // var: afterSignIn may run before this line during start-up
@@ -848,7 +848,7 @@
         const inner = ava + "<b>" + esc(m.name || "") + "</b>" + (m.headline ? "<small>" + esc(m.headline) + "</small>" : "");
         return href ? '<a class="showcase-card" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<div class="showcase-card">' + inner + "</div>";
       }).join("") + "</div>";
-    panel.after(box);
+    (document.querySelector(".guest-lib") || panel).after(box);
   }
 
   const field = (label, name, value = "", type = "text", attrs = "") =>
@@ -5029,7 +5029,7 @@
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     active = allowed(view) ? view : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? "admin-stats" : "overview");
     I18N.applyStatic();
-    if (!token()) { signedOut(); return; }
+    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) document.querySelector(".guest-lib")?.scrollIntoView({ behavior: "smooth" }); return; }
     authBar();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }
     if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); renderExpired(); return; } }

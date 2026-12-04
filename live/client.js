@@ -1786,14 +1786,16 @@
     const dayCard = day ? '<button type="button" class="book-day" data-course="' + esc(day.slug) + '"><img src="' + esc(covers[day.slug]) + '" alt="" decoding="async"><span><small>' + esc(t("lib.bookDay")) + "</small><b>" + esc(day.title) + "</b><em>" + esc(t("lib.bookDayHint")) + "</em></span></button>" : "";
     const fans = COLLECTIONS.map(col => ({ col, list: col.books.map(s => bySlug["book-" + s]).filter(c => c && covers[c.slug]) })).filter(x => x.list.length >= 3);
     const fanRow = fans.length ? '<section class="lib-row"><h3>' + esc(t("lib.collections")) + '</h3><div class="lib-track">' + fans.map(({ col, list }) => '<button type="button" class="fan-card" data-collection="' + col.key + '"><span class="fan">' + list.slice(0, 3).map((c, i) => '<img class="f' + i + '" src="' + esc(covers[c.slug]) + '" alt="" loading="lazy">').join("") + "</span><b>" + esc(t("lib.col." + col.key)) + "</b><small>" + esc(t("lib.books", { n: list.length })) + "</small></button>").join("") + "</div></section>" : "";
-    const tile = (view, key, n, icon, cat) => '<button type="button" class="lib-tile" ' + (cat ? 'data-learn-cat="' + cat + '"' : 'data-view="' + view + '"') + '><span class="lib-tile-ic">' + ic(icon) + '</span><b>' + (n ? n : "") + '</b><small>' + esc(t(key)) + "</small></button>";
-    const tiles = '<div class="lib-tiles">' + tile("", "lib.tile.books", books.length, "book", "books") + tile("", "lib.tile.courses", courses.length, "learn", cats[0] || "all") +
-      tile("professions", "lib.tile.professions", libCounts.professions, "briefcase") + tile("tests", "lib.tile.tests", libCounts.tests, "test") +
-      tile("templates", "lib.tile.templates", libCounts.templates, "file") + tile("recordings", "lib.tile.recordings", 0, "play") + "</div>";
-    return '<div class="lib-home">' + installCard() + tiles + chips + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
-      (forYou.length ? row(t("lib.forYou"), forYou) : survey) + dayCard + fanRow +
+    const READ = ["atomic-habits", "7-habits", "deep-work", "lean-startup", "blue-ocean-strategy", "hard-thing-about-hard-things", "everything-store-stone", "getting-things-done", "made-to-stick-heath", "essentialism-mckeown"];
+    const readers = READ.map(s => bySlug["book-" + s]).filter(c => c && covers[c.slug]);
+    const TOP_TESTS = ["strengths", "stress-burnout", "money-mindset", "entrepreneur-potential", "depressiya", "big-five"];
+    const testsRow = '<section class="lib-row"><h3>' + esc(t("lib.topTests")) + '</h3><div class="tchips">' + TOP_TESTS.map(s => '<button type="button" class="tchip" data-view="tests"><i></i>' + esc(t("testShort." + s)) + "</button>").join("") + "</div></section>";
+    const docsRow = '<section class="lib-row"><h3>' + esc(t("lib.topDocs")) + '</h3><div class="tchips">' + ["lib.doc1", "lib.doc2", "lib.doc3", "lib.doc4"].map(k => '<button type="button" class="tchip" data-view="templates"><i></i>' + esc(t(k)) + "</button>").join("") + "</div></section>";
+    const tiles = "";
+    return '<div class="lib-home">' + installCard() + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + dayCard + docsRow + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+      (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
-      row(t("books.section"), books.slice(0, 30), { cls: "lib-books" }) + "</div>";
+      row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
   }
   // Clicks inside the library home that are not «open this course»: save heart, goal, survey, collection.
   let libCtx = null, libWired = false;

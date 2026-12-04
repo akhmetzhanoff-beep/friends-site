@@ -266,16 +266,16 @@
   const isKzPhone = v => /^\+7[67]\d{9}$/.test(v); // Kazakhstan: +7 6xx / +7 7xx; other +7 numbers are Russia
   const RESEND_S = 60;
   const phoneValue = v => { let d = digitsOf(v); if (d[0] === "8" && d.length === 11) d = "7" + d.slice(1); return "+" + d; };
-  function askPhone(ch) {
+  function askPhone(ch, quick) {
     return new Promise(resolve => {
-      const wa = !!(ch && ch.whatsapp);
-      const dlg = authDialog('<h3>' + esc(t("auth.phoneTitle")) + '</h3><p class="muted">' + esc(t(wa ? "auth.phoneHintWa" : "auth.phoneHint")) + '</p>' +
+      const wa = !quick && !!(ch && ch.whatsapp);
+      const dlg = authDialog('<h3>' + esc(t(quick ? "auth.quickTitle" : "auth.phoneTitle")) + '</h3><p class="muted">' + esc(t(quick ? "auth.quickHint" : wa ? "auth.phoneHintWa" : "auth.phoneHint")) + '</p>' +
         '<input class="auth-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 000 00 00" value="+7 " aria-label="' + esc(t("auth.phoneTitle")) + '">' +
         '<p class="muted auth-other">' + esc(t("auth.phoneOther")) + '</p>' +
         (/iPhone|iPad/.test(navigator.userAgent || "") && !navigator.standalone && isIosSafari() ? '<p class="muted auth-other">' + esc(t("auth.iosFirst")) + '</p>' : "") +
         '<p class="auth-error" hidden></p><div class="auth-actions auth-actions-col">' +
         // SMS first: most members have Kazakhstan numbers. WhatsApp is the second option (and the default abroad).
-        '<button type="button" class="primary-button" data-ok>' + esc(t(wa ? "auth.viaSms" : "auth.sendCode")) + '</button>' +
+        '<button type="button" class="primary-button" data-ok>' + esc(t(quick ? "auth.enter" : wa ? "auth.viaSms" : "auth.sendCode")) + '</button>' +
         (wa ? '<button type="button" class="outline-button" data-wa>' + esc(t("auth.viaWhatsapp")) + '</button>' : "") +
         '<button type="button" class="text-button" data-x>' + esc(t("auth.cancel")) + "</button></div>");
       const input = dlg.q("input"), err = dlg.q(".auth-error");
@@ -338,13 +338,34 @@
       dlg.q("[data-x]").addEventListener("click", () => { dlg.close(); resolve(false); });
     });
   }
-  async function ownLogin() {
+  // Lazy registration (as 2GIS / Krisha / Duolingo): the phone goes into the base and the person is in at once.
+  // The code comes later, only when they open residents, messages or deals (verify = true), or if the number
+  // was already confirmed before (so nobody enters someone else's account by typing their number).
+  let verifyOpen = false;
+  async function askVerify() {
+    if (verifyOpen || !ownAuth) return;
+    verifyOpen = true;
+    try {
+      const go = await new Promise(resolve => {
+        const dlg = authDialog("<h3>" + esc(t("auth.verifyTitle")) + '</h3><p class="muted">' + esc(t("auth.verifyText")) + '</p><div class="auth-actions auth-actions-col"><button type="button" class="primary-button" data-ok>' + esc(t("auth.verifyBtn")) + '</button><button type="button" class="text-button" data-x>' + esc(t("auth.cancel")) + "</button></div>");
+        dlg.q("[data-ok]").addEventListener("click", () => { dlg.close(); resolve(true); });
+        dlg.q("[data-x]").addEventListener("click", () => { dlg.close(); resolve(false); });
+      });
+      if (go && await ownLogin(true)) location.reload();
+    } finally { verifyOpen = false; }
+  }
+  async function ownLogin(verify) {
     const ch = await ownChannels();
-    let phone = null, channel = "sms";
+    let phone = null, channel = "sms", quick = !verify;
     for (;;) {
-      const a = await askPhone(ch);
+      const a = await askPhone(ch, quick);
       if (!a) return null;
       phone = a.phone; channel = a.channel;
+      try { localStorage.setItem("friends.phone", phone); } catch { /* storage off */ }
+      if (quick) {
+        try { storeSession(await ownPost("/v1/auth/phone/quick", { phone })); return phone; }
+        catch (e) { if (e.code !== "verify_required") { status(e.message, true); continue; } quick = false; }
+      }
       try { const d = await ownPost("/v1/auth/sms/request", { phone, channel }); if (d && d.channel) channel = d.channel; break; }
       catch (e) {
         if (channel === "whatsapp" && e.code === "wa_failed") { status(e.message, true); continue; }
@@ -486,6 +507,7 @@
     if (!r.ok) {
       const c = d && d.error;
       if (c === "paid_required") showPaywall();
+      if (c === "verify_required") askVerify();
       const e = Error(I18N.apiError(c, r.status));
       e.status = r.status;
       e.code = c;

@@ -691,7 +691,7 @@
   function installCard() {
     if (isInstalled() || installDismissed()) return "";
     const ios = isIos();
-    return '<aside class="install-card" aria-labelledby="install-title"><div><h3 id="install-title">' + esc(t("install.title")) + "</h3><p>" + esc(t(ios ? "install.iosShort" : "install.android")) + '</p></div><div class="install-actions"><button type="button" class="primary-button" ' + (ios ? "data-install-ios" : "data-install-now" + (deferredInstall ? "" : " hidden")) + ">" + esc(t("install.button")) + '</button><button type="button" class="text-button" data-install-dismiss>' + esc(t("install.dismiss")) + "</button></div></aside>";
+    return '<aside class="install-card" aria-labelledby="install-title"><div><h3 id="install-title">' + esc(t("install.title")) + "</h3><p>" + esc(t(ios ? "install.iosShort" : "install.androidApk")) + '</p></div><div class="install-actions">' + (ios ? '<button type="button" class="primary-button" data-install-ios>' + esc(t("install.button")) + "</button>" : '<a class="primary-button" href="/android/friends.apk" download="Friends.apk">' + esc(t("install.apk")) + "</a>") + '<button type="button" class="text-button" data-install-dismiss>' + esc(t("install.dismiss")) + "</button></div></aside>";
   }
   // iPhone cannot install with one tap: show two clear steps with a picture and an arrow to the Safari bar.
   function showIosInstall() {

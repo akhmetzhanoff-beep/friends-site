@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "kz.friendscommunity.twa",
+        "sha256_cert_fingerprints": ["FB:20:3F:FC:97:B2:91:C9:E3:CA:34:30:3C:5B:CF:B2:AB:64:8B:00:AA:2E:8C:16:88:33:F7:6B:95:33:14:14"]
+      }
+    }]

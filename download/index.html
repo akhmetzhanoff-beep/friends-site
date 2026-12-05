@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Скачать приложение Friends</title>
+<meta name="description" content="Приложение бизнес-сообщества Friends для Android и iPhone.">
+<meta property="og:title" content="Скачать приложение Friends"><meta property="og:image" content="https://friendscommunity.kz/icon-512.png">
+<meta name="theme-color" content="#0b1a3a"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;background:#0b1a3a;color:#fff}
+main{max-width:520px;margin:0 auto;padding:32px 20px 48px}
+.logo{display:flex;align-items:center;gap:14px}.logo img{width:64px;height:64px;border-radius:16px}
+h1{font-size:28px;margin:24px 0 8px}p.lead{color:#b8c4e0;margin:0 0 24px;line-height:1.5}
+.card{background:#13264f;border:1px solid #22396b;border-radius:18px;padding:20px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 12px}.btn{display:block;text-align:center;background:#3b82f6;color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:15px;font-size:16px}
+.btn.alt{background:#fff;color:#0b1a3a}ol{margin:12px 0 0;padding-left:20px;color:#cfd8ec;line-height:1.6;font-size:14px}
+.soon{display:inline-block;background:#22396b;color:#9fb7ff;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;margin-bottom:10px}
+footer{color:#7f8fb3;font-size:13px;text-align:center;margin-top:24px}footer a{color:#9fb7ff}
+</style></head><body><main>
+<div class="logo"><img src="/icon-192.png" alt="Friends"><div><b style="font-size:20px">Friends</b><div style="color:#9fb7ff">бизнес-сообщество</div></div></div>
+<h1>Скачать приложение</h1>
+<p class="lead">Встречи, обучение, тесты, профессии и связи с предпринимателями в одном приложении.</p>
+<div class="card"><h2>Android</h2>
+<a class="btn" id="apk" href="/android/friends.apk" download>Скачать для Android</a>
+<ol><li>Нажмите кнопку и откройте скачанный файл friends.apk.</li><li>Если телефон спросит, разрешите установку из этого источника.</li><li>Нажмите «Установить» и откройте Friends.</li></ol>
+<p style="color:#7f8fb3;font-size:13px;margin:10px 0 0">Скоро также в Google Play.</p></div>
+<div class="card"><span class="soon">Скоро в App Store</span><h2>iPhone</h2>
+<a class="btn alt" href="/live/">Открыть приложение</a>
+<ol><li>Откройте ссылку в Safari.</li><li>Нажмите «Поделиться» (квадрат со стрелкой).</li><li>Выберите «На экран Домой», затем «Добавить».</li></ol></div>
+<footer><a href="/privacy.html">Конфиденциальность</a> · <a href="/support.html">Поддержка</a></footer>
+</main>
+<script>try{var s=new URLSearchParams(location.search).get('s')||'';navigator.sendBeacon('/lead.php',new URLSearchParams({t:'download_open',b:s,page:location.pathname}));document.getElementById('apk').addEventListener('click',function(){navigator.sendBeacon('/lead.php',new URLSearchParams({t:'apk_click',b:s,page:location.pathname}))})}catch(e){}</script>
+</body></html>

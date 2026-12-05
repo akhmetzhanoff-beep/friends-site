@@ -1141,3 +1141,5 @@ html[data-palette] a,html[data-palette] .text-button{color:var(--fb-blue)}
 html[data-palette] .top-pill{background:#1f7a45;color:#fff}
 html[data-palette] .atm a,html[data-palette] .pdark a{color:#fff}
 html[data-palette]:not([data-palette="navy"]) .outline-button{background:var(--fb-bg);color:var(--fb-text);border-color:var(--fb-divider)}
+html[data-palette]:not([data-palette="navy"]) .sidebar nav .nav-qr .qr-ic{background:var(--btn-bg);color:var(--on-accent,#fff);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+html[data-palette]:not([data-palette="navy"]) .fn-btn{background:var(--btn-bg);color:var(--on-accent,#fff)}

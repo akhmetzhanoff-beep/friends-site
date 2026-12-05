@@ -329,31 +329,198 @@
    "en": "Entrepreneur: mini-MBA"
   },
   "desc": {
-   "ru": "Путь от идеи до работающего бизнеса: мини-MBA, бизнес-план, проверка спроса, стратегия.",
-   "kk": "Идеядан жұмыс істейтін бизнеске дейінгі жол: мини-MBA, бизнес-жоспар, сұранысты тексеру, стратегия.",
-   "en": "From idea to a working business: mini-MBA, business plan, demand testing, strategy."
+   "ru": "Мини-MBA Friends бесплатно: 14 модулей от стратегии и денег до команды, налогов Казахстана и ИИ, кейсы предпринимателей Казахстана, итоговый проект на своём бизнесе, живой разбор с экспертами и сертификат с QR.",
+   "kk": "Friends мини-MBA тегін: стратегия мен ақшадан бастап команда, Қазақстан салықтары және ЖИ-ге дейін 14 модуль, Қазақстан кәсіпкерлерінің кейстері, өз бизнесіңіз бойынша қорытынды жоба, сарапшылармен тікелей талдау және QR сертификат.",
+   "en": "Friends mini-MBA for free: 14 modules from strategy and money to team, Kazakhstan taxes and AI, cases of Kazakhstani entrepreneurs, a final project on your own business, a live review with experts and a QR certificate."
   },
   "courses": [
    "mini-mba-friends",
-   "business-plan-launch",
-   "customer-development",
    "growth-strategy-one-page",
+   "customer-development",
+   "growth-custdev-jtbd",
+   "business-plan-launch",
+   "financial-model-weekend",
+   "finance-pnl-margin",
+   "finance-cash-flow",
+   "finance-model-breakeven",
    "growth-unit-economics",
-   "legal-ip-or-too",
-   "finance-taxes-kz",
+   "finance-costing-pricing",
+   "marketing-analytics-cac-ltv",
    "marketing-positioning-usp",
-   "sales-system"
+   "marketing-strategy-annual-plan",
+   "sales-crm-pipeline",
+   "sales-scripts-objections",
+   "sales-plan-kpi",
+   "management-hiring",
+   "management-kpi-okr",
+   "management-motivation-pay",
+   "management-processes",
+   "operations-regulations",
+   "delegation-for-owner",
+   "legal-ip-or-too",
+   "kz-taxes-ip",
+   "kz-taxes-too",
+   "legal-contracts-check",
+   "legal-labor-employer",
+   "management-leadership",
+   "growth-negotiation-harvard",
+   "finance-investors",
+   "growth-new-markets",
+   "growth-franchising-kz",
+   "mini-mba-kz-cases",
+   "ai-start",
+   "chatgpt-for-business",
+   "ai-agents-automation",
+   "mini-mba-final-project",
+   "mini-mba-live-razbor",
+   "mini-mba-final-exam"
   ],
   "books": [
+   "book-good-strategy-bad-strategy-rumelt",
+   "book-mom-test-fitzpatrick",
+   "book-business-model-generation",
+   "book-profit-first-michalowicz",
+   "book-22-laws-marketing-ries-trout",
+   "book-positioning-ries-trout",
+   "book-spin-selling",
+   "book-who-a-method-hiring",
+   "book-traction-eos",
+   "book-e-myth-revisited",
+   "book-never-split-difference-voss",
+   "book-extreme-ownership",
+   "book-venture-deals-feld",
    "book-lean-startup",
-   "book-zero-to-one",
-   "book-start-with-why",
-   "book-personal-mba-kaufman",
-   "book-e-myth-revisited"
+   "book-personal-mba-kaufman"
   ],
   "templates": [
+   "mini-mba-plan-90",
    "breakeven",
    "dds"
+  ],
+  "modules": [
+   {
+    "n": 1,
+    "title": "Видение и стратегия",
+    "courses": [
+     "growth-strategy-one-page"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "Клиент и спрос",
+    "courses": [
+     "customer-development",
+     "growth-custdev-jtbd"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "Бизнес-модель и запуск",
+    "courses": [
+     "business-plan-launch",
+     "financial-model-weekend"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "Деньги",
+    "courses": [
+     "finance-pnl-margin",
+     "finance-cash-flow",
+     "finance-model-breakeven"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "Юнит-экономика и цены",
+    "courses": [
+     "growth-unit-economics",
+     "finance-costing-pricing",
+     "marketing-analytics-cac-ltv"
+    ]
+   },
+   {
+    "n": 6,
+    "title": "Маркетинг",
+    "courses": [
+     "marketing-positioning-usp",
+     "marketing-strategy-annual-plan"
+    ]
+   },
+   {
+    "n": 7,
+    "title": "Продажи",
+    "courses": [
+     "sales-crm-pipeline",
+     "sales-scripts-objections",
+     "sales-plan-kpi"
+    ]
+   },
+   {
+    "n": 8,
+    "title": "Команда",
+    "courses": [
+     "management-hiring",
+     "management-kpi-okr",
+     "management-motivation-pay"
+    ]
+   },
+   {
+    "n": 9,
+    "title": "Процессы и операции",
+    "courses": [
+     "management-processes",
+     "operations-regulations",
+     "delegation-for-owner"
+    ]
+   },
+   {
+    "n": 10,
+    "title": "Право и налоги Казахстана",
+    "courses": [
+     "legal-ip-or-too",
+     "kz-taxes-ip",
+     "kz-taxes-too",
+     "legal-contracts-check",
+     "legal-labor-employer"
+    ]
+   },
+   {
+    "n": 11,
+    "title": "Лидерство и переговоры",
+    "courses": [
+     "management-leadership",
+     "growth-negotiation-harvard"
+    ]
+   },
+   {
+    "n": 12,
+    "title": "Рост и инвестиции",
+    "courses": [
+     "finance-investors",
+     "growth-new-markets",
+     "growth-franchising-kz",
+     "mini-mba-kz-cases"
+    ]
+   },
+   {
+    "n": 13,
+    "title": "ИИ для бизнеса",
+    "courses": [
+     "ai-start",
+     "chatgpt-for-business",
+     "ai-agents-automation"
+    ]
+   },
+   {
+    "n": 14,
+    "title": "Итоговый проект, разбор и экзамен",
+    "courses": [
+     "mini-mba-final-project",
+     "mini-mba-live-razbor",
+     "mini-mba-final-exam"
+    ]
+   }
   ]
  },
  {

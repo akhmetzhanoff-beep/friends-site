@@ -3101,7 +3101,7 @@
       if (oc.length) {
         const allPanel = content.querySelector("#links-csv")?.closest(".empty-panel") || null;
         const html = panel(t("adminPartners.orphanTitle"), t("adminPartners.orphanText"), '<div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("adminPartners.orphanCode")) + '</th><th class="num">' + esc(t("adminPartners.visits30")) + '</th><th class="num">' + esc(t("adminPartners.signups")) + '</th><th class="num">' + esc(t("adminPartners.paidUsers")) + '</th><th></th></tr></thead><tbody>' +
-          oc.map(x => "<tr><td>" + esc(x.code) + '</td><td class="num">' + x.visits + '</td><td class="num">' + x.signups + '</td><td class="num">' + x.paid + '</td><td><button type="button" class="outline-button" data-orphan-code="' + esc(x.code) + '">' + esc(t("adminPartners.fromCode")) + "</button></td></tr>").join("") + "</tbody></table></div>");
+          oc.map(x => "<tr><td>" + esc(x.code) + (x.student_name ? '<br><small class="muted">' + esc(t("adminPartners.student", { name: x.student_name })) + "</small>" : "") + '</td><td class="num">' + x.visits + '</td><td class="num">' + x.signups + '</td><td class="num">' + x.paid + '</td><td><button type="button" class="outline-button" data-orphan-code="' + esc(x.code) + '">' + esc(t("adminPartners.fromCode")) + "</button></td></tr>").join("") + "</tbody></table></div>");
         if (allPanel) allPanel.insertAdjacentHTML("afterend", html); else content.insertAdjacentHTML("afterbegin", html);
         content.querySelectorAll("[data-orphan-code]").forEach(b => b.addEventListener("click", () => {
           const f = document.querySelector("#partner-form");
@@ -3977,8 +3977,117 @@
         out.querySelector("#quiz-to-course")?.addEventListener("click", () => render("course"));
         out.querySelector("#quiz-retry")?.addEventListener("click", () => { lessonQuizView(l, ex); document.querySelector("#quiz-title").scrollIntoView(); });
         status(t(r.passed ? "quiz.passedShort" : "quiz.failedShort"));
+        if (r.passed && r.share) setTimeout(() => studentShare(r.share), 700);
       } catch (x) { status(x.message, true); }
     });
+  }
+
+  // ---------- «Я учусь в Friends» (T255): story card with the module takeaway and a QR of the learner's personal link ----------
+  const studentLink = code => SITE_URL + "/live/?ref=" + encodeURIComponent(code);
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const words = String(text || "").split(/\s+/).filter(Boolean), lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width <= maxWidth || !line) line = next; else { lines.push(line); line = w; }
+      if (lines.length === maxLines) break;
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
+      let last = lines[maxLines - 1];
+      while (last && ctx.measureText(last + "…").width > maxWidth) last = last.slice(0, -1);
+      lines[maxLines - 1] = last.replace(/[\s,.;:]+$/, "") + "…";
+    }
+    return lines;
+  }
+  /** Draws the 1080×1920 story card on a canvas; the QR is drawn module by module (no external service). */
+  function drawStudentCard(canvas, sh, showName) {
+    const W = 1080, H = 1920, ctx = canvas.getContext("2d");
+    canvas.width = W; canvas.height = H;
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#1877f2"); g.addColorStop(1, "#0b3d91");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    ctx.beginPath(); ctx.arc(W - 80, 260, 340, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(90, H - 520, 260, 0, Math.PI * 2); ctx.fill();
+    const F = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.fillStyle = "#fff"; ctx.font = "800 84px " + F; ctx.fillText("friends.", 96, 190);
+    ctx.font = "700 40px " + F; ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText(t("stuShare.eyebrow").toUpperCase(), 96, 330);
+    ctx.fillStyle = "#fff"; ctx.font = "800 64px " + F;
+    let y = 430;
+    for (const ln of wrapLines(ctx, sh.course_title, W - 192, 2)) { ctx.fillText(ln, 96, y); y += 78; }
+    ctx.font = "600 38px " + F; ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.fillText(t("stuShare.module", { n: sh.module_no }), 96, y + 10);
+    // takeaway card
+    ctx.font = "700 52px " + F;
+    const tLines = wrapLines(ctx, sh.takeaway, W - 288, 6);
+    const cardY = y + 70, cardH = Math.max(330, 230 + tLines.length * 66);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(72, cardY, W - 144, cardH, 40); else ctx.rect(72, cardY, W - 144, cardH); ctx.fill();
+    ctx.fillStyle = "#1877f2"; ctx.font = "800 120px Georgia, serif"; ctx.fillText("“", 112, cardY + 130);
+    ctx.fillStyle = "#65676b"; ctx.font = "700 32px " + F; ctx.fillText(t("stuShare.takeawayLabel"), 196, cardY + 92);
+    ctx.fillStyle = "#050505"; ctx.font = "700 52px " + F;
+    let ty = cardY + 190;
+    for (const ln of tLines) { ctx.fillText(ln, 144, ty); ty += 66; }
+    if (showName && sh.name) { ctx.fillStyle = "#fff"; ctx.font = "700 44px " + F; ctx.fillText(sh.name, 96, cardY + cardH + 90); }
+    // QR block
+    const qrSize = 360, qx = W - 96 - qrSize - 40, qy = H - 96 - qrSize - 40;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(qx, qy, qrSize + 80, qrSize + 80, 32); else ctx.rect(qx, qy, qrSize + 80, qrSize + 80); ctx.fill();
+    try {
+      const q = window.qrcode(0, "M"); q.addData(studentLink(sh.code)); q.make();
+      const n = q.getModuleCount(), cell = qrSize / n;
+      ctx.fillStyle = "#050505";
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(Math.floor(qx + 40 + c * cell), Math.floor(qy + 40 + r * cell), Math.ceil(cell), Math.ceil(cell));
+    } catch { /* card without QR still has the link text */ }
+    ctx.fillStyle = "#fff"; ctx.font = "800 50px " + F;
+    let cy = qy + 70;
+    for (const ln of wrapLines(ctx, t("stuShare.cta"), qx - 140, 4)) { ctx.fillText(ln, 96, cy); cy += 62; }
+    ctx.font = "600 34px " + F; ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText(t("stuShare.free"), 96, cy + 20);
+    ctx.fillText("friendscommunity.kz/live", 96, qy + qrSize + 60);
+  }
+  async function studentShare(sh) {
+    const link = studentLink(sh.code);
+    const dlg = authDialog('<div class="stu-share"><h3>' + esc(t("stuShare.title")) + '</h3><p class="muted">' + esc(t("stuShare.text")) + '</p>' +
+      '<canvas class="stu-canvas" width="1080" height="1920" role="img" aria-label="' + esc(t("stuShare.aria", { course: sh.course_title })) + '"></canvas>' +
+      (sh.name ? '<label class="quiz-option"><input type="checkbox" data-stu-name checked> <span>' + esc(t("stuShare.showName")) + "</span></label>" : "") +
+      '<p class="muted stu-stats" data-stu-stats></p>' +
+      '<div class="auth-actions auth-actions-col">' + (navigator.share ? '<button type="button" class="primary-button" data-stu-share>' + esc(t("stuShare.share")) + "</button>" : "") +
+      '<button type="button" class="' + (navigator.share ? "outline-button" : "primary-button") + '" data-stu-dl>' + esc(t("stuShare.download")) + '</button>' +
+      '<button type="button" class="outline-button" data-stu-copy>' + esc(t("stuShare.copy")) + '</button>' +
+      '<button type="button" class="text-button" data-stu-x>' + esc(t("stuShare.later")) + "</button></div></div>");
+    const canvas = dlg.q(".stu-canvas"), nameBox = dlg.q("[data-stu-name]");
+    const draw = () => drawStudentCard(canvas, sh, !nameBox || nameBox.checked);
+    draw();
+    nameBox?.addEventListener("change", draw);
+    const blob = () => new Promise(res => canvas.toBlob(b => res(b), "image/png"));
+    const filename = "friends-" + (sh.course_slug || "learning") + "-" + sh.module_no + ".png";
+    dlg.q("[data-stu-x]").addEventListener("click", dlg.close);
+    dlg.root.addEventListener("click", e => { if (e.target === dlg.root) dlg.close(); });
+    dlg.q("[data-stu-copy]").addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); status(t("tests.copied")); } catch { status(link); } });
+    dlg.q("[data-stu-dl]").addEventListener("click", async () => {
+      try {
+        const b = await blob();
+        const url = URL.createObjectURL(b);
+        const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      } catch { status(t("cert.downloadFailed"), true); }
+    });
+    dlg.q("[data-stu-share]")?.addEventListener("click", async () => {
+      try {
+        const b = await blob(), file = new File([b], filename, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: t("stuShare.shareText") + " " + link });
+        else await navigator.share({ url: link, text: t("stuShare.shareText") });
+      } catch { /* cancelled */ }
+    });
+    try {
+      const r = await api("/v1/me/learning/referral");
+      const el = dlg.q("[data-stu-stats]");
+      if (el && (r.visits || r.signups)) el.textContent = t("stuShare.stats", { visits: r.visits, signups: r.signups });
+    } catch { /* counter is optional */ }
   }
 
   // ---------- Course certificate ----------

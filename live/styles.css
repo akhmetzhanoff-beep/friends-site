@@ -1195,3 +1195,11 @@ body.fb-open{overflow:hidden}
 .fb-toc ol{padding-left:22px;margin:8px 0}.fb-toc li button{border:0;background:none;text-align:left;padding:10px 0;font:500 15px/1.35 Manrope,sans-serif;color:inherit;cursor:pointer;width:100%}
 .fb-rights{font-size:12px}
 @media (prefers-color-scheme:dark){.fb-reader,.fb-bar,.fb-foot,.fb-toc{background:#16171a;color:#e8e6e1}.fb-end{background:#202227}.fb-bar,.fb-foot{border-color:rgba(255,255,255,.08)}}
+
+/* «Я учусь в Friends» share card (T255) */
+.stu-share { display: grid; gap: 10px; }
+.stu-share h3 { margin: 0; }
+.stu-canvas { display: block; width: auto; max-width: 100%; height: min(52vh, 460px); aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.stu-stats:empty { display: none; }
+.auth-overlay{overflow-y:auto;overscroll-behavior:contain}
+.auth-overlay:has(.stu-share){padding-top:max(16px,env(safe-area-inset-top))}

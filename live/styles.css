@@ -1213,4 +1213,7 @@ body.fb-open{overflow:hidden}
 }
 
 /* 05.12: atmosphere shelves as endless strips */
-.atm-marq{overflow:hidden;scroll-snap-type:none;margin:0 -16px;padding:0 16px}.atm-move{display:flex;gap:8px;width:max-content;animation:bsL 70s linear infinite}.atm-marq.rev .atm-move{animation-name:bsR}.atm-marq .atm-card{flex:0 0 112px;scroll-snap-align:none}.atm-marq:active .atm-move,.atm-marq:hover .atm-move{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.atm-move{animation:none}}
+.atm-marq{overflow:hidden;scroll-snap-type:none;margin:0 -16px;padding:0 16px}.atm-move{display:flex;gap:8px;width:max-content;animation:bsL 70s linear infinite}.atm-marq.rev .atm-move{animation-name:bsR}.atm-marq .atm-card{flex:0 0 112px;scroll-snap-align:none}.atm-marq:active .atm-move{animation-play-state:paused}.atm-move{will-change:transform;-webkit-animation:bsL 70s linear infinite}
+
+/* 05.12: Library section tiles in the top bar of the Library block */
+.lib-tiles.block-tabs{margin:4px 0 14px}.lib-tiles.block-tabs .lib-tile{min-height:78px;padding:11px 12px}.lib-tiles.block-tabs .lib-tile small{font-size:14px;font-weight:700;opacity:1;color:var(--fb-text)}.lib-tiles.block-tabs .lib-tile b{font-size:18px}.lib-tile-ic{color:var(--fb-blue,#3aa0ff)}.lib-tile.active{border-color:var(--fb-blue,#1468d8);background:var(--fb-blue-soft,#e7f3ff)}.lib-tile.active small{color:var(--fb-blue,#1468d8)}

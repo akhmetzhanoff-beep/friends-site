@@ -673,6 +673,17 @@
     const tabs = BLOCK_TABS[block];
     if (!tabs || !content.firstChild) return;
     const row = document.createElement("div");
+    if (block === "learn") {
+      // 05.12: the Library sections are big tiles with icons again (owner: chips looked like small text).
+      const icn = { learn: "grid", books: "book", reads: "learn", professions: "briefcase", tests: "test", templates: "file", recordings: "play" };
+      const cnt = { professions: libCounts.professions, tests: libCounts.tests, templates: libCounts.templates };
+      row.className = "lib-tiles block-tabs";
+      row.setAttribute("role", "navigation");
+      row.setAttribute("aria-label", t("nav." + block));
+      row.innerHTML = tabs.map(v => '<button type="button" class="lib-tile' + (v === active ? " active" : "") + '" data-view="' + v + '"' + (v === active ? ' aria-current="page"' : "") + '><span class="lib-tile-ic">' + ic(icn[v] || "grid") + "</span>" + (cnt[v] ? "<b>" + cnt[v] + "</b>" : "") + "<small>" + esc((x => x === "chip." + v ? t("nav." + v) : x)(t("chip." + v))) + "</small></button>").join("");
+      content.insertBefore(row, content.firstChild);
+      return;
+    }
     row.className = "chip-tabs block-tabs";
     row.setAttribute("role", "navigation");
     row.setAttribute("aria-label", t("nav." + block));

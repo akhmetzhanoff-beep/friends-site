@@ -77,27 +77,42 @@
   const currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
   const ACCENTS = ["blue", "teal", "violet", "green"];
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* this page only */ } } };
+  // Palettes: id -> [base mode, theme-color]. Navy is the default.
+  const PALETTES = {"olive": ["light", "#f3ead6"], "cloud": ["light", "#f0eee9"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"]};
   function applyTheme(mode) {
-    // "navy" is the dark mode with a deep-blue palette.
-    const m = mode === "light" ? "light" : "dark";
+    const id = PALETTES[mode] ? mode : "olive";
+    const m = PALETTES[id][0];
     const root = document.documentElement;
     root.dataset.theme = m;
-    if (mode === "navy") root.dataset.palette = "navy"; else delete root.dataset.palette;
+    root.dataset.palette = id;
     const accent = store.get("friends.accent");
-    if (ACCENTS.includes(accent) && accent !== "blue") root.dataset.accent = accent; else delete root.dataset.accent;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m === "light" ? "#ffffff" : mode === "navy" ? "#0b1220" : "#18191a");
+    delete root.dataset.accent; void accent;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTES[id][1]);
   }
-  const themeChoice = () => document.documentElement.dataset.theme === "light" ? "light" : document.documentElement.dataset.palette === "navy" ? "navy" : "dark";
-  try { applyTheme(localStorage.getItem(THEME_KEY)); } catch { applyTheme("dark"); }
-  const themeButton = () => '<button type="button" class="theme-toggle" data-theme-toggle aria-label="' + esc(t(currentTheme() === "dark" ? "theme.toLight" : "theme.toDark")) + '" title="' + esc(t(currentTheme() === "dark" ? "theme.toLight" : "theme.toDark")) + '"><span aria-hidden="true">' + (currentTheme() === "dark" ? ic("sun") : ic("moon")) + "</span></button>";
+  const themeChoice = () => document.documentElement.dataset.palette || "olive";
+  try { applyTheme(localStorage.getItem(THEME_KEY)); } catch { applyTheme("olive"); }
+  const PAL_SW = {"olive": "conic-gradient(#6b6b3a 0 33%,#e3d3b0 0 66%,#b4532a 0)", "olivecream": "conic-gradient(#707a3c 0 33%,#f4ecdc 0 66%,#4a3020 0)", "olivesage": "conic-gradient(#5c6532 0 33%,#b7c4a1 0 66%,#faf6ee 0)", "mocha": "conic-gradient(#a47864 0 33%,#e8c4bb 0 66%,#f8f3ea 0)", "cloud": "conic-gradient(#f0eee9 0 33%,#3a3a3a 0 66%,#7a7d4a 0)", "sage": "conic-gradient(#a3b18a 0 33%,#f3ead8 0 66%,#c4673f 0)", "camel": "conic-gradient(#1f2a44 0 33%,#c19a6b 0 66%,#ffffff 0)", "butter": "conic-gradient(#f6e7a1 0 33%,#9caf88 0 66%,#ffffff 0)", "cherry": "conic-gradient(#9b1b30 0 33%,#e6d5c3 0 66%,#111111 0)", "lavender": "conic-gradient(#b8a6e0 0 33%,#d9c8f0 0 66%,#fbf7f0 0)", "emerald": "conic-gradient(#0f4d3c 0 33%,#d4af37 0 66%,#0d0d0d 0)", "skysand": "conic-gradient(#a7c7e7 0 33%,#e6d6bd 0 66%,#36393d 0)", "burgundy": "conic-gradient(#6d1a2a 0 33%,#e7a1a8 0 66%,#e9dccb 0)", "mint": "conic-gradient(#b8e2cf 0 33%,#f7b89a 0 66%,#ffffff 0)", "mustard": "conic-gradient(#d4a72c 0 33%,#1f7a7a 0 66%,#f5ecd7 0)", "choco": "conic-gradient(#4a2c1d 0 33%,#c08552 0 66%,#e6d2b5 0)", "rose": "conic-gradient(#c9a0a0 0 33%,#9a9a9a 0 66%,#ffffff 0)", "forest": "conic-gradient(#2d4a32 0 33%,#7d8a4f 0 66%,#ece4d4 0)", "cobalt": "conic-gradient(#1f4fbf 0 33%,#f2792b 0 66%,#ffffff 0)", "redblack": "conic-gradient(#111111 0 33%,#ffffff 0 66%,#d62828 0)", "navy": "conic-gradient(#0b1220 0 33%,#131c2e 0 66%,#4599ff 0)", "light": "conic-gradient(#f0f2f5 0 33%,#ffffff 0 66%,#1468d8 0)", "dark": "conic-gradient(#18191a 0 33%,#242526 0 66%,#4599ff 0)"};
+  const themeButton = () => '<button type="button" class="theme-toggle palette-btn" data-theme-toggle aria-haspopup="true" aria-label="' + esc(t("theme.pick")) + '" title="' + esc(t("theme.pick")) + '"><span class="pal-dot" style="background:' + PAL_SW[themeChoice()] + '"></span></button>';
+  const palName = id => t(["light", "navy", "dark"].includes(id) ? "settings.theme." + id : "theme.p." + id);
+  function closePalette() { document.querySelector(".palette-pop")?.remove(); }
   document.addEventListener("click", e => {
+    const opt = e.target.closest("[data-pal]");
+    if (opt) {
+      try { localStorage.setItem(THEME_KEY, opt.dataset.pal); } catch { /* this page only */ }
+      applyTheme(opt.dataset.pal); closePalette();
+      document.querySelectorAll("[data-theme-toggle]").forEach(x => { x.outerHTML = themeButton(); });
+      return;
+    }
     const b = e.target.closest("[data-theme-toggle]");
-    if (!b) return;
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    try { localStorage.setItem(THEME_KEY, next); } catch { /* remembered for this page only */ }
-    applyTheme(next);
-    document.querySelectorAll("[data-theme-toggle]").forEach(x => { x.outerHTML = themeButton(); });
-    document.querySelector("[data-theme-toggle]")?.focus();
+    if (!b) { if (!e.target.closest(".palette-pop")) closePalette(); return; }
+    if (document.querySelector(".palette-pop")) { closePalette(); return; }
+    const pop = document.createElement("div");
+    pop.className = "palette-pop"; pop.setAttribute("role", "menu");
+    pop.innerHTML = Object.keys(PALETTES).map(id => '<button type="button" role="menuitemradio" aria-checked="' + (themeChoice() === id) + '" class="pal-opt' + (themeChoice() === id ? " active" : "") + '" data-pal="' + id + '"><span class="pal-dot" style="background:' + PAL_SW[id] + '"></span>' + esc(palName(id)) + "</button>").join("");
+    const r = b.getBoundingClientRect();
+    pop.style.top = (r.bottom + 6 + window.scrollY) + "px";
+    pop.style.right = Math.max(8, window.innerWidth - r.right) + "px";
+    document.body.appendChild(pop);
   });
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // Monochrome line icons (inherit the text colour) instead of colour emoji.
@@ -205,6 +220,9 @@
     entCache = { tk: token(), at: Date.now(), v };
     return v;
   }
+  // December 2026 promo: women 50% (100 000 ₸ instead of 200 000 ₸), until 31.12.2026 23:59 Almaty; hides itself after.
+  const PROMO_END = Date.parse("2027-01-01T00:00:00+05:00");
+  const promoBanner = () => Date.now() >= PROMO_END ? "" : '<div class="promo-dec"><b>' + esc(t("promo.dec.title")) + "</b><p>" + esc(t("promo.dec.text")) + '</p><a class="primary-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
   const payButton = () => '<a class="primary-button pay-btn" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>";
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]")) { trackSend({ view: "pay-click", hit: true }); payNote(); } });
   /** Tells the team who is paying: one message in the person's support chat (once a day), so the payment can be matched and access opened. */
@@ -218,7 +236,7 @@
   }
   function renderExpired() {
     trackSend({ view: "expired", hit: true });
-    content.innerHTML = '<section class="expired"><h2>' + esc(t("pay.expiredTitle")) + "</h2><p>" + esc(t("pay.expiredText")) + "</p><p class=\"muted\">" + esc(t("pay.guarantee")) + "</p>" + payButton() +
+    content.innerHTML = '<section class="expired"><h2>' + esc(t("pay.expiredTitle")) + "</h2>" + promoBanner() + "<p>" + esc(t("pay.expiredText")) + "</p><p class=\"muted\">" + esc(t("pay.guarantee")) + "</p>" + payButton() +
       '<button type="button" class="outline-button" data-support>' + esc(t("support.write")) + '</button><button type="button" class="text-button" id="exp-logout">' + esc(t("auth.logout")) + "</button></section>";
     bindSupport();
     document.querySelector("#exp-logout")?.addEventListener("click", logout);
@@ -227,7 +245,7 @@
   function showPaywall() {
     if (document.querySelector(".paywall")) return;
     trackSend({ view: "paywall", hit: true }); // how often the locked feature is tapped; shown in the admin activity report
-    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("paywall.title")) + "</h3><p>" + esc(t("paywall.text")) + '</p><p class="muted">' + esc(t("pay.guarantee")) + '</p><div class="auth-actions auth-actions-col"><a class="primary-button" data-pw-go href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + '</a><button type="button" class="text-button" data-pw-x>' + esc(t("paywall.later")) + "</button></div></div>");
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("paywall.title")) + "</h3>" + promoBanner() + "<p>" + esc(t("paywall.text")) + '</p><p class="muted">' + esc(t("pay.guarantee")) + '</p><div class="auth-actions auth-actions-col"><a class="primary-button" data-pw-go href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + '</a><button type="button" class="text-button" data-pw-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-pw-x]").addEventListener("click", dlg.close);
     dlg.q("[data-pw-go]").addEventListener("click", () => dlg.close());
   }
@@ -235,7 +253,7 @@
   function paidSheet() {
     if (document.querySelector(".paywall")) return;
     trackSend({ view: "paywall-learn", hit: true });
-    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("learnPay.title")) + "</h3><p>" + esc(t("learnPay.text")) + '</p><div class="auth-actions auth-actions-col">' +
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("learnPay.title")) + "</h3>" + promoBanner() + "<p>" + esc(t("learnPay.text")) + '</p><div class="auth-actions auth-actions-col">' +
       '<button type="button" class="primary-button" data-lp-all>' + esc(t("learnPay.all")) + "</button>" +
       '<a class="outline-button" data-lp-friends href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("learnPay.friends")) + "</a>" +
       '<button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
@@ -626,6 +644,9 @@
   const parentOf = v => PARENT[v] || (BLOCK_OF[v] && BLOCK_OF[v] !== v ? BLOCK_OF[v] : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? ROOT_ADMIN : "overview"));
   let navStack = [];
   function goBack() {
+    // An open item inside a screen (profession, template category) closes first.
+    const inner = content && content.querySelector('#prof-back, #tpl-list [data-tpl-cat=""], [data-inner-back]');
+    if (inner) { inner.click(); return; }
     if (navStack.length) { history.back(); return; }
     render(parentOf(active), { back: true });
   }
@@ -642,7 +663,7 @@
     }
     btn.innerHTML = ic("back") + "<span>" + esc(t("nav.back")) + "</span>";
     btn.setAttribute("aria-label", t("nav.back"));
-    const show = !!token() && !isRoot(active);
+    const show = !isRoot(active) && (!!token() || ["test", "tests", "professions", "books", "templates", "course", "lesson"].includes(active) || !!(content && content.querySelector("#prof-back")));
     btn.hidden = !show;
     bar.classList.toggle("has-back", show);
   }
@@ -877,6 +898,22 @@
   }
 
   const NEED_TOPICS = ["clients", "partners", "money", "team", "knowledge", "contacts", "promotion", "community"];
+  // «Атмосфера»: real event videos on the Friends tab — big top video, shelves by format, 3 cards per screen, scroll for all.
+  const ATMOS = { hero: "a11", shelves: [["masterminds", ["a06", "a07", "a17", "a02", "a09"]], ["tours", []], ["speakers", ["a01", "a05", "a08", "a10", "a18", "a13", "a16"]], ["sport", []], ["cups", ["a12"]]] };
+  function atmosHtml() {
+    const base = "atmos/";
+    const card = id => '<button type="button" class="atm-card" data-atm="' + id + '" style="background-image:url(' + base + id + '.jpg)" aria-label="' + esc(t("atm.play")) + '"><span class="atm-play" aria-hidden="true"></span></button>';
+    return '<section class="atm" aria-labelledby="atm-title"><video class="atm-hero" controls playsinline preload="none" poster="' + base + ATMOS.hero + '.jpg" src="' + base + ATMOS.hero + '.mp4"></video>' +
+      '<h2 id="atm-title">' + esc(t("atm.title")) + '</h2><p class="atm-sub">' + esc(t("atm.sub")) + "</p>" +
+      ATMOS.shelves.filter(sh => sh[1].length).map(sh => '<h3>' + esc(t("atm." + sh[0])) + '</h3><div class="atm-row">' + sh[1].map(card).join("") + "</div>").join("") + "</section>";
+  }
+  document.addEventListener("click", e => {
+    const c = e.target.closest && e.target.closest(".atm-card");
+    if (!c) return;
+    const v = document.createElement("video");
+    v.className = "atm-card atm-live"; v.controls = true; v.playsInline = true; v.autoplay = true; v.src = "atmos/" + c.dataset.atm + ".mp4"; v.poster = "atmos/" + c.dataset.atm + ".jpg";
+    c.replaceWith(v); v.play().catch(() => {});
+  });
   async function overview() {
     let p = null, n = { items: [], unread_count: 0 }, inv = { items: [] };
     try { p = await api("/v1/me/profile"); } catch (e) { if (e.status !== 404) throw e; }
@@ -919,9 +956,9 @@
     let pv = null; try { pv = await api("/v1/me/profile-views"); } catch { /* optional */ }
     const viewsCard = pv && pv.week > 0 ? '<button type="button" class="city-card views-card" data-view="my-card"><b>' + esc(t("views.week", { n: pv.week })) + "</b><small>" + esc(t("views.hint")) + "</small></button>" : "";
     const entO = await entitlements();
-    const freeBanner = entO.free_tier_limits && !entO.paid ? '<section class="free-banner"><div><b>' + esc(t("pay.freeTitle")) + "</b><p>" + esc(t("pay.freeText")) + " " + esc(t("pay.guarantee")) + "</p></div>" + payButton() + "</section>" : "";
+    const freeBanner = entO.free_tier_limits && !entO.paid ? '<section class="free-banner"><div><b>' + esc(t("pay.freeTitle")) + "</b><p>" + esc(t("pay.freeText")) + " " + esc(t("pay.guarantee")) + "</p></div>" + payButton() + "</section>" + promoBanner() : (entO.paid ? "" : promoBanner());
     content.innerHTML = freeBanner + viewsCard + cityCard + needsCard +
-      '<div class="block-tiles">' + ["discounts"].map(v => '<button type="button" class="block-tile" data-view="' + v + '"><span class="block-ic" aria-hidden="true">' + BLOCK_ICONS[v] + "</span><strong>" + esc(t("blocks." + v + ".title")) + "</strong><small>" + esc(t("blocks." + v + ".text")) + "</small></button>").join("") + "</div>" +
+      '<div class="block-tiles">' + ["discounts"].map(v => '<button type="button" class="block-tile" data-view="' + v + '"><span class="block-ic" aria-hidden="true">' + BLOCK_ICONS[v] + "</span><strong>" + esc(t("blocks." + v + ".title")) + "</strong><small>" + esc(t("blocks." + v + ".text")) + "</small></button>").join("") + "</div>" + atmosHtml() +
       (due ? '<div class="stats-grid"><article class="stat-card"><span class="stat-icon green" aria-hidden="true">◇</span><p>' + esc(t("overview.invoicesDue")) + "</p><strong>" + esc(money(due.amount_kzt)) + "</strong><small>" + esc(due.invoice_number) + "</small></article></div>" : "") +
       fbHtml + bdayHtml + newsHtml + bizHtml + installCard() +
       '<div class="section-heading"><div><h2>' + esc(t("overview.hello", { name: p?.display_name || user?.email || t("overview.participant") })) + '</h2><p class="muted">' + esc(t("overview.helloText")) + '</p></div></div>' +
@@ -1448,7 +1485,7 @@
       (i.status !== "paid" ? '<div class="receipt-actions">' + (i.payment_url ? '<a class="outline-button" href="' + esc(safeUrl(i.payment_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("membership.payKaspi")) + "</a>" : "") +
         '<form class="receipt-form" data-invoice="' + esc(i.id) + '"><label class="field"><span>' + esc(t("membership.amount")) + '</span><input name="amount" type="number" min="1" step="1" value="' + esc(i.amount_kzt) + '" required></label><label class="field"><span>' + esc(t("membership.receiptFile")) +
         '</span><input name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required></label><button class="primary-button">' + esc(t("membership.sendReceipt")) + "</button></form></div>" : "") + "</article>").join("");
-    content.innerHTML = panel(t("membership.section"), t("membership.sectionText"), rows || '<p class="muted">' + esc(t("membership.empty")) + "</p>");
+    content.innerHTML = promoBanner() + panel(t("membership.section"), t("membership.sectionText"), rows || '<p class="muted">' + esc(t("membership.empty")) + "</p>");
     content.querySelectorAll(".receipt-form").forEach(form => form.addEventListener("submit", async e => {
       e.preventDefault();
       const f = form.elements.receipt.files[0], amount = Number(form.elements.amount.value);
@@ -4665,15 +4702,12 @@
   async function settings() {
     const [mem, nud] = await Promise.all([api("/v1/me/membership").catch(() => ({ membership: null })), api("/v1/me/nudge/settings").catch(() => ({ enabled: true }))]);
     const m = mem.membership;
-    const themeOpt = (id, sw) => '<button type="button" class="theme-card' + (themeChoice() === id ? " active" : "") + '" data-set-theme="' + id + '" aria-pressed="' + (themeChoice() === id) + '"><span class="theme-swatch" style="background:' + sw[0] + '"><i style="background:' + sw[1] + '"></i><i style="background:' + sw[2] + '"></i></span><span>' + esc(t("settings.theme." + id)) + "</span></button>";
-    const accent = store.get("friends.accent") || "blue";
-    const accentOpt = (id, col) => '<button type="button" class="accent-dot' + (accent === id ? " active" : "") + '" data-set-accent="' + id + '" aria-pressed="' + (accent === id) + '" aria-label="' + esc(t("settings.accent." + id)) + '" title="' + esc(t("settings.accent." + id)) + '" style="background:' + col + '"></button>';
+    const themeOpt = (id, sw) => '<button type="button" class="theme-card' + (themeChoice() === id ? " active" : "") + '" data-set-theme="' + id + '" aria-pressed="' + (themeChoice() === id) + '"><span class="theme-swatch" style="background:' + sw[0] + '"><i style="background:' + sw[1] + '"></i><i style="background:' + sw[2] + '"></i></span><span>' + esc(palName(id)) + "</span></button>";
     const subText = !m ? t("settings.subNone") : m.active ? (m.ends_at ? t("settings.subUntil", { date: day(m.ends_at), days: m.days_left }) : t("settings.subActive")) : t("settings.subExpired", { date: m.ends_at ? day(m.ends_at) : "—" });
     const warn = m && m.active && m.days_left != null && m.days_left <= 30;
     content.innerHTML =
       panel(t("settings.language"), t("settings.languageText"), I18N.switcherHtml()) +
-      panel(t("settings.look"), t("settings.lookText"), '<div class="theme-row">' + themeOpt("dark", ["#18191a", "#242526", "#4599ff"]) + themeOpt("navy", ["#0b1220", "#131c2e", "#4599ff"]) + themeOpt("light", ["#f0f2f5", "#ffffff", "#1468d8"]) + "</div>" +
-        '<p class="muted settings-sub">' + esc(t("settings.accent")) + '</p><div class="accent-row">' + accentOpt("blue", "#1877f2") + accentOpt("teal", "#0f9b8e") + accentOpt("violet", "#7c3aed") + accentOpt("green", "#16a34a") + "</div>") +
+      panel(t("settings.look"), t("settings.lookText"), '<div class="theme-row">' + Object.keys(PALETTES).map(id => themeOpt(id, [PALETTES[id][1], PALETTES[id][1], PAL_SW[id]])).join("") + "</div>") +
       (canSpeak() ? panel(t("voice.title"), t("voice.text"), '<div id="voice-box" class="loading-panel">' + esc(t("common.loading")) + "</div>") : "") +
       panel(t("settings.subscription"), "", '<div class="sub-box' + (warn ? " warn" : "") + '"><strong>' + esc(subText) + "</strong>" + (m && m.days_left != null && m.active ? '<div class="learn-progress" aria-hidden="true"><span style="width:' + Math.max(3, Math.min(100, Math.round(m.days_left / 365 * 100))) + '%"></span></div>' : "") + '</div><div class="receipt-actions"><button type="button" class="primary-button" data-view="membership">' + esc(t(warn || (m && !m.active) ? "settings.renew" : "settings.invoices")) + "</button></div>") +
       panel(t("settings.notifications"), "", '<label class="consent-field"><input type="checkbox" id="set-nudge"' + (nud.enabled ? " checked" : "") + "> <span>" + esc(t("nudge.settingsLabel")) + '</span></label><div class="receipt-actions"><button type="button" class="outline-button" data-view="profile">' + esc(t("settings.whatsapp")) + "</button></div>") +

@@ -1053,3 +1053,12 @@ html[data-theme="dark"] .brand-cover-icon .ic{color:#8bb5ff}
 .tpl-tile span:last-child{font-size:13px;color:#475569;line-height:1.3}
 .tpl-tile:nth-child(2) .tpl-tic{background:#1e3a8a}.tpl-tile:nth-child(3) .tpl-tic{background:#2563eb}.tpl-tile:nth-child(4) .tpl-tic{background:#1e40af}.tpl-tile:nth-child(5) .tpl-tic{background:#3b82f6}.tpl-tile:nth-child(6) .tpl-tic{background:#1d4ed8}.tpl-tile:nth-child(7) .tpl-tic{background:#1e3a8a}
 .tpl-tile:focus-visible{outline:2px solid #2563eb}
+
+.lib-stop{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:18px;padding:14px 16px;margin:0 0 12px}
+.lib-stop small{font-weight:700;font-size:11px;letter-spacing:.04em;opacity:.85}
+.lib-stop b{display:block;font-size:17px;margin:4px 0 2px}
+.lib-stop>span{font-size:13.5px;opacity:.9}
+.lib-stop-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.lib-stop .primary-button{background:#fff;color:#1d4ed8}
+.lib-stop .ghost-button{background:transparent;border:1.5px solid #fff;color:#fff;border-radius:12px;padding:8px 12px;font-weight:600}
+.lib-stop .text-button{color:#dbe6ff}

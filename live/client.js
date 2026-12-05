@@ -1780,6 +1780,11 @@
     const going = [...courses.filter(c => c.completed_count > 0 && c.completed_count < c.lesson_count), ...books.filter(c => listenPct(c.slug) > 0 && listenPct(c.slug) < 98)];
     const goal = lsGet("friends.goal", 0), today = lsGet("friends.today", {}), todayKey = new Date().toISOString().slice(0, 10), done = today.day === todayKey ? today.min || 0 : 0;
     const goalCard = '<button type="button" class="lib-goal" data-lib="goal"><span class="lib-goal-ic">' + ic("flag") + "</span><span><b>" + esc(t("lib.goal")) + "</b><small>" + esc(goal ? t("lib.goalProgress", { done: Math.min(done, goal), goal }) : t("lib.goalSet")) + "</small></span>" + (goal ? '<i class="lib-goal-bar"><i style="width:' + Math.min(100, Math.round(100 * done / goal)) + '%"></i></i>' : '<span class="me-go">›</span>') + "</button>";
+    const rem = lsGet("friends.remind", {}), nowMs = Date.now();
+    const stopItem = going.find(c => !(rem[c.slug] && (rem[c.slug].no || rem[c.slug].at > nowMs)));
+    const dueItem = going.find(c => rem[c.slug] && !rem[c.slug].no && rem[c.slug].at <= nowMs);
+    const askItem = dueItem || stopItem;
+    const stopCard = askItem ? '<div class="lib-stop"><small>' + esc(t(dueItem ? "lib.remindDue" : "lib.stopEyebrow")) + "</small><b>" + esc(askItem.title) + " · " + pct(askItem) + "%</b><span>" + esc(t("lib.stopQ")) + '</span><div class="lib-stop-act"><button type="button" class="primary-button" data-course="' + esc(askItem.slug) + '">' + esc(t("learn.continue")) + '</button><button type="button" class="ghost-button" data-remind="' + esc(askItem.slug) + '">' + esc(t("lib.remindTomorrow")) + '</button><button type="button" class="text-button" data-remind-no="' + esc(askItem.slug) + '">' + esc(t("lib.remindNo")) + "</button></div></div>" : "";
     const forYou = prefs ? courses.filter(c => (prefs.cats || []).concat(ROLE_CATS[prefs.role] || []).includes(c.category)).slice(0, 20) : [];
     const survey = prefs ? "" : '<button type="button" class="lib-survey" data-lib="survey"><b>' + esc(t("lib.surveyTitle")) + "</b><span>" + esc(t("lib.surveyBtn")) + "</span></button>";
     const day = books.length ? books[Math.floor(Date.now() / 864e5) % books.length] : null;
@@ -1792,7 +1797,7 @@
     const testsRow = '<section class="lib-row"><h3>' + esc(t("lib.topTests")) + '</h3><div class="tchips">' + TOP_TESTS.map(s => '<button type="button" class="tchip" data-view="tests"><i></i>' + esc(t("testShort." + s)) + "</button>").join("") + "</div></section>";
     const docsRow = '<section class="lib-row"><h3>' + esc(t("lib.topDocs")) + '</h3><div class="tchips">' + ["lib.doc1", "lib.doc2", "lib.doc3", "lib.doc4"].map(k => '<button type="button" class="tchip" data-view="templates"><i></i>' + esc(t(k)) + "</button>").join("") + "</div></section>";
     const tiles = "";
-    return '<div class="lib-home">' + installCard() + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + dayCard + docsRow + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + dayCard + docsRow + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
@@ -1808,6 +1813,11 @@
       const { rerender, all } = libCtx;
       const sv = e.target.closest("[data-save]");
       if (sv) { e.stopPropagation(); e.preventDefault(); const list = lsGet("friends.saved", []); const s = sv.dataset.save; lsSet("friends.saved", list.includes(s) ? list.filter(x => x !== s) : [s, ...list]); rerender(); return; }
+      const rm = e.target.closest("[data-remind],[data-remind-no]");
+      if (rm) { e.stopPropagation(); e.preventDefault(); const r = lsGet("friends.remind", {}); const no = rm.hasAttribute("data-remind-no"); const s = no ? rm.dataset.remindNo : rm.dataset.remind;
+        r[s] = no ? { no: true } : { at: Date.now() + 20 * 3600e3 }; lsSet("friends.remind", r);
+        if (!no && "Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (_) {} }
+        rerender(); return; }
       const lib = e.target.closest("[data-lib]");
       if (lib && lib.dataset.lib === "goal") { e.stopPropagation(); return libSheet(t("lib.goal"), [5, 15, 30, 60].map(m => ({ label: t("lib.goalMin", { n: m }), act: () => { lsSet("friends.goal", m); rerender(); } }))); }
       if (lib && lib.dataset.lib === "survey") { e.stopPropagation(); return librarySurvey(rerender); }

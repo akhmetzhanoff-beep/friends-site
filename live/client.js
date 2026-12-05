@@ -920,7 +920,7 @@
     const strip = ids => { let a = ids.slice(); while (a.length < 8) a = a.concat(ids); return a.concat(a).map(card).join(""); };
     return '<section class="atm" aria-labelledby="atm-title"><video class="atm-hero" controls playsinline preload="none" poster="' + base + ATMOS.hero + '.jpg" src="' + base + ATMOS.hero + '.mp4"></video>' +
       '<h2 id="atm-title">' + esc(t("atm.title")) + '</h2><p class="atm-sub">' + esc(t("atm.sub")) + "</p>" +
-      ATMOS.shelves.filter(sh => sh[1].length).map((sh, k) => '<h3>' + esc(t("atm." + sh[0])) + '</h3><div class="atm-row atm-marq' + (k % 2 === 0 ? " rev" : "") + '"><div class="atm-move" style="animation-duration:' + (sh[1].length * 9 + 30) + 's">' + strip(sh[1]) + "</div></div>").join("") + "</section>";
+      ATMOS.shelves.filter(sh => sh[1].length).map((sh, k) => '<h3>' + esc(t("atm." + sh[0])) + '</h3><div class="atm-row atm-marq' + (k % 2 === 0 ? " rev" : "") + '"><div class="atm-move" style="animation-duration:' + (sh[1].length * 4 + 14) + 's">' + strip(sh[1]) + "</div></div>").join("") + "</section>";
   }
   // Tapping a card opens a clean fullscreen viewer (9:16, sound on, close, prev/next, swipe); the shelf cards never resize.
   function atmViewer(ids, i) {

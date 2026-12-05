@@ -78,7 +78,7 @@
   const ACCENTS = ["blue", "teal", "violet", "green"];
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* this page only */ } } };
   // Palettes: id -> [base mode, theme-color]. Navy is the default.
-  const PALETTES = {"olive": ["light", "#f3ead6"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"]};
+  const PALETTES = {"olive": ["light", "#f3ead6"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"], "light": ["light", "#ffffff"]};
   function applyTheme(mode) {
     const id = PALETTES[mode] ? mode : "olive";
     const m = PALETTES[id][0];

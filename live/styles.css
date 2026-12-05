@@ -1143,3 +1143,5 @@ html[data-palette] .atm a,html[data-palette] .pdark a{color:#fff}
 html[data-palette]:not([data-palette="navy"]) .outline-button{background:var(--fb-bg);color:var(--fb-text);border-color:var(--fb-divider)}
 html[data-palette]:not([data-palette="navy"]) .sidebar nav .nav-qr .qr-ic{background:var(--btn-bg);color:var(--on-accent,#fff);box-shadow:0 6px 16px rgba(0,0,0,.25)}
 html[data-palette]:not([data-palette="navy"]) .fn-btn{background:var(--btn-bg);color:var(--on-accent,#fff)}
+.prof-mod{list-style:none;margin:16px 0 4px}.prof-mod h4{margin:0;font-size:15px;color:var(--fb-blue)}
+.prof-modline{font-weight:700;margin:8px 0 0}

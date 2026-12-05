@@ -1744,11 +1744,20 @@
       const p = list.find(x => x.id === profOpen);
       if (p) {
         const st = stats(p);
-        const steps = st.cs.map((c, i) => '<li class="lesson-row"><button type="button" class="lesson-link" data-prof-course="' + esc(c.slug) + '"><span class="lesson-num' + (c.lesson_count && c.completed_count >= c.lesson_count ? " done" : "") + '" aria-hidden="true">' + (c.lesson_count && c.completed_count >= c.lesson_count ? "✓" : i + 1) + "</span><span><strong>" + esc(c.title) + "</strong><small>" + esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + (c.locked ? " · " + esc(t("prof.locked")) : "") + "</small></span></button></li>").join("");
+        const stepRow = (c, i) => '<li class="lesson-row"><button type="button" class="lesson-link" data-prof-course="' + esc(c.slug) + '"><span class="lesson-num' + (c.lesson_count && c.completed_count >= c.lesson_count ? " done" : "") + '" aria-hidden="true">' + (c.lesson_count && c.completed_count >= c.lesson_count ? "✓" : i + 1) + "</span><span><strong>" + esc(c.title) + "</strong><small>" + esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + (c.locked ? " · " + esc(t("prof.locked")) : "") + "</small></span></button></li>";
+        const doneC = c => !!(c.lesson_count && c.completed_count >= c.lesson_count);
+        let modDone = 0, num = 0;
+        const steps = Array.isArray(p.modules) && p.modules.length ? p.modules.map(m => {
+          const cs = (m.courses || []).map(slug => bySlug[slug]).filter(Boolean);
+          if (!cs.length) return "";
+          if (cs.every(doneC)) modDone++;
+          return '<li class="prof-mod"><h4>' + esc(t("prof.module", { n: m.n })) + ". " + esc(typeof m.title === "object" ? L(m.title) : m.title) + "</h4></li>" + cs.map(c => stepRow(c, num++)).join("");
+        }).join("") : st.cs.map(stepRow).join("");
+        const modLine = Array.isArray(p.modules) && p.modules.length ? '<p class="prof-modline">' + esc(t("prof.modProgress", { done: modDone, total: p.modules.length })) + "</p>" : "";
         const books = p.books.map(b => bySlug[b]).filter(Boolean).map(c => '<button type="button" class="chip-tab" data-prof-course="' + esc(c.slug) + '">' + esc(c.title.split(" — ")[0]) + "</button>").join("");
         const tpls = p.templates.map(f => tpl.find(x => x.file === "templates/" + f + ".xlsx" || x.file === "templates/" + f + ".docx")).filter(Boolean).map(x => '<a class="chip-tab" href="' + esc(x.file) + '" download>' + esc(x.title) + "</a>").join("");
         content.innerHTML = '<button type="button" class="text-button" id="prof-back">← ' + esc(t("prof.all")) + "</button>" +
-          panel(L(p.title), L(p.desc), progressBar(st.done, st.total) + (st.finished ? '<p class="demo-note">' + esc(t("prof.finished")) + "</p>" : "") + '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + steps + "</ol>" +
+          panel(L(p.title), L(p.desc), progressBar(st.done, st.total) + modLine + (st.finished ? '<p class="demo-note">' + esc(t("prof.finished")) + "</p>" : "") + '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + steps + "</ol>" +
             (books ? "<h3>" + esc(t("prof.books")) + '</h3><div class="chip-tabs">' + books + "</div>" : "") + (tpls ? "<h3>" + esc(t("prof.templates")) + '</h3><div class="chip-tabs">' + tpls + "</div>" : ""));
         content.querySelector("#prof-back").addEventListener("click", () => { profOpen = null; render("professions"); });
         content.querySelectorAll("[data-prof-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.profCourse; render("course"); }));

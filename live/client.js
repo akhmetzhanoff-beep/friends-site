@@ -912,7 +912,7 @@
 
   const NEED_TOPICS = ["clients", "partners", "money", "team", "knowledge", "contacts", "promotion", "community"];
   // «Атмосфера»: real event videos on the Friends tab — big top video, shelves by format, 3 cards per screen, scroll for all.
-  const ATMOS = { hero: "a11", shelves: [["masterminds", ["a06", "a07", "a17", "a02", "a09", "b05", "b06", "b07"]], ["tours", []], ["speakers", ["a01", "a05", "a08", "a10", "a18", "a13", "a16", "b03"]], ["sport", []], ["reviews", ["b01", "b02", "a12", "b04"]]] };
+  const ATMOS = { hero: "a11", shelves: [["masterminds", ["a06", "a07", "a17", "a02", "a09", "b05", "b06", "b07"]], ["tours", []], ["speakers", ["a01", "a05", "a08", "a10", "a18", "a13", "a16", "b03", "c13"]], ["sport", ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10"]], ["reviews", ["b01", "b02", "a12", "b04", "c11", "c12"]]] };
   // 05.12: each shelf is an endless strip; rows alternate direction (1st to the right, 2nd to the left, ...). Tap opens the viewer; touch pauses.
   function atmosHtml() {
     const base = "atmos/";

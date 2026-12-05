@@ -912,12 +912,12 @@
 
   const NEED_TOPICS = ["clients", "partners", "money", "team", "knowledge", "contacts", "promotion", "community"];
   // «Атмосфера»: real event videos on the Friends tab — big top video, shelves by format, 3 cards per screen, scroll for all.
-  const ATMOS = { hero: "a11", shelves: [["masterminds", ["a06", "a07", "a17", "a02", "a09", "b05", "b06", "b07"]], ["tours", []], ["speakers", ["a01", "a05", "a08", "a10", "a18", "a13", "a16", "b03"]], ["sport", []], ["cups", ["a12", "b04", "b03", "a11"]], ["reviews", ["b01", "b02", "a12", "b04"]]] };
+  const ATMOS = { hero: "a11", shelves: [["masterminds", ["a06", "a07", "a17", "a02", "a09", "b05", "b06", "b07"]], ["tours", []], ["speakers", ["a01", "a05", "a08", "a10", "a18", "a13", "a16", "b03"]], ["sport", []], ["reviews", ["b01", "b02", "a12", "b04"]]] };
   // 05.12: each shelf is an endless strip; rows alternate direction (1st to the right, 2nd to the left, ...). Tap opens the viewer; touch pauses.
   function atmosHtml() {
     const base = "atmos/";
     const card = id => '<button type="button" class="atm-card" data-atm="' + id + '" style="background-image:url(' + base + id + '.jpg)" aria-label="' + esc(t("atm.play")) + '"><span class="atm-play" aria-hidden="true"></span></button>';
-    const strip = ids => { let a = ids.slice(); while (a.length < 8) a = a.concat(ids); return a.concat(a).map(card).join(""); };
+    const strip = ids => ids.concat(ids).map(card).join("");
     return '<section class="atm" aria-labelledby="atm-title"><video class="atm-hero" controls playsinline preload="none" poster="' + base + ATMOS.hero + '.jpg" src="' + base + ATMOS.hero + '.mp4"></video>' +
       '<h2 id="atm-title">' + esc(t("atm.title")) + '</h2><p class="atm-sub">' + esc(t("atm.sub")) + "</p>" +
       ATMOS.shelves.filter(sh => sh[1].length).map((sh, k) => '<h3>' + esc(t("atm." + sh[0])) + '</h3><div class="atm-row atm-marq' + (k % 2 === 0 ? " rev" : "") + '"><div class="atm-move" style="animation-duration:' + (sh[1].length * 4 + 14) + 's">' + strip(sh[1]) + "</div></div>").join("") + "</section>";

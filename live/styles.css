@@ -1145,3 +1145,27 @@ html[data-palette]:not([data-palette="navy"]) .sidebar nav .nav-qr .qr-ic{backgr
 html[data-palette]:not([data-palette="navy"]) .fn-btn{background:var(--btn-bg);color:var(--on-accent,#fff)}
 .prof-mod{list-style:none;margin:16px 0 4px}.prof-mod h4{margin:0;font-size:15px;color:var(--fb-blue)}
 .prof-modline{font-weight:700;margin:8px 0 0}
+/* Light look (05.12): white page and white blocks, palette colour only as accent. Navy keeps its dark look. */
+html[data-palette]:not([data-palette="navy"]){--fb-bg:#ffffff;--lt-tint:color-mix(in srgb,var(--btn-bg) 7%,#ffffff);--lt-head:color-mix(in srgb,var(--btn-bg) 72%,#000000);--fb-card:#ffffff;--fb-blue-soft:var(--lt-tint);--fb-line:color-mix(in srgb,var(--btn-bg) 12%,#e9e9e9);--fb-hover:var(--lt-tint);--fb-divider:color-mix(in srgb,var(--btn-bg) 18%,#dddddd)}
+html[data-palette]:not([data-palette="navy"]) body{background:#ffffff}
+html[data-palette]:not([data-palette="navy"]) .atm,html[data-palette]:not([data-palette="navy"]) .pdark{background:#ffffff;color:var(--fb-text);border:1px solid var(--fb-line);box-shadow:0 2px 12px rgba(0,0,0,.04)}
+html[data-palette]:not([data-palette="navy"]) .atm h2,html[data-palette]:not([data-palette="navy"]) .pdark h2{color:var(--lt-head)}
+html[data-palette]:not([data-palette="navy"]) .atm h3{color:var(--fb-text)}
+html[data-palette]:not([data-palette="navy"]) .atm-sub,html[data-palette]:not([data-palette="navy"]) .pdark>p{color:var(--fb-text-2)}
+html[data-palette]:not([data-palette="navy"]) .atm a,html[data-palette]:not([data-palette="navy"]) .pdark a{color:var(--btn-bg)}
+html[data-palette]:not([data-palette="navy"]) .atm-play:after{border-left-color:var(--btn-bg)}
+html[data-palette]:not([data-palette="navy"]) .pcard{background:var(--lt-tint);border-color:color-mix(in srgb,var(--btn-bg) 10%,transparent);color:var(--fb-text)}
+html[data-palette]:not([data-palette="navy"]) .pcard b{color:var(--lt-head)}
+html[data-palette]:not([data-palette="navy"]) .pcard small{color:var(--fb-text-2)}
+html[data-palette]:not([data-palette="navy"]) .pcard em{color:var(--btn-bg)}
+html[data-palette]:not([data-palette="navy"]) .pcard .pbar{background:color-mix(in srgb,var(--btn-bg) 15%,#ffffff)}
+/* Test covers follow the palette colour */
+.row-card.cov-test{position:relative}
+.cov-tint{position:absolute;left:0;top:0;width:108px;height:162px;border-radius:12px;pointer-events:none;mix-blend-mode:color;background:transparent}
+html[data-palette]:not([data-palette="navy"]) .cov-tint{background:var(--btn-bg)}
+.atm-view{position:fixed;inset:0;z-index:1000;background:#000;display:flex;align-items:center;justify-content:center}
+.atm-view-v{width:100%;height:100%;max-width:min(100vw,calc(100vh*9/16));object-fit:contain;background:#000}
+.atm-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.atm-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:34px;cursor:pointer;border-radius:12px}
+.atm-prev{left:8px}.atm-next{right:8px}
+.atm-card{overflow:hidden}

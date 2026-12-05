@@ -78,7 +78,7 @@
   const ACCENTS = ["blue", "teal", "violet", "green"];
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* this page only */ } } };
   // Palettes: id -> [base mode, theme-color]. Navy is the default.
-  const PALETTES = {"olive": ["light", "#f3ead6"], "cloud": ["light", "#f0eee9"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"]};
+  const PALETTES = {"olive": ["light", "#f3ead6"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"]};
   function applyTheme(mode) {
     const id = PALETTES[mode] ? mode : "olive";
     const m = PALETTES[id][0];
@@ -907,12 +907,37 @@
       '<h2 id="atm-title">' + esc(t("atm.title")) + '</h2><p class="atm-sub">' + esc(t("atm.sub")) + "</p>" +
       ATMOS.shelves.filter(sh => sh[1].length).map(sh => '<h3>' + esc(t("atm." + sh[0])) + '</h3><div class="atm-row">' + sh[1].map(card).join("") + "</div>").join("") + "</section>";
   }
+  // Tapping a card opens a clean fullscreen viewer (9:16, sound on, close, prev/next, swipe); the shelf cards never resize.
+  function atmViewer(ids, i) {
+    document.querySelector(".atm-view")?.remove();
+    const box = document.createElement("div");
+    box.className = "atm-view"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t("atm.title"));
+    box.innerHTML = '<video class="atm-view-v" controls playsinline webkit-playsinline preload="auto"></video>' +
+      '<button type="button" class="atm-x" aria-label="' + esc(t("stories.close")) + '">\u00d7</button>' +
+      '<button type="button" class="atm-nav atm-prev" aria-label="\u2039">\u2039</button><button type="button" class="atm-nav atm-next" aria-label="\u203a">\u203a</button>';
+    const v = box.querySelector("video");
+    const show = k => { i = (k + ids.length) % ids.length; v.poster = "atmos/" + ids[i] + ".jpg"; v.src = "atmos/" + ids[i] + ".mp4"; v.muted = false; v.play().catch(() => {}); box.querySelector(".atm-prev").hidden = box.querySelector(".atm-next").hidden = ids.length < 2; };
+    const close = () => { v.pause(); box.remove(); document.removeEventListener("keydown", key); document.body.style.overflow = ""; };
+    const key = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") show(i + 1); else if (e.key === "ArrowLeft") show(i - 1); };
+    box.querySelector(".atm-x").addEventListener("click", close);
+    box.querySelector(".atm-prev").addEventListener("click", () => show(i - 1));
+    box.querySelector(".atm-next").addEventListener("click", () => show(i + 1));
+    v.addEventListener("ended", () => { if (ids.length > 1) show(i + 1); });
+    let sx = null;
+    box.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); });
+    document.addEventListener("keydown", key);
+    document.body.style.overflow = "hidden";
+    document.body.appendChild(box);
+    show(i);
+    box.querySelector(".atm-x").focus();
+  }
   document.addEventListener("click", e => {
     const c = e.target.closest && e.target.closest(".atm-card");
     if (!c) return;
-    const v = document.createElement("video");
-    v.className = "atm-card atm-live"; v.controls = true; v.playsInline = true; v.autoplay = true; v.src = "atmos/" + c.dataset.atm + ".mp4"; v.poster = "atmos/" + c.dataset.atm + ".jpg";
-    c.replaceWith(v); v.play().catch(() => {});
+    const row = c.closest(".atm-row");
+    const ids = row ? [...row.querySelectorAll(".atm-card")].map(x => x.dataset.atm) : [c.dataset.atm];
+    atmViewer(ids, Math.max(0, ids.indexOf(c.dataset.atm)));
   });
   async function overview() {
     let p = null, n = { items: [], unread_count: 0 }, inv = { items: [] };
@@ -1767,7 +1792,7 @@
     const PROF_ORDER = ["entrepreneur", "marketer", "sales-manager", "head-of-sales", "ai", "finance", "manager", "cfo", "ops-director", "hr", "owner-restaurant", "owner-beauty", "owner-dentistry", "owner-retail", "seller-kaspi", "owner-construction", "owner-education", "owner-manufacturing", "importer-china", "owner-franchise", "b2b-tenders", "smm", "targetologist"];
     const rank = id => { const i = PROF_ORDER.indexOf(id); return i < 0 ? 900 : i; };
     list = list.slice().sort((a, b) => rank(a.id) - rank(b.id));
-    const cards = list.map(p => { const st = stats(p); return '<button type="button" class="pcard' + (st.done ? " started" : "") + '" data-prof="' + esc(p.id) + '"><b>' + esc(L(p.title)) + "</b><small>" + esc(t("prof.cert", { courses: st.cs.length })) + "</small>" + (st.done ? '<i class="pbar"><i style="width:' + st.pct + '%"></i></i>' : "") + "<em>" + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</em></button>"; }).join("");
+    const cards = list.map(p => { const st = stats(p); return '<button type="button" class="pcard' + (st.done ? " started" : "") + '" data-prof="' + esc(p.id) + '"><b>' + esc(L(p.title)) + "</b><small>" + esc(t("prof.cert", { courses: st.cs.length || p.courses.length })) + "</small>" + (st.done ? '<i class="pbar"><i style="width:' + st.pct + '%"></i></i>' : "") + "<em>" + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</em></button>"; }).join("");
     content.innerHTML = '<section class="pdark"><h2>' + esc(t("prof.title")) + "</h2><p>" + esc(t("prof.text")) + '</p><div class="pgrid">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div></section>";
     content.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.prof; render("professions"); }));
   }
@@ -1842,7 +1867,7 @@
     const TOP_TESTS = ["strengths", "stress-burnout", "money-mindset", "entrepreneur-potential", "depressiya", "big-five", "leadership-style", "emotional-intelligence"];
     const coverCard = (attrs, src, label) => '<' + (attrs.startsWith("href") ? "a" : "button type=\"button\"") + ' class="row-card is-book" ' + attrs + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"><small>' + esc(label) + "</small></" + (attrs.startsWith("href") ? "a" : "button") + ">";
     const shelf = (title, cards, cls) => '<section class="lib-row ' + (cls || "lib-books") + '"><h3>' + esc(title) + '</h3><div class="lib-track">' + cards.join("") + "</div></section>";
-    const testsRow = shelf(t("lib.topTests"), TOP_TESTS.map(s => coverCard('data-view="tests"', "covers-test/" + s + ".jpg", t("testShort." + s))));
+    const testsRow = shelf(t("lib.topTests"), TOP_TESTS.map(s => coverCard('data-view="tests"', "covers-test/" + s + ".jpg", t("testShort." + s)).replace('class="row-card is-book"', 'class="row-card is-book cov-test"').replace("<small>", '<i class="cov-tint" aria-hidden="true"></i><small>')));
     const TOP_PROF = ["entrepreneur", "marketer", "sales-manager", "head-of-sales", "ai", "finance"];
     const profRow = shelf(t("lib.topProf"), TOP_PROF.map(p => '<button type="button" class="row-card" data-prof-go="' + p + '"><img src="covers-prof/' + p + '.jpg" alt="" loading="lazy" decoding="async"><small>' + esc(t("lib.prof." + p)) + "</small></button>"), "lib-profs");
     const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];

@@ -1211,3 +1211,6 @@ body.fb-open{overflow:hidden}
   .welcome h1{font-size:22px}
   .welcome-mark{font-size:90px}
 }
+
+/* 05.12: atmosphere shelves as endless strips */
+.atm-marq{overflow:hidden;scroll-snap-type:none;margin:0 -16px;padding:0 16px}.atm-move{display:flex;gap:8px;width:max-content;animation:bsL 70s linear infinite}.atm-marq.rev .atm-move{animation-name:bsR}.atm-marq .atm-card{flex:0 0 112px;scroll-snap-align:none}.atm-marq:active .atm-move,.atm-marq:hover .atm-move{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.atm-move{animation:none}}

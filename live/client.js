@@ -15,7 +15,7 @@
   // "pilot" (owner-only artifact build) shows both menus without a role check.
   const APP = ["admin", "pilot"].includes(document.body.dataset.app) ? document.body.dataset.app : "resident";
   const ADMIN_VIEWS = ["events-admin", "admin", "admin-experts", "admin-learn", "admin-announcements", "admin-discounts", "admin-stats", "admin-feedback", "admin-referrals", "admin-staff", "admin-loans", "admin-pulse", "admin-polls", "admin-learning-orders", "admin-chats", "admin-trust", "admin-deals", "admin-partners", "admin-proposals", "admin-signups", "admin-bans", "admin-activity", "admin-subscriptions"];
-  const RESIDENT_ONLY = ["books", "blogger", "overview", "membership", "companies", "notifications", "profile", "my-card", "experts", "learn", "course", "lesson", "team", "announcements", "discounts", "card", "partner", "feedback", "business", "certificate", "checkin", "polls", "services", "me", "messages", "support", "together", "journal", "thanks", "chat", "tests", "test", "settings", "member", "trust", "deals", "deal", "host", "recordings", "templates", "professions", "partner-apply"];
+  const RESIDENT_ONLY = ["books", "reads", "blogger", "overview", "membership", "companies", "notifications", "profile", "my-card", "experts", "learn", "course", "lesson", "team", "announcements", "discounts", "card", "partner", "feedback", "business", "certificate", "checkin", "polls", "services", "me", "messages", "support", "together", "journal", "thanks", "chat", "tests", "test", "settings", "member", "trust", "deals", "deal", "host", "recordings", "templates", "professions", "partner-apply"];
   // Own phone sign-in (SMS code against our API) replaces Supabase when authMode is "phone".
   const ownAuth = cfg.authMode === "phone" && !!apiBase;
   let supabaseClient = null;
@@ -50,7 +50,7 @@
   const VIEW_KEYS = {
     overview: "overview", support: "messages", together: "together", journal: "journal", thanks: "thanks", events: "events", "events-admin": "eventsAdmin", members: "members", companies: "companies",
     membership: "membership", notifications: "notifications", profile: "profile", admin: "admin",
-    experts: "experts", "admin-experts": "adminExperts", learn: "learn", course: "learn", lesson: "learn", team: "team", "admin-learn": "adminLearn",
+    experts: "experts", "admin-experts": "adminExperts", learn: "learn", reads: "reads", course: "learn", lesson: "learn", team: "team", "admin-learn": "adminLearn",
     announcements: "announcements", "admin-announcements": "adminAnnouncements",
     discounts: "discounts", card: "card", "my-card": "myCard", partner: "partner", "admin-discounts": "adminDiscounts", feedback: "feedback", "admin-stats": "adminStats", "admin-feedback": "adminFeedback", "admin-referrals": "adminReferrals", "admin-staff": "adminStaff", business: "business", "admin-loans": "adminLoans", certificate: "certificate", checkin: "checkin", polls: "polls", "admin-pulse": "adminPulse", "admin-polls": "adminPolls", "admin-learning-orders": "adminLearningOrders", services: "services", messages: "messages", chat: "chat", "admin-chats": "adminChats", tests: "tests", test: "test", settings: "settings", member: "member", trust: "trust", "admin-trust": "adminTrust", deals: "deals", deal: "deal", "admin-deals": "adminDeals", "admin-partners": "adminPartners", blogger: "blogger", "admin-signups": "adminSignups", "admin-bans": "adminBans", "admin-activity": "adminActivity", "admin-subscriptions": "adminSubscriptions", "admin-proposals": "adminProposals", host: "host", recordings: "recordings", books: "books", templates: "templates", professions: "professions", "partner-apply": "partnerApply", me: "me"
   };
@@ -632,8 +632,8 @@
   const BLOCK_ICONS = { events: ic("calendar"), learn: ic("learn"), business: ic("business"), experts: ic("star"), discounts: ic("percent") };
   const BLOCK_OF = { events: "overview", journal: "overview", thanks: "overview", experts: "overview", members: "overview", member: "overview", announcements: "discounts", polls: "overview",
     "my-card": "me", course: "learn", lesson: "learn", certificate: "learn", tests: "learn", test: "learn", deal: "discounts", deals: "discounts", partner: "discounts", card: "discounts",
-    notifications: "messages", together: "messages", support: "messages", chat: "messages", "my-card": "account", host: "overview", blogger: "me", "partner-apply": "me", books: "learn", professions: "learn", templates: "learn", recordings: "learn", profile: "account", settings: "me", trust: "account", membership: "account", team: "account", companies: "account", checkin: "me", services: "me" };
-  const BLOCK_TABS = { overview: ["overview", "events", "experts", "members", "journal", "thanks"], learn: ["learn", "books", "professions", "tests", "templates", "recordings"], business: ["business"], account: ["my-card", "profile", "companies", "trust", "membership", "team"], discounts: ["discounts", "announcements", "deals", "partner", "card"], messages: ["messages", "together", "notifications", "support"] };
+    notifications: "messages", together: "messages", support: "messages", chat: "messages", "my-card": "account", host: "overview", blogger: "me", "partner-apply": "me", books: "learn", reads: "learn", professions: "learn", templates: "learn", recordings: "learn", profile: "account", settings: "me", trust: "account", membership: "account", team: "account", companies: "account", checkin: "me", services: "me" };
+  const BLOCK_TABS = { overview: ["overview", "events", "experts", "members", "journal", "thanks"], learn: ["learn", "reads", "books", "professions", "tests", "templates", "recordings"], business: ["business"], account: ["my-card", "profile", "companies", "trust", "membership", "team"], discounts: ["discounts", "announcements", "deals", "partner", "card"], messages: ["messages", "together", "notifications", "support"] };
   const isPrimary = v => !!document.querySelector('.sidebar nav [data-primary][data-view="' + v + '"]');
   // Bottom-bar button that lights up for a screen: its block, or "Сервисы" for everything else.
   const navBlock = v => { const b = BLOCK_OF[v] || v; return isPrimary(b) ? b : isPrimary("me") ? "me" : isPrimary("services") ? "services" : b; };
@@ -833,7 +833,7 @@
   const cleanNiche = v => { const x = String(v || "").trim(); return x && x.length <= 70 && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(x) ? x : ""; };
   async function libraryPreview() {
     const get = async u => { try { return await (await fetch(u)).json(); } catch { return {}; } };
-    const [books, courses, profs] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json"), get("professions.json")]);
+    const [books, courses, profs] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json"), get("professions.json"), loadFreeBooks()]);
     const panel = document.querySelector(".login-panel");
     if (!panel || token()) return;
     const b = Object.entries(books), c = Object.entries(courses), pr = Array.isArray(profs) ? profs : [];
@@ -847,6 +847,7 @@
     const box = document.createElement("section");
     box.className = "guest-lib";
     box.innerHTML = "<h3>" + esc(t("guestLib.title")) + '</h3><p class="muted">' + esc(t("guestLib.text", { books: b.length, courses: c.length, profs: pr.length })) + "</p>" +
+      (freeBooks && freeBooks.length ? "<h4>" + esc(t("fbooks.shelfGuest", { n: freeBooks.length })) + '</h4><div class="guest-lib-row fb-guest">' + fbSorted().map(fbCard).join("") + "</div>" : "") +
       (pr.length ? "<h4>" + esc(t("guestLib.profs")) + '</h4><div class="guest-lib-row">' + pick(pr, 10).map(prof).join("") + "</div>" : "") +
       "<h4>" + esc(t("guestLib.quizzes")) + '</h4><div class="guest-quiz-row">' + GUEST_QUIZZES.map(quiz).join("") + "</div>" +
       "<h4>" + esc(t("guestLib.courses")) + '</h4><div class="guest-lib-row">' + pick(c, 10).map(card).join("") + "</div>" +
@@ -1830,6 +1831,85 @@
   ];
   const ROLE_CATS = { owner: ["finance", "management", "growth"], sales: ["sales", "marketing"], marketing: ["marketing", "ai"], manager: ["management", "sales"], start: ["growth", "finance", "marketing"] };
   const listenPct = slug => { const p = lsGet("friends.listen", {})["audio/" + slug + ".mp3"]; return p ? Math.round(p * 100) : 0; };
+  // ---------- «Книги»: full texts in the public domain (author and translator died 70+ years ago), free for everyone, even without signing in ----------
+  let freeBooks = null, freeBooksLoading = null;
+  const loadFreeBooks = () => freeBooks ? Promise.resolve(freeBooks) : (freeBooksLoading = freeBooksLoading || fetch("books/manifest.json").then(r => r.ok ? r.json() : { books: [] }).then(j => (freeBooks = j.books || [])).catch(() => (freeBooks = [])));
+  const fbL = o => { const l = I18N.getLocale(); return (o && (o[l] || o.ru || o.en)) || ""; };
+  const fbSorted = () => { const kk = I18N.getLocale() === "kk"; return (freeBooks || []).slice().sort((a, b) => (kk ? (b.lang === "kk") - (a.lang === "kk") : (a.lang === "kk") - (b.lang === "kk"))); };
+  const fbCover = b => '<span class="fb-cover" style="--fb:' + esc(/^#[0-9a-f]{6}$/i.test(b.color) ? b.color : "#2d4a7a") + '" aria-hidden="true"><small>' + esc(fbL(b.author)) + "</small><b>" + esc(fbL(b.title).replace(/^[^.]{2,20}\.\s+(?=\S)/, "")) + "</b><i>friends." + " \u00b7 " + t(b.lang === "kk" ? "fbooks.tagKk" : "fbooks.tagEn") + "</i></span>";
+  const fbState = () => lsGet("friends.fbook", {});
+  const fbPct = b => { const s = fbState()[b.id]; return s ? Math.round(100 * (s.ch + 1) / b.chapters.length) : 0; };
+  const fbCard = b => { const p = fbPct(b); return '<button type="button" class="row-card is-book fb-card" data-fbook="' + esc(b.id) + '" aria-label="' + esc(fbL(b.title) + ", " + fbL(b.author)) + '">' + fbCover(b) + (p ? '<i class="row-prog" style="width:' + p + '%"></i>' : "") + "<small>" + esc(fbL(b.title)) + "</small></button>"; };
+  function freeBooksRow(opts = {}) {
+    if (!freeBooks || !freeBooks.length) return "";
+    return '<section class="lib-row lib-books fb-row"><h3>' + esc(t("fbooks.shelf")) + ' <span class="lib-count">' + freeBooks.length + "</span>" + (opts.more ? ' <button type="button" class="text-button fb-more" data-view="reads">' + esc(t("fbooks.all")) + "</button>" : "") + '</h3><p class="muted fb-note">' + esc(t("fbooks.note")) + '</p><div class="lib-track">' + fbSorted().map(fbCard).join("") + "</div></section>";
+  }
+  async function reads() {
+    await loadFreeBooks();
+    const groups = [["kk", t("fbooks.kk")], ["money", t("fbooks.t.money")], ["mindset", t("fbooks.t.mindset")], ["biography", t("fbooks.t.biography")], ["management", t("fbooks.t.management")], ["sales", t("fbooks.t.sales")], ["strategy", t("fbooks.t.strategy")], ["economics", t("fbooks.t.economics")]];
+    const going = (freeBooks || []).filter(b => fbState()[b.id]);
+    const row = (title, list) => list.length ? '<section class="lib-row lib-books"><h3>' + esc(title) + ' <span class="lib-count">' + list.length + '</span></h3><div class="lib-track">' + list.map(fbCard).join("") + "</div></section>" : "";
+    content.innerHTML = '<div class="lib-home fb-home"><div class="fb-hero"><b>' + esc(t("fbooks.heroTitle", { n: (freeBooks || []).length })) + "</b><p>" + esc(t("fbooks.note")) + "</p></div>" +
+      row(t("fbooks.continue"), going) + groups.map(([k, title]) => row(title, (freeBooks || []).filter(b => k === "kk" ? b.lang === "kk" : b.lang !== "kk" && b.topic === k))).join("") +
+      '<p class="muted fb-legal">' + esc(t("fbooks.legal")) + "</p></div>";
+  }
+  async function openFreeBook(id, chapter) {
+    await loadFreeBooks();
+    const b = (freeBooks || []).find(x => x.id === id);
+    if (!b) return;
+    document.querySelector(".fb-reader")?.remove();
+    const st = fbState(), saved = st[id] || { ch: 0, y: 0 };
+    let ch = Number.isInteger(chapter) ? chapter : Math.min(saved.ch || 0, b.chapters.length - 1);
+    let size = lsGet("friends.fbookSize", 18);
+    const box = document.createElement("div");
+    box.className = "fb-reader";
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", fbL(b.title));
+    box.innerHTML = '<div class="fb-bar"><button type="button" class="icon-button fb-close" aria-label="' + esc(t("fbooks.close")) + '">' + ic("back") + '</button><div class="fb-bar-t"><b>' + esc(fbL(b.title)) + "</b><small>" + esc(fbL(b.author)) + '</small></div><button type="button" class="icon-button fb-size" aria-label="' + esc(t("fbooks.size")) + '">Aa</button><button type="button" class="icon-button fb-toc-btn" aria-label="' + esc(t("fbooks.toc")) + '">☰</button></div>' +
+      '<div class="fb-scroll"><article class="fb-text" lang="' + esc(b.lang) + '"></article></div><div class="fb-foot"><button type="button" class="ghost-button fb-prev">‹ ' + esc(t("fbooks.prev")) + '</button><span class="fb-pos"></span><button type="button" class="primary-button fb-next">' + esc(t("fbooks.next")) + " ›</button></div>" +
+      '<div class="fb-toc" hidden><div class="fb-toc-head"><b>' + esc(t("fbooks.toc")) + '</b><button type="button" class="icon-button fb-toc-close" aria-label="' + esc(t("fbooks.close")) + '">×</button></div><ol>' + b.chapters.map((c, i) => '<li><button type="button" data-fb-ch="' + i + '">' + esc(c || t("fbooks.part", { n: i + 1 })) + "</button></li>").join("") + '</ol><p class="muted fb-rights">' + esc(t("fbooks.rights", { people: b.rights.people.map(p => p.name + " (†" + p.died + ")").join(", "), source: b.rights.source })) + "</p></div>";
+    document.body.appendChild(box);
+    document.body.classList.add("fb-open");
+    const scroller = box.querySelector(".fb-scroll"), text = box.querySelector(".fb-text");
+    const save = () => { const s = fbState(); s[id] = { ch, y: scroller.scrollTop, at: Date.now() }; lsSet("friends.fbook", s); };
+    const para = p => p.startsWith("## ") ? "<h3>" + esc(p.slice(3)) + "</h3>" : "<p>" + esc(p) + "</p>";
+    async function show(n, y) {
+      ch = Math.max(0, Math.min(n, b.chapters.length - 1));
+      text.innerHTML = '<p class="muted">' + esc(t("common.loading")) + "</p>";
+      let c = null;
+      try { const r = await fetch("books/" + encodeURIComponent(b.id) + "/" + ch + ".json"); if (r.ok) c = await r.json(); } catch { /* offline */ }
+      if (!c) { text.innerHTML = '<p class="muted">' + esc(t("fbooks.error")) + "</p>"; return; }
+      const last = ch === b.chapters.length - 1;
+      text.style.fontSize = size + "px";
+      text.innerHTML = "<h2>" + esc(c.t || t("fbooks.part", { n: ch + 1 })) + "</h2>" + c.p.map(para).join("") +
+        (last ? '<div class="fb-end"><b>' + esc(t("fbooks.endTitle")) + "</b><p>" + esc(t(token() ? "fbooks.endText" : "fbooks.endGuest")) + "</p>" + (token() ? '<button type="button" class="primary-button fb-close-end">' + esc(t("fbooks.endBtn")) + "</button>" : '<button type="button" class="primary-button fb-join">' + esc(t("fbooks.join")) + "</button>") + "</div>" : "");
+      box.querySelector(".fb-pos").textContent = (ch + 1) + " / " + b.chapters.length;
+      box.querySelector(".fb-prev").disabled = ch === 0;
+      box.querySelector(".fb-next").hidden = last;
+      scroller.scrollTop = y || 0;
+      save();
+      trackView("fbook:" + b.id);
+    }
+    const close = () => { save(); box.remove(); document.body.classList.remove("fb-open"); document.removeEventListener("keydown", onKey); if (active === "reads" && token()) reads(); };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    let tick = 0;
+    scroller.addEventListener("scroll", () => { clearTimeout(tick); tick = setTimeout(save, 400); }, { passive: true });
+    box.addEventListener("click", e => {
+      const x = e.target;
+      if (x.closest(".fb-close") || x.closest(".fb-close-end")) return close();
+      if (x.closest(".fb-join")) { close(); return login(); }
+      if (x.closest(".fb-prev")) return show(ch - 1);
+      if (x.closest(".fb-next")) return show(ch + 1);
+      if (x.closest(".fb-toc-btn")) { box.querySelector(".fb-toc").hidden = false; return; }
+      if (x.closest(".fb-toc-close")) { box.querySelector(".fb-toc").hidden = true; return; }
+      const j = x.closest("[data-fb-ch]");
+      if (j) { box.querySelector(".fb-toc").hidden = true; return show(Number(j.dataset.fbCh)); }
+      if (x.closest(".fb-size")) { size = size >= 24 ? 15 : size + 3; lsSet("friends.fbookSize", size); text.style.fontSize = size + "px"; }
+    });
+    box.querySelector(".fb-close").focus();
+    await show(ch, Number.isInteger(chapter) ? 0 : saved.y);
+  }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fbook]"); if (!b) return; e.preventDefault(); e.stopPropagation(); openFreeBook(b.dataset.fbook); }, true);
   function libraryHome(all) {
     if (learnQuery.trim()) return "";
     const covers = coverManifest || {}, audio = audioManifest || {}, saved = lsGet("friends.saved", []), prefs = lsGet("friends.prefs", null);
@@ -1873,7 +1953,7 @@
     const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];
     const docsRow = shelf(t("lib.topDocs"), DOCS.map(([f, ext, k]) => coverCard('href="templates/' + f + "." + ext + '" download', "covers-doc/" + f + ".jpg", t(k))));
     const tiles = "";
-    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
@@ -1993,7 +2073,7 @@
     const access = await api("/v1/learn/access");
     if (!access.access) return learnGuest(access);
     const d = await api("/v1/learn/courses");
-    await loadCovers();
+    await Promise.all([loadCovers(), loadFreeBooks()]);
     const allItems = d.items.slice();
     d.items = await sortVoicedFirst(scoped(d.items));
     const via = access.via === "employer" ? '<p class="demo-note">' + esc(t("learn.viaEmployer", { name: access.employer_name || t("admin.member") })) + "</p>" : "";
@@ -3764,7 +3844,7 @@
   // ---------- Learning for non-members: catalog with locks and the AI academy ----------
   async function learnGuest(access) {
     const [d, prods] = await Promise.all([api("/v1/learn/courses"), api("/v1/learn/products").catch(() => ({ items: [] }))]);
-    await loadCovers();
+    await Promise.all([loadCovers(), loadFreeBooks()]);
     const allItems = d.items.slice();
     d.items = await sortVoicedFirst(scoped(d.items));
     const owned = new Set(access.tracks || []);
@@ -5157,7 +5237,7 @@
     content.querySelectorAll("[data-deal]").forEach(b => b.addEventListener("click", () => { dealId = b.dataset.deal; render("deal"); }));
   }
 
-  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return learn(); }, books: () => { switchCatalog("books"); return learn(); }, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
+  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return learn(); }, books: () => { switchCatalog("books"); return learn(); }, reads, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
 
   function allowed(view) {
     if (!RENDERERS[view]) return false;
@@ -5248,6 +5328,9 @@
     // ?prof=<id>: a profession link from a broadcast, matched to the person's niche.
     const profParam = (new URLSearchParams(location.search).get("prof") || "").trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(profParam)) { profOpen = profParam; pendingView = "professions"; active = "professions"; }
+    // ?book=<id>: a free full-text book opens in the reader, signed in or not.
+    const bookParam = (new URLSearchParams(location.search).get("book") || "").trim().toLowerCase();
+    if (/^[a-z0-9-]{2,60}$/.test(bookParam)) setTimeout(() => openFreeBook(bookParam), 700);
     candidateToken = new URLSearchParams(location.search).get("test");
     if (candidateToken) { document.body.classList.add("candidate-mode"); return candidateTest(candidateToken); }
     authBar();

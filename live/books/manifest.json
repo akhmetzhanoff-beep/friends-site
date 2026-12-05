@@ -1,0 +1,909 @@
+{
+ "books": [
+  {
+   "id": "altynsarin-angimeler",
+   "lang": "kk",
+   "title": {
+    "ru": "Алтынсарин. Рассказы и стихи",
+    "kk": "Алтынсарин. Әңгімелер мен өлеңдер",
+    "en": "Altynsarin. Stories and Poems"
+   },
+   "author": {
+    "ru": "Ыбырай Алтынсарин",
+    "kk": "Ыбырай Алтынсарин",
+    "en": "Ybyrai Altynsarin"
+   },
+   "year": 1879,
+   "topic": "classics",
+   "color": "#7a5a2f",
+   "chapters": [
+    "Абылай хан … Әділдік",
+    "Әке мен бала … Бай мен жарлы баласы",
+    "Бақша ағаштары … Дүние қалай етсең табылады",
+    "Жамандыққа жақсылық … Зеректік",
+    "Қанағат … Қыпшақ Сейітқұл",
+    "Лұқпан әкім … Өтіріктің залалы",
+    "Петр патшаның тергелгені … Таза бұлақ",
+    "Талаптың пайдасы … Ізбасты",
+    "Ананың сүюі … Өзен"
+   ],
+   "minutes": 69,
+   "rights": {
+    "people": [
+     {
+      "name": "Ыбырай Алтынсарин",
+      "died": 1889
+     }
+    ],
+    "free_since": 1960,
+    "source": "Wikisource (wikisource.org)",
+    "url": "https://wikisource.org/wiki/Ыбырай_Алтынсарин"
+   }
+  },
+  {
+   "id": "baitursynuly-olender",
+   "lang": "kk",
+   "title": {
+    "ru": "Байтурсынулы. Стихи",
+    "kk": "Байтұрсынұлы. Өлеңдер",
+    "en": "Baitursynuly. Poems"
+   },
+   "author": {
+    "ru": "Ахмет Байтурсынулы",
+    "kk": "Ахмет Байтұрсынұлы",
+    "en": "Akhmet Baitursynuly"
+   },
+   "year": 1911,
+   "topic": "classics",
+   "color": "#4a5a2f",
+   "chapters": [
+    "Адамдық диқаншысы … Анама хат",
+    "Ат … Балықшы мен балық",
+    "Данышпан Аликтің ажалы … Есек пен үкі",
+    "Жадовскаядан … Қазақ қалпы",
+    "Қазақ салты … Сорлы болған мұжық",
+    "Сөз иесінен … Тілек батам"
+   ],
+   "minutes": 41,
+   "rights": {
+    "people": [
+     {
+      "name": "Ахмет Байтұрсынұлы",
+      "died": 1937
+     }
+    ],
+    "free_since": 2008,
+    "source": "Wikisource (wikisource.org)",
+    "url": "https://wikisource.org/wiki/Ахмет_Байтұрсынұлы"
+   }
+  },
+  {
+   "id": "baitursynuly-qyryq-mysal",
+   "lang": "kk",
+   "title": {
+    "ru": "Байтурсынулы. Сорок басен",
+    "kk": "Байтұрсынұлы. Қырық мысал",
+    "en": "Baitursynuly. Forty Fables"
+   },
+   "author": {
+    "ru": "Ахмет Байтурсынулы",
+    "kk": "Ахмет Байтұрсынұлы",
+    "en": "Akhmet Baitursynuly"
+   },
+   "year": 1909,
+   "topic": "classics",
+   "color": "#6b3f2a",
+   "chapters": [
+    "Айна мен маймыл … Аңдарға келген індет",
+    "Арыстан, киік һәм түлкі … Екі бөшке",
+    "Екі шыбын … Жарлы бай",
+    "Жас ағаш … Кісі мен арыстан",
+    "Кісі мен аю … Қайыршы мен Қыдыр",
+    "Қайырымды түлкі … Қарға мен түлкі",
+    "Қартайған арыстан … Қасқыр мен тырна",
+    "Маймыл … Өзен мен Қарасу",
+    "Сары шымшық … Шал мен жұмыскер",
+    "Шымшық пен көгершін"
+   ],
+   "minutes": 66,
+   "rights": {
+    "people": [
+     {
+      "name": "Ахмет Байтұрсынұлы",
+      "died": 1937
+     }
+    ],
+    "free_since": 2008,
+    "source": "Wikisource (wikisource.org)",
+    "url": "https://wikisource.org/wiki/Ахмет_Байтұрсынұлы"
+   }
+  },
+  {
+   "id": "abai-olender",
+   "lang": "kk",
+   "title": {
+    "ru": "Абай. Стихи и поэмы",
+    "kk": "Абай. Өлеңдер мен поэмалар",
+    "en": "Abai. Poems"
+   },
+   "author": {
+    "ru": "Абай Кунанбаев",
+    "kk": "Абай Құнанбайұлы",
+    "en": "Abai Qunanbaiuly"
+   },
+   "year": 1909,
+   "topic": "classics",
+   "color": "#2f5d7a",
+   "chapters": [
+    "Әзім әңгімесі",
+    "Вадим (Лермонтовтан)",
+    "Ескендір",
+    "Масғұт",
+    "Абыралыға … Аш қарын жұбана ма майлы ас жемей?",
+    "Әйелің – Медет қызы, аты Ырым … Болыс болдым мінеки",
+    "Бөстегім, құтылдың ба Көтібақтан? … Біреудің кісісі өлсе, қаралы - ол",
+    "Біреуден біреу артылса … Жазғытұры",
+    "Жалын мен оттан жаралып … Жігіттер, ойын арзан, күлкі қымбат",
+    "Заман ақыр жастары … Көңілім қайтты достан да, дұшпаннан да",
+    "Көк ала бұлт сөгіліп … Қансонарда бүркітші шығады аңға",
+    "Қара қатынға … Малға достың мұңы жоқ малдан басқа",
+    "Мәз болады болысың … Өлсе өлер табиғат, адам өлмес",
+    "Өлсем, орным қара жер сыз болмай ма? … Сегіз аяқ",
+    "Сен мені не етесің? … Ішім өлген, сыртым сау"
+   ],
+   "minutes": 147,
+   "rights": {
+    "people": [
+     {
+      "name": "Абай Құнанбайұлы",
+      "died": 1904
+     }
+    ],
+    "free_since": 1975,
+    "source": "Wikisource (wikisource.org)",
+    "url": "https://wikisource.org/wiki/Абай_Құнанбайұлы"
+   }
+  },
+  {
+   "id": "franklin-way-to-wealth",
+   "lang": "en",
+   "title": {
+    "ru": "Путь к богатству",
+    "kk": "Байлыққа жол",
+    "en": "The Way to Wealth"
+   },
+   "author": {
+    "ru": "Бенджамин Франклин",
+    "kk": "Бенджамин Франклин",
+    "en": "Benjamin Franklin"
+   },
+   "year": 1758,
+   "topic": "money",
+   "color": "#1f5f4a",
+   "chapters": [
+    "",
+    ""
+   ],
+   "minutes": 12,
+   "rights": {
+    "people": [
+     {
+      "name": "Benjamin Franklin",
+      "died": 1790
+     }
+    ],
+    "free_since": 1861,
+    "source": "Project Gutenberg eBook #43855",
+    "url": "https://www.gutenberg.org/ebooks/43855"
+   }
+  },
+  {
+   "id": "barnum-art-of-money-getting",
+   "lang": "en",
+   "title": {
+    "ru": "Искусство зарабатывать деньги",
+    "kk": "Ақша табу өнері",
+    "en": "The Art of Money Getting"
+   },
+   "author": {
+    "ru": "Ф. Т. Барнум",
+    "kk": "Ф. Т. Барнум",
+    "en": "P. T. Barnum"
+   },
+   "year": 1880,
+   "topic": "money",
+   "color": "#7a3b2e",
+   "chapters": [
+    "GOLDEN RULES FOR MAKING MONEY. By P.T. Barnum",
+    "DON'T MISTAKE YOUR VOCATION",
+    "SELECT THE RIGHT LOCATION",
+    "AVOID DEBT",
+    "PERSEVERE",
+    "WHATEVER YOU DO, DO IT WITH ALL YOUR MIGHT",
+    "USE THE BEST TOOLS",
+    "DON'T GET ABOVE YOUR BUSINESS",
+    "LEARN SOMETHING USEFUL",
+    "LET HOPE PREDOMINATE, BUT BE NOT TOO VISIONARY",
+    "DO NOT SCATTER YOUR POWERS",
+    "BE SYSTEMATIC",
+    "READ THE NEWSPAPERS",
+    "BEWARE OF \"OUTSIDE OPERATIONS\"",
+    "DON'T INDORSE WITHOUT SECURITY",
+    "ADVERTISE YOUR BUSINESS",
+    "\"DON'T READ THE OTHER SIDE\"",
+    "BE POLITE AND KIND TO YOUR CUSTOMERS",
+    "BE CHARITABLE",
+    "DON'T BLAB",
+    "PRESERVE YOUR INTEGRITY"
+   ],
+   "minutes": 67,
+   "rights": {
+    "people": [
+     {
+      "name": "P. T. Barnum",
+      "died": 1891
+     }
+    ],
+    "free_since": 1962,
+    "source": "Project Gutenberg eBook #8581",
+    "url": "https://www.gutenberg.org/ebooks/8581"
+   }
+  },
+  {
+   "id": "wattles-science-of-getting-rich",
+   "lang": "en",
+   "title": {
+    "ru": "Наука быть богатым",
+    "kk": "Бай болу ғылымы",
+    "en": "The Science of Getting Rich"
+   },
+   "author": {
+    "ru": "Уоллес Уоттлз",
+    "kk": "Уоллес Уоттлз",
+    "en": "Wallace D. Wattles"
+   },
+   "year": 1910,
+   "topic": "mindset",
+   "color": "#2d4a7a",
+   "chapters": [
+    "PREFACE",
+    "CHAPTER I. The Right to be Rich",
+    "CHAPTER II. There is a Science of Getting Rich",
+    "CHAPTER III. Is Opportunity Monopolized?",
+    "CHAPTER IV. The First Principle in the Science of Getting Rich",
+    "CHAPTER V. Increasing Life",
+    "CHAPTER VI. How Riches Come to You",
+    "CHAPTER VII. Gratitude",
+    "CHAPTER VIII. Thinking in the Certain Way",
+    "CHAPTER IX. How to Use the Will",
+    "CHAPTER X. Further Use of the Will",
+    "CHAPTER XI. Acting in the Certain Way",
+    "CHAPTER XII. Efficient Action",
+    "CHAPTER XIII. Getting into the Right Business",
+    "CHAPTER XIV. The Impression of Increase",
+    "CHAPTER XV. The Advancing Man",
+    "CHAPTER XVI. Some Cautions, and Concluding Observations",
+    "CHAPTER XVII. Summary of the Science of Getting Rich"
+   ],
+   "minutes": 115,
+   "rights": {
+    "people": [
+     {
+      "name": "Wallace D. Wattles",
+      "died": 1911
+     }
+    ],
+    "free_since": 1982,
+    "source": "Project Gutenberg eBook #59844",
+    "url": "https://www.gutenberg.org/ebooks/59844"
+   }
+  },
+  {
+   "id": "allen-as-a-man-thinketh",
+   "lang": "en",
+   "title": {
+    "ru": "Как человек мыслит",
+    "kk": "Адам қалай ойлайды",
+    "en": "As a Man Thinketh"
+   },
+   "author": {
+    "ru": "Джеймс Аллен",
+    "kk": "Джеймс Аллен",
+    "en": "James Allen"
+   },
+   "year": 1903,
+   "topic": "mindset",
+   "color": "#5a4a7a",
+   "chapters": [
+    "BY",
+    "FOREWORD",
+    "THOUGHT AND CHARACTER",
+    "EFFECT OF THOUGHT ON CIRCUMSTANCES",
+    "EFFECT OF THOUGHT ON HEALTH AND THE BODY",
+    "THOUGHT AND PURPOSE",
+    "THE THOUGHT-FACTOR IN ACHIEVEMENT",
+    "VISIONS AND IDEALS",
+    "SERENITY"
+   ],
+   "minutes": 38,
+   "rights": {
+    "people": [
+     {
+      "name": "James Allen",
+      "died": 1912
+     }
+    ],
+    "free_since": 1983,
+    "source": "Project Gutenberg eBook #4507",
+    "url": "https://www.gutenberg.org/ebooks/4507"
+   }
+  },
+  {
+   "id": "conwell-acres-of-diamonds",
+   "lang": "en",
+   "title": {
+    "ru": "Акры алмазов",
+    "kk": "Алмас алқаптары",
+    "en": "Acres of Diamonds"
+   },
+   "author": {
+    "ru": "Рассел Конуэлл",
+    "kk": "Рассел Конуэлл",
+    "en": "Russell H. Conwell"
+   },
+   "year": 1890,
+   "topic": "mindset",
+   "color": "#2f6b6b",
+   "chapters": [
+    "His Life And Achievement By Robert Shackleton. With an Autobiographical Note",
+    "AN APPRECIATION",
+    "ACRES OF DIAMONDS",
+    "ACRES OF DIAMONDS · 1",
+    "ACRES OF DIAMONDS · 2",
+    "ACRES OF DIAMONDS · 3",
+    "HIS LIFE AND ACHIEVEMENTS. By Robert Shackleton. I. THE STORY OF THE SWORD",
+    "II. THE BEGINNING AT OLD LEXINGTON",
+    "III. STORY OF THE FIFTY-SEVEN CENTS",
+    "IV. HIS POWER AS ORATOR AND PREACHER",
+    "V. GIFT FOR INSPIRING OTHERS",
+    "VI. MILLIONS OF HEARERS",
+    "VII. HOW A UNIVERSITY WAS FOUNDED",
+    "VIII. HIS SPLENDID EFFICIENCY",
+    "IX. THE STORY OF ACRES OF DIAMONDS",
+    "FIFTY YEARS ON THE LECTURE PLATFORM. By Russell H. Conwell"
+   ],
+   "minutes": 219,
+   "rights": {
+    "people": [
+     {
+      "name": "Russell H. Conwell",
+      "died": 1925
+     },
+     {
+      "name": "Robert Shackleton (biography)",
+      "died": 1923
+     }
+    ],
+    "free_since": 1996,
+    "source": "Project Gutenberg eBook #368",
+    "url": "https://www.gutenberg.org/ebooks/368"
+   }
+  },
+  {
+   "id": "smiles-self-help",
+   "lang": "en",
+   "title": {
+    "ru": "Самопомощь",
+    "kk": "Өзіңе өзің көмектес",
+    "en": "Self-Help"
+   },
+   "author": {
+    "ru": "Сэмюэл Смайлс",
+    "kk": "Сэмюэл Смайлс",
+    "en": "Samuel Smiles"
+   },
+   "year": 1859,
+   "topic": "mindset",
+   "color": "#6b5a2f",
+   "chapters": [
+    "",
+    "PREFACE",
+    "INTRODUCTION TO THE FIRST EDITION",
+    "CHAPTER I. Self-Help—National and Individual · 1",
+    "CHAPTER I. Self-Help—National and Individual · 2",
+    "CHAPTER II. Leaders of Industry—Inventors and Producers · 1",
+    "CHAPTER II. Leaders of Industry—Inventors and Producers · 2",
+    "CHAPTER II. Leaders of Industry—Inventors and Producers · 3",
+    "CHAPTER III. The Great Potters—Palissy, Böttgher, Wedgwood · 1",
+    "CHAPTER III. The Great Potters—Palissy, Böttgher, Wedgwood · 2",
+    "CHAPTER IV. Application and Perseverance · 1",
+    "CHAPTER IV. Application and Perseverance · 2",
+    "CHAPTER V. Helps and Opportunities—Scientific Pursuits · 1",
+    "CHAPTER V. Helps and Opportunities—Scientific Pursuits · 2",
+    "CHAPTER V. Helps and Opportunities—Scientific Pursuits · 3",
+    "CHAPTER VI. Workers in Art · 1",
+    "CHAPTER VI. Workers in Art · 2",
+    "CHAPTER VI. Workers in Art · 3",
+    "CHAPTER VII. Industry and the Peerage · 1",
+    "CHAPTER VII. Industry and the Peerage · 2",
+    "CHAPTER VIII. Energy and Courage · 1",
+    "CHAPTER VIII. Energy and Courage · 2",
+    "CHAPTER VIII. Energy and Courage · 3",
+    "CHAPTER IX. Men of Business · 1",
+    "CHAPTER IX. Men of Business · 2",
+    "CHAPTER X. Money—Its Use and Abuse · 1",
+    "CHAPTER X. Money—Its Use and Abuse · 2",
+    "CHAPTER XI. Self-Culture—Facilities and Difficulties · 1",
+    "CHAPTER XI. Self-Culture—Facilities and Difficulties · 2",
+    "CHAPTER XI. Self-Culture—Facilities and Difficulties · 3",
+    "CHAPTER XII. Example—Models · 1",
+    "CHAPTER XII. Example—Models · 2",
+    "CHAPTER XIII. Character—The True Gentleman · 1",
+    "CHAPTER XIII. Character—The True Gentleman · 2"
+   ],
+   "minutes": 681,
+   "rights": {
+    "people": [
+     {
+      "name": "Samuel Smiles",
+      "died": 1904
+     }
+    ],
+    "free_since": 1975,
+    "source": "Project Gutenberg eBook #935",
+    "url": "https://www.gutenberg.org/ebooks/935"
+   }
+  },
+  {
+   "id": "franklin-autobiography",
+   "lang": "en",
+   "title": {
+    "ru": "Автобиография",
+    "kk": "Өмірбаян",
+    "en": "The Autobiography"
+   },
+   "author": {
+    "ru": "Бенджамин Франклин",
+    "kk": "Бенджамин Франклин",
+    "en": "Benjamin Franklin"
+   },
+   "year": 1791,
+   "topic": "biography",
+   "color": "#3b5f2e",
+   "chapters": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "minutes": 327,
+   "rights": {
+    "people": [
+     {
+      "name": "Benjamin Franklin",
+      "died": 1790
+     }
+    ],
+    "free_since": 1861,
+    "source": "Project Gutenberg eBook #148",
+    "url": "https://www.gutenberg.org/ebooks/148"
+   }
+  },
+  {
+   "id": "ford-my-life-and-work",
+   "lang": "en",
+   "title": {
+    "ru": "Моя жизнь, мои достижения",
+    "kk": "Менің өмірім мен жетістіктерім",
+    "en": "My Life and Work"
+   },
+   "author": {
+    "ru": "Генри Форд",
+    "kk": "Генри Форд",
+    "en": "Henry Ford"
+   },
+   "year": 1922,
+   "topic": "biography",
+   "color": "#24323f",
+   "chapters": [
+    "INTRODUCTION",
+    "CHAPTER I",
+    "CHAPTER II",
+    "CHAPTER III",
+    "CHAPTER IV",
+    "CHAPTER V",
+    "CHAPTER VI",
+    "CHAPTER VII",
+    "CHAPTER VIII",
+    "CHAPTER IX",
+    "CHAPTER X",
+    "CHAPTER XI",
+    "CHAPTER XII",
+    "CHAPTER XIII",
+    "CHAPTER XIV",
+    "CHAPTER XV",
+    "CHAPTER XVI",
+    "CHAPTER XVII",
+    "CHAPTER XVIII",
+    "CHAPTER XIX",
+    "THE BOOK ENDS"
+   ],
+   "minutes": 465,
+   "rights": {
+    "people": [
+     {
+      "name": "Henry Ford",
+      "died": 1947
+     },
+     {
+      "name": "Samuel Crowther (co-author)",
+      "died": 1947
+     }
+    ],
+    "free_since": 2018,
+    "source": "Project Gutenberg eBook #7213",
+    "url": "https://www.gutenberg.org/ebooks/7213"
+   }
+  },
+  {
+   "id": "taylor-scientific-management",
+   "lang": "en",
+   "title": {
+    "ru": "Принципы научного менеджмента",
+    "kk": "Ғылыми менеджмент қағидалары",
+    "en": "The Principles of Scientific Management"
+   },
+   "author": {
+    "ru": "Фредерик Тейлор",
+    "kk": "Фредерик Тейлор",
+    "en": "Frederick W. Taylor"
+   },
+   "year": 1911,
+   "topic": "management",
+   "color": "#4a4f57",
+   "chapters": [
+    "INTRODUCTION",
+    "CHAPTER I",
+    "CHAPTER II · 1",
+    "CHAPTER II · 2",
+    "CHAPTER II · 3",
+    "CHAPTER II · 4",
+    "CHAPTER II · 5",
+    "CHAPTER II · 6"
+   ],
+   "minutes": 182,
+   "rights": {
+    "people": [
+     {
+      "name": "Frederick W. Taylor",
+      "died": 1915
+     }
+    ],
+    "free_since": 1986,
+    "source": "Project Gutenberg eBook #6435",
+    "url": "https://www.gutenberg.org/ebooks/6435"
+   }
+  },
+  {
+   "id": "carnegie-art-of-public-speaking",
+   "lang": "en",
+   "title": {
+    "ru": "Искусство публичного выступления",
+    "kk": "Көпшілік алдында сөйлеу өнері",
+    "en": "The Art of Public Speaking"
+   },
+   "author": {
+    "ru": "Дейл Карнеги, Дж. Эсенвейн",
+    "kk": "Дейл Карнеги, Дж. Эсенвейн",
+    "en": "Dale Carnegie, J. Berg Esenwein"
+   },
+   "year": 1915,
+   "topic": "sales",
+   "color": "#8a3a3a",
+   "chapters": [
+    "THINGS TO THINK OF FIRST",
+    "CHAPTER I",
+    "CHAPTER II",
+    "CHAPTER III",
+    "CHAPTER IV",
+    "CHAPTER V",
+    "CHAPTER VI",
+    "CHAPTER VII",
+    "CHAPTER VIII",
+    "CHAPTER IX",
+    "CHAPTER X",
+    "CHAPTER XI",
+    "CHAPTER XII",
+    "CHAPTER XIII",
+    "CHAPTER XIV",
+    "CHAPTER XV",
+    "CHAPTER XVI",
+    "CHAPTER XVII",
+    "CHAPTER XVIII",
+    "CHAPTER XIX",
+    "CHAPTER XX",
+    "CHAPTER XXI",
+    "CHAPTER XXII",
+    "CHAPTER XXIII",
+    "CHAPTER XXIV",
+    "CHAPTER XXV",
+    "CHAPTER XXVI",
+    "CHAPTER XXVII",
+    "CHAPTER XXVIII",
+    "CHAPTER XXIX",
+    "CHAPTER XXX",
+    "CHAPTER XXXI · 1",
+    "CHAPTER XXXI · 2",
+    "CHAPTER XXXI · 3",
+    "CHAPTER XXXI · 4",
+    "CHAPTER XXXI · 5",
+    "CHAPTER XXXI · 6",
+    "CHAPTER XXXI · 7",
+    "CHAPTER XXXI · 8",
+    "CHAPTER XXXI · 9",
+    "CHAPTER XXXI · 10",
+    "CHAPTER XXXI · 11"
+   ],
+   "minutes": 795,
+   "rights": {
+    "people": [
+     {
+      "name": "J. Berg Esenwein",
+      "died": 1946
+     },
+     {
+      "name": "Dale Carnegie",
+      "died": 1955
+     }
+    ],
+    "free_since": 2026,
+    "source": "Project Gutenberg eBook #16317",
+    "url": "https://www.gutenberg.org/ebooks/16317"
+   }
+  },
+  {
+   "id": "machiavelli-prince",
+   "lang": "en",
+   "title": {
+    "ru": "Государь",
+    "kk": "Әмірші",
+    "en": "The Prince"
+   },
+   "author": {
+    "ru": "Никколо Макиавелли",
+    "kk": "Никколо Макиавелли",
+    "en": "Niccolò Machiavelli"
+   },
+   "year": 1532,
+   "topic": "strategy",
+   "color": "#5c2f3a",
+   "chapters": [
+    "INTRODUCTION",
+    "YOUTH — Æt. 1-25—1469-94",
+    "OFFICE — Æt. 25-43—1494-1512",
+    "LITERATURE AND DEATH — Æt. 43-58—1512-27",
+    "THE MAN AND HIS WORKS",
+    "DEDICATION",
+    "THE PRINCE. CHAPTER I. HOW MANY KINDS OF PRINCIPALITIES THERE ARE, AND BY WHAT MEANS THEY ARE ACQUIRED",
+    "CHAPTER II. CONCERNING HEREDITARY PRINCIPALITIES",
+    "CHAPTER III. CONCERNING MIXED PRINCIPALITIES",
+    "CHAPTER IV. WHY THE KINGDOM OF DARIUS, CONQUERED BY ALEXANDER, DID NOT REBEL AGAINST THE SUCCESSORS OF ALEXANDER AT HIS DEATH",
+    "CHAPTER V. CONCERNING THE WAY TO GOVERN CITIES OR PRINCIPALITIES WHICH LIVED UNDER THEIR OWN LAWS BEFORE THEY WERE ANNEXED",
+    "CHAPTER VI. CONCERNING NEW PRINCIPALITIES WHICH ARE ACQUIRED BY ONE’S OWN ARMS AND ABILITY",
+    "CHAPTER VII. CONCERNING NEW PRINCIPALITIES WHICH ARE ACQUIRED EITHER BY THE ARMS OF OTHERS OR BY GOOD FORTUNE",
+    "CHAPTER VIII. CONCERNING THOSE WHO HAVE OBTAINED A PRINCIPALITY BY WICKEDNESS",
+    "CHAPTER IX. CONCERNING A CIVIL PRINCIPALITY",
+    "CHAPTER X. CONCERNING THE WAY IN WHICH THE STRENGTH OF ALL PRINCIPALITIES OUGHT TO BE MEASURED",
+    "CHAPTER XI. CONCERNING ECCLESIASTICAL PRINCIPALITIES",
+    "CHAPTER XII. HOW MANY KINDS OF SOLDIERY THERE ARE, AND CONCERNING MERCENARIES",
+    "CHAPTER XIII. CONCERNING AUXILIARIES, MIXED SOLDIERY, AND ONE’S OWN",
+    "CHAPTER XIV. THAT WHICH CONCERNS A PRINCE ON THE SUBJECT OF THE ART OF WAR",
+    "CHAPTER XV. CONCERNING THINGS FOR WHICH MEN, AND ESPECIALLY PRINCES, ARE PRAISED OR BLAMED",
+    "CHAPTER XVI. CONCERNING LIBERALITY AND MEANNESS",
+    "CHAPTER XVII. CONCERNING CRUELTY AND CLEMENCY, AND WHETHER IT IS BETTER TO BE LOVED THAN FEARED",
+    "CHAPTER XVIII. [1] CONCERNING THE WAY IN WHICH PRINCES SHOULD KEEP FAITH",
+    "CHAPTER XIX. THAT ONE SHOULD AVOID BEING DESPISED AND HATED",
+    "CHAPTER XX. ARE FORTRESSES, AND MANY OTHER THINGS TO WHICH PRINCES OFTEN RESORT, ADVANTAGEOUS OR HURTFUL?",
+    "CHAPTER XXI. HOW A PRINCE SHOULD CONDUCT HIMSELF SO AS TO GAIN RENOWN",
+    "CHAPTER XXII. CONCERNING THE SECRETARIES OF PRINCES",
+    "CHAPTER XXIII. HOW FLATTERERS SHOULD BE AVOIDED",
+    "CHAPTER XXIV. WHY THE PRINCES OF ITALY HAVE LOST THEIR STATES",
+    "CHAPTER XXV. WHAT FORTUNE CAN EFFECT IN HUMAN AFFAIRS AND HOW TO WITHSTAND HER",
+    "CHAPTER XXVI. AN EXHORTATION TO LIBERATE ITALY FROM THE BARBARIANS",
+    "DESCRIPTION OF THE METHODS ADOPTED BY THE DUKE VALENTINO WHEN MURDERING VITELLOZZO VITELLI, OLIVEROTTO DA FERMO, THE SIGNOR PAGOLO, AND THE ",
+    "THE LIFE OF CASTRUCCIO CASTRACANI OF LUCCA · 1",
+    "THE LIFE OF CASTRUCCIO CASTRACANI OF LUCCA · 2"
+   ],
+   "minutes": 246,
+   "rights": {
+    "people": [
+     {
+      "name": "Niccolò Machiavelli",
+      "died": 1527
+     },
+     {
+      "name": "W. K. Marriott (translator)",
+      "died": 1927
+     }
+    ],
+    "free_since": 1998,
+    "source": "Project Gutenberg eBook #1232",
+    "url": "https://www.gutenberg.org/ebooks/1232"
+   }
+  },
+  {
+   "id": "marcus-aurelius-meditations",
+   "lang": "en",
+   "title": {
+    "ru": "Размышления",
+    "kk": "Ойтолғаулар",
+    "en": "Meditations"
+   },
+   "author": {
+    "ru": "Марк Аврелий",
+    "kk": "Марк Аврелий",
+    "en": "Marcus Aurelius"
+   },
+   "year": 180,
+   "topic": "strategy",
+   "color": "#5f5a4a",
+   "chapters": [
+    "INTRODUCTION",
+    "THE FIRST BOOK",
+    "THE SECOND BOOK",
+    "THE THIRD BOOK",
+    "THE FOURTH BOOK",
+    "THE FIFTH BOOK",
+    "THE SIXTH BOOK",
+    "THE SEVENTH BOOK",
+    "THE EIGHTH BOOK",
+    "THE NINTH BOOK",
+    "THE TENTH BOOK",
+    "THE ELEVENTH BOOK",
+    "THE TWELFTH BOOK",
+    "APPENDIX"
+   ],
+   "minutes": 345,
+   "rights": {
+    "people": [
+     {
+      "name": "Marcus Aurelius",
+      "died": 180
+     },
+     {
+      "name": "Meric Casaubon (translator)",
+      "died": 1671
+     }
+    ],
+    "free_since": 1742,
+    "source": "Project Gutenberg eBook #2680",
+    "url": "https://www.gutenberg.org/ebooks/2680"
+   }
+  },
+  {
+   "id": "smith-wealth-of-nations",
+   "lang": "en",
+   "title": {
+    "ru": "Богатство народов",
+    "kk": "Халықтар байлығы",
+    "en": "The Wealth of Nations"
+   },
+   "author": {
+    "ru": "Адам Смит",
+    "kk": "Адам Смит",
+    "en": "Adam Smith"
+   },
+   "year": 1776,
+   "topic": "economics",
+   "color": "#2e4f6b",
+   "chapters": [
+    "by Adam Smith. INTRODUCTION AND PLAN OF THE WORK",
+    "BOOK I. OF THE CAUSES OF IMPROVEMENT IN THE PRODUCTIVE POWERS OF LABOUR, AND OF THE ORDER ACCORDING TO WHICH ITS PRODUCE IS NATURALLY DISTRI",
+    "CHAPTER II. OF THE PRINCIPLE WHICH GIVES OCCASION TO THE DIVISION OF LABOUR",
+    "CHAPTER III. THAT THE DIVISION OF LABOUR IS LIMITED BY THE EXTENT OF THE MARKET",
+    "CHAPTER IV. OF THE ORIGIN AND USE OF MONEY",
+    "CHAPTER V. OF THE REAL AND NOMINAL PRICE OF COMMODITIES, OR OF THEIR PRICE IN LABOUR, AND THEIR PRICE IN MONEY · 1",
+    "CHAPTER V. OF THE REAL AND NOMINAL PRICE OF COMMODITIES, OR OF THEIR PRICE IN LABOUR, AND THEIR PRICE IN MONEY · 2",
+    "CHAPTER VI. OF THE COMPONENT PART OF THE PRICE OF COMMODITIES",
+    "CHAPTER VII. OF THE NATURAL AND MARKET PRICE OF COMMODITIES",
+    "CHAPTER VIII. OF THE WAGES OF LABOUR · 1",
+    "CHAPTER VIII. OF THE WAGES OF LABOUR · 2",
+    "CHAPTER IX. OF THE PROFITS OF STOCK",
+    "CHAPTER X. OF WAGES AND PROFIT IN THE DIFFERENT EMPLOYMENTS OF LABOUR AND STOCK · 1",
+    "CHAPTER X. OF WAGES AND PROFIT IN THE DIFFERENT EMPLOYMENTS OF LABOUR AND STOCK · 2",
+    "CHAPTER X. OF WAGES AND PROFIT IN THE DIFFERENT EMPLOYMENTS OF LABOUR AND STOCK · 3",
+    "CHAPTER X. OF WAGES AND PROFIT IN THE DIFFERENT EMPLOYMENTS OF LABOUR AND STOCK · 4",
+    "CHAPTER XI. OF THE RENT OF LAND · 1",
+    "CHAPTER XI. OF THE RENT OF LAND · 2",
+    "CHAPTER XI. OF THE RENT OF LAND · 3",
+    "CHAPTER XI. OF THE RENT OF LAND · 4",
+    "CHAPTER XI. OF THE RENT OF LAND · 5",
+    "CHAPTER XI. OF THE RENT OF LAND · 6",
+    "CHAPTER XI. OF THE RENT OF LAND · 7",
+    "CHAPTER XI. OF THE RENT OF LAND · 8",
+    "CHAPTER XI. OF THE RENT OF LAND · 9",
+    "BOOK II. OF THE NATURE, ACCUMULATION, AND EMPLOYMENT OF STOCK",
+    "CHAPTER I. OF THE DIVISION OF STOCK",
+    "CHAPTER II. OF MONEY, CONSIDERED AS A PARTICULAR BRANCH OF THE GENERAL STOCK OF THE SOCIETY, OR OF THE EXPENSE OF MAINTAINING THE NATIONAL C · 1",
+    "CHAPTER II. OF MONEY, CONSIDERED AS A PARTICULAR BRANCH OF THE GENERAL STOCK OF THE SOCIETY, OR OF THE EXPENSE OF MAINTAINING THE NATIONAL C · 2",
+    "CHAPTER II. OF MONEY, CONSIDERED AS A PARTICULAR BRANCH OF THE GENERAL STOCK OF THE SOCIETY, OR OF THE EXPENSE OF MAINTAINING THE NATIONAL C · 3",
+    "CHAPTER II. OF MONEY, CONSIDERED AS A PARTICULAR BRANCH OF THE GENERAL STOCK OF THE SOCIETY, OR OF THE EXPENSE OF MAINTAINING THE NATIONAL C · 4",
+    "CHAPTER III. OF THE ACCUMULATION OF CAPITAL, OR OF PRODUCTIVE AND UNPRODUCTIVE LABOUR · 1",
+    "CHAPTER III. OF THE ACCUMULATION OF CAPITAL, OR OF PRODUCTIVE AND UNPRODUCTIVE LABOUR · 2",
+    "CHAPTER IV. OF STOCK LENT AT INTEREST",
+    "CHAPTER V. OF THE DIFFERENT EMPLOYMENTS OF CAPITALS · 1",
+    "CHAPTER V. OF THE DIFFERENT EMPLOYMENTS OF CAPITALS · 2",
+    "BOOK III. OF THE DIFFERENT PROGRESS OF OPULENCE IN DIFFERENT NATIONS. CHAPTER I. OF THE NATURAL PROGRESS OF OPULENCE",
+    "CHAPTER II. OF THE DISCOURAGEMENT OF AGRICULTURE IN THE ANCIENT STATE OF EUROPE, AFTER THE FALL OF THE ROMAN EMPIRE",
+    "CHAPTER III. OF THE RISE AND PROGRESS OF CITIES AND TOWNS, AFTER THE FALL OF THE ROMAN EMPIRE",
+    "CHAPTER IV. HOW THE COMMERCE OF TOWNS CONTRIBUTED TO THE IMPROVEMENT OF THE COUNTRY",
+    "BOOK IV. OF SYSTEMS OF POLITICAL ECONOMY",
+    "CHAPTER I. OF THE PRINCIPLE OF THE COMMERCIAL OR MERCANTILE SYSTEM · 1",
+    "CHAPTER I. OF THE PRINCIPLE OF THE COMMERCIAL OR MERCANTILE SYSTEM · 2",
+    "CHAPTER II. OF RESTRAINTS UPON IMPORTATION FROM FOREIGN COUNTRIES OF SUCH GOODS AS CAN BE PRODUCED AT HOME · 1",
+    "CHAPTER II. OF RESTRAINTS UPON IMPORTATION FROM FOREIGN COUNTRIES OF SUCH GOODS AS CAN BE PRODUCED AT HOME · 2",
+    "CHAPTER III. OF THE EXTRAORDINARY RESTRAINTS UPON THE IMPORTATION OF GOODS OF ALMOST ALL KINDS, FROM THOSE COUNTRIES WITH WHICH THE BALANCE  · 1",
+    "CHAPTER III. OF THE EXTRAORDINARY RESTRAINTS UPON THE IMPORTATION OF GOODS OF ALMOST ALL KINDS, FROM THOSE COUNTRIES WITH WHICH THE BALANCE  · 2",
+    "CHAPTER IV. OF DRAWBACKS",
+    "CHAPTER V. OF BOUNTIES · 1",
+    "CHAPTER V. OF BOUNTIES · 2",
+    "CHAPTER V. OF BOUNTIES · 3",
+    "CHAPTER VI. OF TREATIES OF COMMERCE",
+    "CHAPTER VII. OF COLONIES · 1",
+    "CHAPTER VII. OF COLONIES · 2",
+    "CHAPTER VII. OF COLONIES · 3",
+    "CHAPTER VII. OF COLONIES · 4",
+    "CHAPTER VII. OF COLONIES · 5",
+    "CHAPTER VII. OF COLONIES · 6",
+    "CHAPTER VII. OF COLONIES · 7",
+    "CHAPTER VIII. CONCLUSION OF THE MERCANTILE SYSTEM · 1",
+    "CHAPTER VIII. CONCLUSION OF THE MERCANTILE SYSTEM · 2",
+    "CHAPTER IX. OF THE AGRICULTURAL SYSTEMS, OR OF THOSE SYSTEMS OF POLITICAL ECONOMY WHICH REPRESENT THE PRODUCE OF LAND, AS EITHER THE SOLE OR · 1",
+    "CHAPTER IX. OF THE AGRICULTURAL SYSTEMS, OR OF THOSE SYSTEMS OF POLITICAL ECONOMY WHICH REPRESENT THE PRODUCE OF LAND, AS EITHER THE SOLE OR · 2",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 1",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 2",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 3",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 4",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 5",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 6",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 7",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 8",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 9",
+    "BOOK V. OF THE REVENUE OF THE SOVEREIGN OR COMMONWEALTH. CHAPTER I. OF THE EXPENSES OF THE SOVEREIGN OR COMMONWEALTH · 10",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 1",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 2",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 3",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 4",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 5",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 6",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 7",
+    "CHAPTER II. OF THE SOURCES OF THE GENERAL OR PUBLIC REVENUE OF THE SOCIETY · 8",
+    "CHAPTER III. OF PUBLIC DEBTS · 1",
+    "CHAPTER III. OF PUBLIC DEBTS · 2",
+    "CHAPTER III. OF PUBLIC DEBTS · 3",
+    "CHAPTER III. OF PUBLIC DEBTS · 4"
+   ],
+   "minutes": 1888,
+   "rights": {
+    "people": [
+     {
+      "name": "Adam Smith",
+      "died": 1790
+     }
+    ],
+    "free_since": 1861,
+    "source": "Project Gutenberg eBook #3300",
+    "url": "https://www.gutenberg.org/ebooks/3300"
+   }
+  }
+ ]
+}

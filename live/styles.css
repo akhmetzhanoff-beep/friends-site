@@ -1169,3 +1169,29 @@ html[data-palette]:not([data-palette="navy"]) .cov-tint{background:var(--btn-bg)
 .atm-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:34px;cursor:pointer;border-radius:12px}
 .atm-prev{left:8px}.atm-next{right:8px}
 .atm-card{overflow:hidden}
+/* «Книги»: free full-text books (own simple covers) and the reader */
+.fb-cover{display:flex;flex-direction:column;justify-content:space-between;width:108px;height:162px;box-sizing:border-box;padding:12px 10px 10px;border-radius:6px 10px 10px 6px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--fb) 78%,#fff) 0%,var(--fb) 55%,color-mix(in srgb,var(--fb) 70%,#000) 100%);box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 2px 8px rgba(20,40,80,.14);overflow:hidden;text-align:left}
+.fb-cover small{font:600 9.5px/1.25 Manrope,sans-serif;opacity:.85;text-transform:uppercase;letter-spacing:.04em;margin:0;display:block;-webkit-line-clamp:3}
+.fb-cover b{font:800 13px/1.18 Manrope,sans-serif;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto;overflow-wrap:break-word}
+.fb-cover i{font:800 11px Manrope,sans-serif;font-style:normal;opacity:.7}
+.fb-card{flex:0 0 108px}.guest-lib-row .fb-card{flex:0 0 96px}.guest-lib-row .fb-cover{width:96px;height:144px;padding:10px 8px 8px}.guest-lib-row .fb-card>small{display:none}
+.fb-row h3{display:flex;align-items:center;gap:6px}.fb-more{margin-left:auto;font-size:13px}.fb-note{margin:-2px 0 8px;font-size:12.5px}
+.fb-hero{padding:16px;border-radius:16px;background:var(--surface-2,#f3f5f9);margin:4px 0 14px}.fb-hero b{font:800 18px Manrope,sans-serif}.fb-hero p{margin:4px 0 0;font-size:14px;opacity:.8}
+.fb-legal{font-size:12px;margin:18px 2px 8px}
+body.fb-open{overflow:hidden}
+.fb-reader{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#fbfaf7;color:#1d1d1f}
+.fb-bar{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid rgba(0,0,0,.08);background:#fbfaf7}
+.fb-bar .icon-button{min-width:44px;min-height:44px;border:0;background:none;font:700 17px Manrope,sans-serif;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.fb-bar-t{flex:1;min-width:0}.fb-bar-t b,.fb-bar-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb-bar-t b{font:800 15px Manrope,sans-serif}.fb-bar-t small{font-size:12px;opacity:.65}
+.fb-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fb-text{max-width:680px;margin:0 auto;padding:18px 20px 40px;font-family:Georgia,"Times New Roman",serif;line-height:1.65}
+.fb-text h2{font:800 1.15em/1.3 Manrope,sans-serif;margin:6px 0 18px}.fb-text h3{font:700 1em/1.35 Manrope,sans-serif;margin:24px 0 10px}
+.fb-text p{margin:0 0 1em;white-space:pre-line;overflow-wrap:break-word}
+.fb-end{margin:28px 0 8px;padding:16px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);font-family:Manrope,sans-serif;font-size:15px}.fb-end p{white-space:normal}.fb-end .primary-button{width:100%}
+.fb-foot{display:flex;align-items:center;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.08);background:#fbfaf7}
+.fb-foot button{min-height:44px;flex:1}.fb-foot button[hidden]{display:none}.fb-pos{font:600 13px Manrope,sans-serif;opacity:.65;white-space:nowrap}
+.fb-toc{position:absolute;inset:0;background:#fbfaf7;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 24px}.fb-toc[hidden]{display:none}
+.fb-toc-head{display:flex;align-items:center;justify-content:space-between}.fb-toc-head b{font:800 18px Manrope,sans-serif}.fb-toc-head .icon-button{min-width:44px;min-height:44px;border:0;background:none;font-size:26px;cursor:pointer}
+.fb-toc ol{padding-left:22px;margin:8px 0}.fb-toc li button{border:0;background:none;text-align:left;padding:10px 0;font:500 15px/1.35 Manrope,sans-serif;color:inherit;cursor:pointer;width:100%}
+.fb-rights{font-size:12px}
+@media (prefers-color-scheme:dark){.fb-reader,.fb-bar,.fb-foot,.fb-toc{background:#16171a;color:#e8e6e1}.fb-end{background:#202227}.fb-bar,.fb-foot{border-color:rgba(255,255,255,.08)}}

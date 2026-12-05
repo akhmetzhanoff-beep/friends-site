@@ -1789,7 +1789,7 @@
         return;
       }
     }
-    const PROF_ORDER = ["entrepreneur", "marketer", "sales-manager", "head-of-sales", "ai", "finance", "manager", "cfo", "ops-director", "hr", "owner-restaurant", "owner-beauty", "owner-dentistry", "owner-retail", "seller-kaspi", "owner-construction", "owner-education", "owner-manufacturing", "importer-china", "owner-franchise", "b2b-tenders", "smm", "targetologist"];
+    const PROF_ORDER = ["entrepreneur", "ai", "ai-operator", "ai-content-maker", "ai-assistant-exec", "marketer", "sales-manager", "head-of-sales", "finance", "manager", "cfo", "ops-director", "hr", "owner-restaurant", "owner-beauty", "owner-dentistry", "owner-retail", "seller-kaspi", "owner-construction", "owner-education", "owner-manufacturing", "importer-china", "owner-franchise", "b2b-tenders", "smm", "targetologist"];
     const rank = id => { const i = PROF_ORDER.indexOf(id); return i < 0 ? 900 : i; };
     list = list.slice().sort((a, b) => rank(a.id) - rank(b.id));
     const cards = list.map(p => { const st = stats(p); return '<button type="button" class="pcard' + (st.done ? " started" : "") + '" data-prof="' + esc(p.id) + '"><b>' + esc(L(p.title)) + "</b><small>" + esc(t("prof.cert", { courses: st.cs.length || p.courses.length })) + "</small>" + (st.done ? '<i class="pbar"><i style="width:' + st.pct + '%"></i></i>' : "") + "<em>" + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</em></button>"; }).join("");
@@ -1868,7 +1868,7 @@
     const coverCard = (attrs, src, label) => '<' + (attrs.startsWith("href") ? "a" : "button type=\"button\"") + ' class="row-card is-book" ' + attrs + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"><small>' + esc(label) + "</small></" + (attrs.startsWith("href") ? "a" : "button") + ">";
     const shelf = (title, cards, cls) => '<section class="lib-row ' + (cls || "lib-books") + '"><h3>' + esc(title) + '</h3><div class="lib-track">' + cards.join("") + "</div></section>";
     const testsRow = shelf(t("lib.topTests"), TOP_TESTS.map(s => coverCard('data-view="tests"', "covers-test/" + s + ".jpg", t("testShort." + s)).replace('class="row-card is-book"', 'class="row-card is-book cov-test"').replace("<small>", '<i class="cov-tint" aria-hidden="true"></i><small>')));
-    const TOP_PROF = ["entrepreneur", "marketer", "sales-manager", "head-of-sales", "ai", "finance"];
+    const TOP_PROF = ["entrepreneur", "ai-operator", "ai", "ai-content-maker", "marketer", "sales-manager", "ai-assistant-exec"];
     const profRow = shelf(t("lib.topProf"), TOP_PROF.map(p => '<button type="button" class="row-card" data-prof-go="' + p + '"><img src="covers-prof/' + p + '.jpg" alt="" loading="lazy" decoding="async"><small>' + esc(t("lib.prof." + p)) + "</small></button>"), "lib-profs");
     const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];
     const docsRow = shelf(t("lib.topDocs"), DOCS.map(([f, ext, k]) => coverCard('href="templates/' + f + "." + ext + '" download', "covers-doc/" + f + ".jpg", t(k))));

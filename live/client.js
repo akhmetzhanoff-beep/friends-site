@@ -275,6 +275,8 @@
   const promoBanner = () => Date.now() >= PROMO_END ? "" : '<div class="promo-dec"><b>' + esc(t("promo.dec.title")) + "</b><p>" + esc(t("promo.dec.text")) + '</p><a class="primary-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
   const payButton = () => '<a class="primary-button pay-btn" data-amount="200000" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>";
   document.addEventListener("click", e => {
+    const vb = e.target.closest && e.target.closest("[data-viewas]");
+    if (vb) { setViewAs(vb.dataset.viewas || null); return; }
     const lp = e.target.closest && e.target.closest("a.learn-pay");
     if (lp) { trackSend({ view: "pay-click-learn", hit: true }); atrack("click", "pay-learn"); payNote(t("price.note", { item: lp.dataset.item || "" }), "friends.payNoteLearn"); return; }
     if (e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]")) { trackSend({ view: "pay-click", hit: true }); atrack("click", "pay"); payNote(); }
@@ -690,7 +692,45 @@
       e.data = d;
       throw e;
     }
+    return viewMask(path, d);
+  }
+  // ---------- «Вид участника» for staff (owner, 06.12): the app looks exactly like a client's, on this device only ----------
+  // Server rights stay as they are; only the answers that decide what is shown are masked here. The staff device stays
+  // out of the statistics (friends.staffDevice is not touched).
+  const VIEW_KEY = "friends.viewAs";
+  const viewAs = () => { if (APP !== "resident") return null; const v = store.get(VIEW_KEY); return v === "guest" || v === "resident" ? v : null; };
+  let realRoles = null;
+  function viewMask(path, d) {
+    const v = viewAs();
+    if (!v || !d || typeof d !== "object") return d;
+    const p = String(path).split("?")[0];
+    if (p === "/v1/me/roles") { realRoles = d.roles || []; return { ...d, roles: [] }; }
+    if (p === "/v1/me/entitlements") return v === "guest" ? { ...d, paid: !d.free_tier_limits, expired: false } : { ...d, paid: true, expired: false };
+    if (p === "/v1/learn/access") return v === "guest" ? { ...d, access: true, via: "trial", tracks: [], resident: false } : { ...d, access: true, resident: true };
+    if (p === "/v1/me/membership") {
+      const days = v === "guest" ? 7 : 365;
+      return { membership: { plan_code: v === "guest" ? "trial" : "annual", status: "active", active: true, starts_at: new Date().toISOString(), ends_at: new Date(Date.now() + days * 864e5).toISOString(), days_left: days } };
+    }
+    if (p === "/v1/me/invoices") return v === "guest" ? { ...d, items: [] } : { ...d, items: [{ id: "view", status: "paid", amount_kzt: 200000, invoice_number: "—", created_at: new Date().toISOString() }] };
     return d;
+  }
+  window.__friendsViewMask = viewMask; // for the end-to-end test only
+  async function realStaff() { await loadRoles(); return isStaff(viewAs() ? (realRoles || []) : (roles || [])); }
+  function setViewAs(v) {
+    if (v) store.set(VIEW_KEY, v); else { try { localStorage.removeItem(VIEW_KEY); } catch { /* storage off */ } }
+    // The newcomer greeting shows again in the member view.
+    if (v === "guest") ["friends.welcomeSeen", "friends.nbHidden"].forEach(k => { try { localStorage.removeItem(k); } catch { /* storage off */ } });
+    location.reload();
+  }
+  function viewAsChip() {
+    const v = viewAs();
+    document.querySelector(".viewas-chip")?.remove();
+    if (!v || !token()) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "viewas-chip";
+    b.textContent = t(v === "guest" ? "viewas.chipGuest" : "viewas.chipResident");
+    b.addEventListener("click", () => setViewAs(null));
+    document.body.appendChild(b);
   }
 
   // Language: the local choice is applied immediately; signed-in members also
@@ -824,7 +864,9 @@
     if (block === "learn") {
       // 05.12: the Library sections are big tiles with icons again (owner: chips looked like small text).
       const icn = { learn: "grid", books: "book", reads: "learn", professions: "briefcase", tests: "test", templates: "file", recordings: "play" };
-      const cnt = { professions: libCounts.professions, tests: libCounts.tests, templates: libCounts.templates };
+      const cnt = { professions: libCounts.professions, tests: libCounts.tests, templates: libCounts.templates, reads: libCounts.reads, books: libCounts.books };
+      // One rule for every tile (owner, 06.12): a number only from 10 items up, big on top, the name below.
+      Object.keys(cnt).forEach(k => { if (!(cnt[k] >= 10)) delete cnt[k]; });
       row.className = "lib-tiles block-tabs";
       row.setAttribute("role", "navigation");
       row.setAttribute("aria-label", t("nav." + block));
@@ -1193,13 +1235,15 @@
     const viewsCard = pv && pv.week > 0 ? '<button type="button" class="city-card views-card" data-view="my-card"><b>' + esc(t("views.week", { n: pv.week })) + "</b><small>" + esc(t("views.hint")) + "</small></button>" : "";
     const entO = await entitlements();
     const freeBanner = entO.free_tier_limits && !entO.paid ? '<section class="free-banner"><div><b>' + esc(t("pay.freeTitle")) + "</b><p>" + esc(t("pay.freeText")) + "</p></div>" + payButton() + "</section>" + promoBanner() : (entO.paid ? "" : promoBanner());
-    content.innerHTML = freeBanner + viewsCard + cityCard + needsCard +
+    let live = []; try { live = (await api("/v1/events/live")).items || []; } catch { /* optional */ }
+    content.innerHTML = liveBanner(live) + freeBanner + viewsCard + cityCard + needsCard + videoCallCard() +
       '<div class="block-tiles">' + ["discounts"].map(v => '<button type="button" class="block-tile" data-view="' + v + '"><span class="block-ic" aria-hidden="true">' + BLOCK_ICONS[v] + "</span><strong>" + esc(t("blocks." + v + ".title")) + "</strong><small>" + esc(t("blocks." + v + ".text")) + "</small></button>").join("") + "</div>" + atmosHtml() +
       (due ? '<div class="stats-grid"><article class="stat-card"><span class="stat-icon green" aria-hidden="true">◇</span><p>' + esc(t("overview.invoicesDue")) + "</p><strong>" + esc(money(due.amount_kzt)) + "</strong><small>" + esc(due.invoice_number) + "</small></article></div>" : "") +
       fbHtml + bdayHtml + newsHtml + bizHtml + installCard() +
       '<div class="section-heading"><div><h2>' + esc(t("overview.hello", { name: p?.display_name || user?.email || t("overview.participant") })) + '</h2><p class="muted">' + esc(t("overview.helloText")) + '</p></div></div>' +
       ((n.items || []).length ? '<div class="section-heading"><div><h2>' + esc(t("overview.recent")) + '</h2></div></div><div class="empty-panel">' + recent + "</div>" : "");
     document.querySelector("#city-card")?.addEventListener("click", () => { memberCity = sum.my_city_id || ""; render("members"); });
+    wireVideoCallCard(content);
     document.querySelectorAll("[data-cta-hide]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem("friends.ctaHide." + b.dataset.ctaHide, "1"); } catch { /* ignore */ } b.closest(".card-cta")?.remove(); }));
     document.querySelector("#needs-skip")?.addEventListener("click", () => { try { localStorage.setItem("friends.needsSkip", String(Date.now() + 7 * 86400000)); } catch { /* ignore */ } document.querySelector(".needs-card")?.remove(); });
     document.querySelector("#needs-form")?.addEventListener("submit", async e => { e.preventDefault(); const f = new FormData(e.currentTarget);
@@ -1233,6 +1277,57 @@
     scope.querySelectorAll("[data-video-room]").forEach(b => b.addEventListener("click", () => {
       const f = b.closest("form"); const i = f && f.querySelector('input[name="online_url"]');
       if (i) { i.value = newVideoRoom(); i.dispatchEvent(new Event("input", { bubbles: true })); status(t("video.created")); }
+    }));
+  }
+
+  // ---------- «Сейчас в эфире» and «Видеосозвон» on the home screen (owner, 06.12: people could not find the video) ----------
+  const liveBanner = list => list.filter(e => safeUrl(e.online_url).startsWith("https://")).map(e => '<section class="live-banner" role="region" aria-label="' + esc(t("live.now", { title: e.title })) + '"><span class="live-dot" aria-hidden="true"></span><div><b>' + esc(t("live.now", { title: e.title })) + "</b><small>" + esc(t("live.hint")) + '</small></div><a class="primary-button" href="' + esc(safeUrl(e.online_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("live.watch")) + "</a></section>").join("");
+  const videoCallCard = () => '<section class="call-card" aria-labelledby="vc-title"><div class="call-ic" aria-hidden="true">' + ic("play") + '</div><div class="call-body"><h3 id="vc-title">' + esc(t("vc.title")) + "</h3><p>" + esc(t("vc.text")) + '</p><button type="button" class="primary-button" id="vc-create">' + esc(t("vc.create")) + '</button><div id="vc-out" class="vc-out" hidden><input id="vc-link" readonly aria-label="' + esc(t("vc.title")) + '"><div class="receipt-actions"><a class="primary-button" id="vc-open" target="_blank" rel="noopener noreferrer">' + esc(t("vc.open")) + '</a><button type="button" class="outline-button" id="vc-share">' + esc(t("vc.share")) + "</button></div></div></div></section>";
+  async function shareLink(url, text) {
+    try { if (navigator.share) { await navigator.share({ text, url }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(url); status(t("vc.copied")); } catch { status(url); }
+  }
+  function wireVideoCallCard(root) {
+    root.querySelector("#vc-create")?.addEventListener("click", () => {
+      const url = newVideoRoom();
+      root.querySelector("#vc-link").value = url;
+      root.querySelector("#vc-open").href = url;
+      root.querySelector("#vc-out").hidden = false;
+      atrack("click", "video-room");
+    });
+    root.querySelector("#vc-share")?.addEventListener("click", () => { const url = root.querySelector("#vc-link").value; shareLink(url, t("vc.shareText", { url })); });
+  }
+  // ---------- Calls between residents (owner, 06.12): video or audio room, the link goes to the other person in the app chat ----------
+  const audioRoom = () => newVideoRoom() + "#config.startWithVideoMuted=true&config.startAudioOnly=true";
+  let myMembership = null;
+  async function canCall() {
+    if (isStaff(await loadRoles())) return true;
+    if (!myMembership) myMembership = await api("/v1/me/membership").catch(() => ({ membership: null }));
+    const m = myMembership.membership;
+    return !!(m && m.status === "active" && m.active !== false && m.plan_code !== "trial");
+  }
+  async function callButtons(kind) {
+    if (!(await canCall())) return '<div class="call-locked"><p>' + ic("lock", "ic-inline") + " " + esc(t("call.locked")) + "</p>" + payButton() + "</div>";
+    if (kind === "group") return '<div class="call-row"><button type="button" class="outline-button" data-call="group">' + ic("play", "ic-inline") + " " + esc(t("call.group")) + "</button></div>";
+    return '<div class="call-row"><button type="button" class="outline-button" data-call="video">' + ic("play", "ic-inline") + " " + esc(t("call.video")) + '</button><button type="button" class="outline-button" data-call="audio">' + ic("chat", "ic-inline") + " " + esc(t("call.audio")) + "</button></div>";
+  }
+  async function myName() {
+    if (!profile) { try { profile = await api("/v1/me/profile"); } catch { /* no profile yet */ } }
+    return profile?.display_name || t("overview.participant");
+  }
+  /** Opens the room for the caller at once (inside the tap, so the browser does not block it) and posts the link to the chat. */
+  function wireCalls(root, getRoom) {
+    root.querySelectorAll("[data-call]").forEach(b => b.addEventListener("click", async () => {
+      const kind = b.dataset.call;
+      const url = kind === "audio" ? audioRoom() : newVideoRoom();
+      window.open(url, "_blank", "noopener");
+      try {
+        const roomId = await getRoom();
+        const name = await myName();
+        await api("/v1/chats/" + encodeURIComponent(roomId) + "/messages", { method: "POST", body: JSON.stringify({ body: t(kind === "group" ? "call.groupMsg" : "call.msg", { name, url }) }) });
+        status(t("call.started"));
+        if (active === "chat") await pollChat();
+      } catch (x) { status(x.message, true); }
     }));
   }
 
@@ -1600,7 +1695,8 @@
       field(t("eventsAdmin.endsAt"), "ends_at", "", "datetime-local") +
       field(t("eventsAdmin.location"), "location_name") +
       field(t("eventsAdmin.address"), "address") +
-      field(t("eventsAdmin.online"), "online_url", "", "url") + '<button type="button" class="outline-button" data-video-room>' + esc(t("video.create")) + "</button>" +
+      '<div class="stream-box"><button type="button" class="primary-button" data-video-room>' + ic("play", "ic-inline") + " " + esc(t("video.createStream")) + '</button><p class="muted">' + esc(t("video.streamHint")) + "</p></div>" +
+      field(t("eventsAdmin.online"), "online_url", "", "url") +
       field(t("eventsAdmin.capacity"), "capacity", "", "number", 'min="1" step="1"') +
       '<label class="field"><span>' + esc(t("eventsAdmin.access")) + '</span><select name="visibility">' + option("members", t("eventsAdmin.accessMembers"), true) + option("public", t("eventsAdmin.accessPublic"), false) + "</select></label>" +
       '<label class="field"><span>' + esc(t("eventsAdmin.statusOnCreate")) + '</span><select name="status">' + option("draft", t("eventStatus.draft"), true) + option("published", t("eventsAdmin.publishNow"), false) + "</select></label>" +
@@ -1613,7 +1709,8 @@
         ? d.items.map(x => '<article class="invoice-card"><div class="invoice-top"><div><h3>' + esc(x.title) + "</h3><small>" + esc(date(x.starts_at)) + '</small></div><span class="pill">' + esc(I18N.label("eventStatus", x.status)) + '</span></div><p class="muted">' + esc(t("eventsAdmin.registrations", { count: Number(x.registered_count || 0) })) + '</p><div class="receipt-actions">' +
           (x.status === "published" && Math.abs(new Date(x.starts_at) - Date.now()) < 86400000 ? '<button class="primary-button" data-checkin-event="' + esc(x.id) + '">' + esc(t("checkinQr.open")) + "</button>" : "") +
           (x.status === "published" && new Date(x.starts_at) > new Date() ? '<button class="primary-button" data-invite-event="' + esc(x.id) + '">' + esc(t("invite.send")) + '</button><button class="outline-button" data-rsvp-event="' + esc(x.id) + '">' + esc(t("invite.rsvp")) + "</button>" : "") +
-          (x.status !== "published" ? '<button class="primary-button" data-publish="' + esc(x.id) + '">' + esc(t("eventsAdmin.publish")) + "</button>" : '<button class="outline-button" data-cancel-publish="' + esc(x.id) + '">' + esc(t("eventsAdmin.unpublish")) + "</button>") + "</div></article>").join("")
+          (x.status !== "published" ? '<button class="primary-button" data-publish="' + esc(x.id) + '">' + esc(t("eventsAdmin.publish")) + "</button>" : '<button class="outline-button" data-cancel-publish="' + esc(x.id) + '">' + esc(t("eventsAdmin.unpublish")) + "</button>") +
+          (x.online_url ? '<a class="outline-button" href="' + esc(safeUrl(x.online_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("meeting.watch")) + "</a>" : '<button class="outline-button" data-stream-event="' + esc(x.id) + '">' + esc(t("video.createStream")) + "</button>") + "</div></article>").join("")
         : '<p class="muted">' + esc(t("eventsAdmin.empty")) + "</p>";
       target.querySelectorAll("[data-publish]").forEach(b => b.addEventListener("click", () => setEventStatus(b.dataset.publish, "published")));
       target.querySelectorAll("[data-invite-event]").forEach(b => b.addEventListener("click", async () => {
@@ -1632,6 +1729,10 @@
         } catch (e) { status(e.message, true); }
       }));
       target.querySelectorAll("[data-cancel-publish]").forEach(b => b.addEventListener("click", () => setEventStatus(b.dataset.cancelPublish, "cancelled")));
+      // An event that already exists gets its stream link in one tap (owner, 06.12).
+      target.querySelectorAll("[data-stream-event]").forEach(b => b.addEventListener("click", async () => {
+        try { await api("/v1/admin/events/" + encodeURIComponent(b.dataset.streamEvent) + "/online-url", { method: "PATCH", body: JSON.stringify({ online_url: newVideoRoom() }) }); status(t("video.created")); await load(); } catch (e) { status(e.message, true); }
+      }));
     };
     async function setEventStatus(id, statusValue) {
       try {
@@ -2040,8 +2141,10 @@
       const get = async u => { try { return await (await fetch(u, { cache: "no-cache" })).json(); } catch { return {}; } };
       // Counts for the library tiles (owner, 04.12: everything visible on the first screen, no scrolling).
       try {
-        const [prof, tpl, tst] = await Promise.all([get("professions.json"), get("templates/manifest.json"), api("/v1/tests").catch(() => ({ items: [] }))]);
-        libCounts = { professions: Array.isArray(prof) ? prof.length : 0, templates: Array.isArray(tpl) ? tpl.length : 0, tests: (tst.items || []).length };
+        const [prof, tpl, tst, fb, crs] = await Promise.all([get("professions.json"), get("templates/manifest.json"), api("/v1/tests").catch(() => ({ items: [] })), loadFreeBooks(), api("/v1/learn/courses").catch(() => ({ items: [] }))]);
+        // Same data the lists are built from: «Книги» = books/manifest.json, «Summary» = courses of the books category.
+        libCounts = { professions: Array.isArray(prof) ? prof.length : 0, templates: Array.isArray(tpl) ? tpl.length : 0, tests: (tst.items || []).length,
+          reads: (fb || []).length, books: (crs.items || []).filter(c => c.category === "books" && coverManifest && coverManifest[c.slug]).length };
       } catch { /* tiles show without numbers */ }
     }
     return coverManifest;
@@ -4522,6 +4625,7 @@
       (hasPartner ? '<section class="me-group"><div class="me-list"><button type="button" class="me-row" data-view="blogger"><span class="me-ic">' + ic("megaphone") + "</span><span>" + esc(t("blogger.title")) + '</span><span class="me-go">›</span></button></div></section>' : (APP === "admin" ? "" : '<section class="me-group"><div class="me-list"><button type="button" class="me-row" data-view="partner-apply"><span class="me-ic">' + ic("megaphone") + "</span><span>" + esc(t("partnerApply.tile")) + '</span><span class="me-go">›</span></button></div></section>')) +
       ME_GROUPS.map(([title, list]) => '<section class="me-group"><h3>' + esc(t(title)) + '</h3><div class="me-list">' + list.map(([v, i, l]) => row(v, i, l)).join("") + "</div></section>").join("") +
       (extra.length ? '<section class="me-group"><h3>' + esc(t("services.more")) + '</h3><div class="me-list" id="me-extra"></div></section>' : "") +
+      (APP === "resident" && await realStaff() ? '<section class="me-group"><h3>' + esc(t("viewas.title")) + '</h3><p class="muted">' + esc(t("viewas.text")) + '</p><div class="receipt-actions viewas-row">' + [["guest", "viewas.guest"], ["resident", "viewas.resident"], ["", "viewas.off"]].map(([k, l]) => '<button type="button" class="' + ((viewAs() || "") === k ? "primary-button" : "outline-button") + '" data-viewas="' + k + '" aria-pressed="' + ((viewAs() || "") === k) + '">' + esc(t(l)) + "</button>").join("") + "</div></section>" : "") +
       '<div class="receipt-actions"><button type="button" class="outline-button" id="me-logout">' + ic("logout", "ic-inline") + " " + esc(t("auth.logout")) + "</button></div>";
     const box = document.querySelector("#me-extra");
     extra.forEach(el => {
@@ -4866,13 +4970,21 @@
     const r = d.room;
     chatDirect = r.room_type === "direct"; chatPeerRead = r.peer_read_at || null; chatLastDay = "";
     chatLastId = d.items.length ? d.items.at(-1).id : null;
-    content.innerHTML = '<div class="chat-head"><h2>' + esc(r.name) + "</h2>" + (r.description ? '<p class="muted">' + esc(r.description) + "</p>" : "") + "</div>" +
+    const callBox = r.room_type === "direct" ? await callButtons("direct") + '<div class="call-row"><button type="button" class="text-button" id="share-phone">' + esc(t("chat.sharePhone")) + "</button></div>"
+      : r.room_type !== "support" && r.can_post ? await callButtons("group") : "";
+    content.innerHTML = '<div class="chat-head"><h2>' + esc(r.name) + "</h2>" + (r.description ? '<p class="muted">' + esc(r.description) + "</p>" : "") + callBox + "</div>" +
       '<div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="' + esc(r.name) + '">' + (d.items.length ? bubblesWithDays(d.items) : '<p class="muted">' + esc(t("messages.first")) + "</p>") + "</div>" +
       (r.can_post ? '<div id="chat-pending" class="chat-pending" hidden></div><div id="emoji-panel" class="emoji-panel" hidden>' + EMOJI.map(e => '<button type="button" data-emoji="' + e + '">' + e + "</button>").join("") + '</div><form id="chat-form" class="chat-form"><input type="file" id="chat-file" hidden multiple accept="image/*,video/mp4,video/quicktime,application/pdf,.docx,.xlsx,.pptx"><button type="button" class="icon-button" id="chat-attach" aria-label="' + esc(t("chat.attach")) + '">' + ic("attach") + '</button><button type="button" class="icon-button" id="chat-emoji" aria-label="' + esc(t("chat.emoji")) + '">' + ic("smile") + '</button><label class="sr-only" for="chat-input">' + esc(t("messages.write")) + '</label><textarea id="chat-input" name="body" rows="1" maxlength="2000" placeholder="' + esc(t("messages.write")) + '"></textarea><button class="primary-button">' + esc(t("messages.send")) + "</button></form>"
         : r.can_join ? '<button type="button" class="primary-button" id="chat-join">' + esc(t("messages.join")) + "</button>"
         : '<p class="muted chat-readonly">' + esc(t(r.status === "active" ? "messages.readOnlyPolicy" : "messages.readOnly")) + "</p>");
     const log = document.querySelector("#chat-log");
     log.scrollTop = log.scrollHeight;
+    const roomNow = chatRoom;
+    wireCalls(content, async () => roomNow);
+    document.querySelector("#share-phone")?.addEventListener("click", async () => {
+      if (!confirm(t("chat.sharePhoneConfirm"))) return;
+      try { await api("/v1/chats/" + encodeURIComponent(roomNow) + "/share-phone", { method: "POST", body: "{}" }); status(t("chat.phoneShared")); await pollChat(); } catch (x) { status(x.message, true); }
+    });
     document.querySelector("#chat-join")?.addEventListener("click", async () => {
       try { await api("/v1/chats/" + encodeURIComponent(chatRoom) + "/join", { method: "POST", body: "{}" }); await chat(); status(t("messages.joined")); } catch (x) { status(x.message, true); }
     });
@@ -5184,7 +5296,10 @@
     const themeOpt = (id, sw) => '<button type="button" class="theme-card' + (themeChoice() === id ? " active" : "") + '" data-set-theme="' + id + '" aria-pressed="' + (themeChoice() === id) + '"><span class="theme-swatch" style="background:' + sw[0] + '"><i style="background:' + sw[1] + '"></i><i style="background:' + sw[2] + '"></i></span><span>' + esc(palName(id)) + "</span></button>";
     const subText = !m ? t("settings.subNone") : m.active ? (m.ends_at ? t("settings.subUntil", { date: day(m.ends_at), days: m.days_left }) : t("settings.subActive")) : t("settings.subExpired", { date: m.ends_at ? day(m.ends_at) : "—" });
     const warn = m && m.active && m.days_left != null && m.days_left <= 30;
-    content.innerHTML =
+    const va = viewAs();
+    const viewBox = await realStaff() ? panel(t("viewas.title"), t("viewas.text"), '<div class="receipt-actions viewas-row">' +
+      [["guest", "viewas.guest"], ["resident", "viewas.resident"], ["", "viewas.off"]].map(([k, l]) => '<button type="button" class="' + ((va || "") === k ? "primary-button" : "outline-button") + '" data-viewas="' + k + '" aria-pressed="' + ((va || "") === k) + '">' + esc(t(l)) + "</button>").join("") + "</div>") : "";
+    content.innerHTML = viewBox +
       panel(t("settings.language"), t("settings.languageText"), I18N.switcherHtml()) +
       panel(t("settings.look"), t("settings.lookText"), '<div class="theme-row">' + Object.keys(PALETTES).map(id => themeOpt(id, [PALETTES[id][1], PALETTES[id][1], PAL_SW[id]])).join("") + "</div>") +
       (canSpeak() ? panel(t("voice.title"), t("voice.text"), '<div id="voice-box" class="loading-panel">' + esc(t("common.loading")) + "</div>") : "") +
@@ -5250,6 +5365,7 @@
       '<section class="lesson-box member-head"><div class="member-avatar big" aria-hidden="true">' + esc((c.display_name || "?").slice(0, 1)) + "</div><div><h2>" + esc(c.display_name) + "</h2><p class=\"muted\">" + esc([c.headline, c.city_name].filter(Boolean).join(" · ")) + "</p></div></section>") +
       panel(t("trust.title"), t("trust.text"), trustSummary(c)) +
       panel(t("trust.reviews"), "", reviewList(c, false)) +
+      (c.user_id ? '<div class="member-calls">' + await callButtons("person") + "</div>" : "") +
       '<div class="receipt-actions member-deal"><button type="button" class="primary-button" id="message-member">' + ic("chat", "ic-inline") + ' ' + esc(t("chat.message")) + '</button> <button type="button" class="outline-button" id="propose-deal">' + ic("deal", "ic-inline") + ' ' + esc(t("deals.proposeTo")) + "</button></div>" +
       (isStaff(await loadRoles()) ? panel(t("trust.teamTitle"), t("trust.teamText"), '<form id="team-form" class="app-form"><fieldset class="rating-pick"><legend>' + esc(t("trust.yourRating")) + "</legend>" + [5, 4, 3, 2, 1].map(n => '<label><input type="radio" name="trating" value="' + n + '" required> <span>' + "\u2605".repeat(n) + "</span></label>").join("") + '</fieldset><label class="field"><span>' + esc(t("trust.teamNote")) + '</span><input name="tnote" maxlength="300"></label><button class="primary-button">' + esc(t("trust.teamSend")) + "</button></form>") : "") +
       panel(t("trust.leaveTitle"), t("trust.leaveText"), mine && mine.status !== "rejected" ? '<p class="demo-note">' + esc(t(mine.status === "pending" ? "trust.minePending" : "trust.mineDone")) + "</p>" :
@@ -5258,6 +5374,7 @@
     document.querySelector("#message-member")?.addEventListener("click", async () => {
       try { const r = await api("/v1/chats/direct", { method: "POST", body: JSON.stringify({ user_id: c.user_id }) }); chatRoom = r.room_id; render("chat"); } catch (x) { status(x.message, true); }
     });
+    wireCalls(content, async () => (await api("/v1/chats/direct", { method: "POST", body: JSON.stringify({ user_id: c.user_id }) })).room_id);
     document.querySelector("#propose-deal")?.addEventListener("click", () => { dealId = null; dealDraftFor = { id: c.user_id, name: c.display_name }; render("deal"); });
     document.querySelector("#team-form")?.addEventListener("submit", async e => { e.preventDefault(); const f2 = new FormData(e.currentTarget);
       try { await api("/v1/admin/members/" + encodeURIComponent(c.user_id) + "/team-rating", { method: "POST", body: JSON.stringify({ rating: Number(f2.get("trating")), body: String(f2.get("tnote") || "") }) }); status(t("card.saved")); await member(); } catch (x) { status(x.message, true); } });
@@ -5633,6 +5750,7 @@
     I18N.applyStatic();
     if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) document.querySelector(".guest-lib")?.scrollIntoView({ behavior: "smooth" }); return; }
     authBar();
+    viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }
     if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); renderExpired(); return; } }
     const navActive = navBlock(active);
@@ -5650,6 +5768,9 @@
       await RENDERERS[active]();
       trackView(active);
       blockTabs();
+      // «Сейчас в эфире» is the very first thing on the screen, above the tabs and the search.
+      const toTop = () => { const lb = content.querySelector(".live-banner"); if (lb && content.firstElementChild !== lb) content.prepend(...content.querySelectorAll(".live-banner")); };
+      toTop(); setTimeout(toTop, 0); setTimeout(toTop, 400);
       refreshMessageBadge();
       maybeNudge();
     } catch (e) {

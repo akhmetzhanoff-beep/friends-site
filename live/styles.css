@@ -1238,3 +1238,20 @@ body.fb-open{overflow:hidden}
 .offer-doc { max-height: 70vh; overflow: auto; text-align: left; font-size: 14px; line-height: 1.5; }
 .offer-doc h2 { font-size: 18px; }
 .offer-doc h3 { font-size: 16px; margin-top: 14px; }
+/* 06.12: live stream banner, video call card, calls, member view chip, stream button in the event form */
+.live-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#b42318;color:#fff;border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.live-banner>div{flex:1 1 180px;display:grid;gap:2px}.live-banner small{opacity:.9}
+.live-banner a.primary-button{background:#fff !important;color:#b42318 !important;border-color:#fff !important;min-height:44px;font-weight:700}
+.live-dot{width:12px;height:12px;border-radius:50%;background:#fff;flex:0 0 12px;animation:livePulse 1.4s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
+.call-card{display:flex;gap:14px;align-items:flex-start;background:var(--fb-card);border:2px solid var(--fb-blue);border-radius:14px;padding:16px;margin:12px 0}
+.call-card h3{margin:0 0 4px}.call-card p{margin:0 0 10px;color:var(--fb-text-2)}.call-body{flex:1;min-width:0}
+.call-ic{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:var(--fb-blue);color:var(--on-accent,#fff)}
+.vc-out{display:grid;gap:8px;margin-top:10px}.vc-out input{width:100%;min-height:44px;box-sizing:border-box}
+.call-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.call-row>button{min-height:44px}
+.call-locked{display:grid;gap:8px;margin:8px 0}.call-locked p{margin:0;color:var(--fb-text-2)}
+.stream-box{display:grid;gap:6px;margin:4px 0 12px}.stream-box p{margin:0;font-size:14px}
+.viewas-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:900;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:#111;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.viewas-row{flex-wrap:wrap}
+.lib-tiles.block-tabs .lib-tile{min-height:92px;justify-content:flex-start} /* 06.12: same height with or without a number */

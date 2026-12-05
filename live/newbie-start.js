@@ -177,8 +177,10 @@
       pct: Math.round((n / checks.length) * 100)
     };
   }
+  // «Вид участника» for staff (client.js): the newcomer blocks show as for a new client.
+  function viewGuest() { try { return localStorage.getItem("friends.viewAs") === "guest"; } catch (e) { return false; } }
   function isNew(me) {
-    if (me.pct < 100) return true;
+    if (viewGuest() || me.pct < 100) return true;
     var t = new Date(me.created || "").getTime();
     return isFinite(t) && Date.now() - t < NEW_DAYS * 86400000;
   }
@@ -256,7 +258,7 @@
     wBusy = true;
     Promise.all([rawProfile(), soft(call("/v1/events"))]).then(function (r) {
       wBusy = false;
-      if (welcomeSeen() || document.querySelector(".wl-wrap") || !needsWelcome(r[0].status, r[0].p)) return;
+      if (welcomeSeen() || document.querySelector(".wl-wrap") || !(viewGuest() || needsWelcome(r[0].status, r[0].p))) return;
       var box = document.createElement("div");
       box.className = "wl-wrap";
       box.innerHTML = welcomeHtml(nextEvent(list(r[1])));

@@ -1169,6 +1169,16 @@ html[data-palette]:not([data-palette="navy"]) .cov-tint{background:var(--btn-bg)
 .atm-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:34px;cursor:pointer;border-radius:12px}
 .atm-prev{left:8px}.atm-next{right:8px}
 .atm-card{overflow:hidden}
+<<<<<<< HEAD
+/* iOS: crisp opaque top bar under status bar, compact hero */
+@media (max-width:700px){
+  .topbar{position:sticky;top:0;z-index:30;height:auto;min-height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--fb-bg,#fff);box-shadow:0 1px 0 var(--fb-line,rgba(0,0,0,.08));isolation:isolate;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--fb-bg,#fff);pointer-events:none}
+  .welcome{margin:12px 0;padding:16px;min-height:0}
+  .welcome h1{font-size:22px}
+  .welcome-mark{font-size:90px}
+}
+=======
 /* «Книги»: free full-text books (own simple covers) and the reader */
 .fb-cover{display:flex;flex-direction:column;justify-content:space-between;width:108px;height:162px;box-sizing:border-box;padding:12px 10px 10px;border-radius:6px 10px 10px 6px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--fb) 78%,#fff) 0%,var(--fb) 55%,color-mix(in srgb,var(--fb) 70%,#000) 100%);box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 2px 8px rgba(20,40,80,.14);overflow:hidden;text-align:left}
 .fb-cover small{font:600 9.5px/1.25 Manrope,sans-serif;opacity:.85;text-transform:uppercase;letter-spacing:.04em;margin:0;display:block;-webkit-line-clamp:3}
@@ -1203,3 +1213,4 @@ body.fb-open{overflow:hidden}
 .stu-stats:empty { display: none; }
 .auth-overlay{overflow-y:auto;overscroll-behavior:contain}
 .auth-overlay:has(.stu-share){padding-top:max(16px,env(safe-area-inset-top))}
+>>>>>>> 23b83e2406cbdf3c19a4ddb1613d49d2ad60d3b8

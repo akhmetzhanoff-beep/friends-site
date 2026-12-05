@@ -87,7 +87,8 @@
     root.dataset.palette = id;
     const accent = store.get("friends.accent");
     delete root.dataset.accent; void accent;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTES[id][1]);
+    const bg = getComputedStyle(root).getPropertyValue("--fb-bg").trim() || PALETTES[id][1];
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
   }
   const themeChoice = () => document.documentElement.dataset.palette || "olive";
   try { applyTheme(localStorage.getItem(THEME_KEY)); } catch { applyTheme("olive"); }

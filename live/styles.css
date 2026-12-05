@@ -1217,3 +1217,8 @@ body.fb-open{overflow:hidden}
 
 /* 05.12: Library section tiles in the top bar of the Library block */
 .lib-tiles.block-tabs{margin:4px 0 14px}.lib-tiles.block-tabs .lib-tile{min-height:78px;padding:11px 12px}.lib-tiles.block-tabs .lib-tile small{font-size:14px;font-weight:700;opacity:1;color:var(--fb-text)}.lib-tiles.block-tabs .lib-tile b{font-size:18px}.lib-tile-ic{color:var(--fb-blue,#3aa0ff)}.lib-tile.active{border-color:var(--fb-blue,#1468d8);background:var(--fb-blue-soft,#e7f3ff)}.lib-tile.active small{color:var(--fb-blue,#1468d8)}
+
+.atm-marq.atm-js{overflow-x:auto;-webkit-overflow-scrolling:touch}.atm-marq.atm-js .atm-move{animation:none!important;-webkit-animation:none!important;transform:none!important}
+.prof-offer{border:1px solid var(--line,#e6dcd2);border-radius:14px;padding:14px;margin:0 0 14px}.prof-offer p{margin:4px 0}.prof-offer .primary-button{display:inline-block;margin-top:8px;text-decoration:none}
+.prof-offer-free{font-weight:700;color:var(--fb-blue)}.prof-offer-price{font-size:15px}.prof-offer-price s{opacity:.6}.prof-offer-price b{font-size:22px}
+.prof-case{margin:8px 0 2px;border:1px solid var(--line,#e6dcd2);border-radius:12px;padding:8px 12px}.prof-case summary{cursor:pointer;display:grid;gap:2px}.prof-case summary small{opacity:.7}.prof-case p{margin:8px 0 0;font-size:14px;line-height:1.5}

@@ -912,7 +912,7 @@
 
   const NEED_TOPICS = ["clients", "partners", "money", "team", "knowledge", "contacts", "promotion", "community"];
   // «Атмосфера»: real event videos on the Friends tab — big top video, shelves by format, 3 cards per screen, scroll for all.
-  const ATMOS = { hero: "a11", shelves: [["masterminds", ["a06", "a07", "a17", "a02", "a09"]], ["tours", []], ["speakers", ["a01", "a05", "a08", "a10", "a18", "a13", "a16", "c13", "d04", "d05", "d06", "d07", "e04", "e05", "e06", "e07", "e08"]], ["sport", ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "e09"]], ["reviews", ["d01", "b01", "d02", "b02", "d03", "a12", "c11", "c12", "e01", "e02", "e03"]]] };
+  const ATMOS = { hero: "a11", shelves: [["masterminds", ["a06", "a07", "a17", "a02", "a09"]], ["tours", []], ["speakers", ["a01", "a05", "a08", "a10", "a18", "a13", "a16", "c13", "d04", "d05", "d06", "d07", "e04", "e05", "e06", "e07", "e08"]], ["sport", ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "e09"]], ["reviews", ["f01", "d01", "f02", "b01", "f03", "d02", "f04", "b02", "f05", "d03", "f06", "a12", "f07", "c11", "f08", "c12", "f09", "e01", "f10", "e02", "f11", "e03", "f12", "f13", "f14", "f15", "f16", "f17", "f18", "f19", "f20", "f21", "f22", "f23", "f24", "f25"]]] };
   // 05.12: each shelf is an endless strip; rows alternate direction (1st to the right, 2nd to the left, ...). Tap opens the viewer; touch pauses.
   function atmosHtml() {
     const base = "atmos/";
@@ -922,6 +922,53 @@
       '<h2 id="atm-title">' + esc(t("atm.title")) + '</h2><p class="atm-sub">' + esc(t("atm.sub")) + "</p>" +
       ATMOS.shelves.filter(sh => sh[1].length).map((sh, k) => '<h3>' + esc(t("atm." + sh[0])) + '</h3><div class="atm-row atm-marq' + (k % 2 === 0 ? " rev" : "") + '"><div class="atm-move" style="animation-duration:' + (sh[1].length * 4 + 14) + 's">' + strip(sh[1]) + "</div></div>").join("") + "</section>";
   }
+  // 06.12: on iPhone the CSS marquee (.atm-move) stood still; the strips are now moved from JS through scrollLeft (finger scroll stays).
+  // Content is doubled, so at half the width we jump back seamlessly; touch pauses, resumes 2 s after release; off-screen rows stop.
+  const atmRows = new Set();
+  let atmRaf = 0;
+  const atmIO = "IntersectionObserver" in window ? new IntersectionObserver(es => { es.forEach(e => { if (e.target._atm) e.target._atm.vis = e.isIntersecting; }); atmKick(); }) : null;
+  function atmKick() { if (!atmRaf) atmRaf = requestAnimationFrame(atmTick); }
+  function atmTick() {
+    atmRaf = 0;
+    const now = performance.now();
+    let live = false;
+    atmRows.forEach(r => {
+      if (!r.isConnected) { atmRows.delete(r); atmIO && atmIO.unobserve(r); return; }
+      const s = r._atm;
+      if (!s.vis) return;
+      live = true;
+      if (s.hold || now < s.until) return;
+      const mv = r.firstElementChild;
+      const period = mv ? (mv.scrollWidth + 8) / 2 : 0;
+      if (period <= r.clientWidth / 2) return;
+      if (s.sync || s.pos == null) { s.pos = s.sync ? r.scrollLeft : (s.dir < 0 ? period : 0); s.sync = false; }
+      s.pos += s.dir * 0.4;
+      if (s.pos >= period) s.pos -= period;
+      if (s.pos <= 0) s.pos += period;
+      r.scrollLeft = s.pos;
+    });
+    if (live) atmKick();
+  }
+  function atmMarqInit() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".atm-marq:not(.atm-js)").forEach(r => {
+      r.classList.add("atm-js");
+      const mv = r.firstElementChild;
+      if (mv) { mv.style.animation = "none"; mv.style.webkitAnimation = "none"; mv.style.transform = "none"; }
+      r.style.overflowX = "auto";
+      r._atm = { dir: r.classList.contains("rev") ? -1 : 1, pos: null, vis: !atmIO, hold: false, until: 0, sync: false };
+      const hold = () => { r._atm.hold = true; };
+      const free = () => { r._atm.hold = false; r._atm.until = performance.now() + 2000; r._atm.sync = true; atmKick(); };
+      r.addEventListener("touchstart", hold, { passive: true });
+      r.addEventListener("pointerdown", hold);
+      ["touchend", "touchcancel", "pointerup", "pointercancel"].forEach(ev => r.addEventListener(ev, free, { passive: true }));
+      atmRows.add(r);
+      atmIO && atmIO.observe(r);
+    });
+    atmKick();
+  }
+  let atmMoQueued = false;
+  new MutationObserver(() => { if (atmMoQueued) return; atmMoQueued = true; requestAnimationFrame(() => { atmMoQueued = false; if (document.querySelector(".atm-marq:not(.atm-js)")) atmMarqInit(); }); }).observe(document.body, { childList: true, subtree: true });
   // Tapping a card opens a clean fullscreen viewer (9:16, sound on, close, prev/next, swipe); the shelf cards never resize.
   function atmViewer(ids, i) {
     document.querySelector(".atm-view")?.remove();
@@ -1784,23 +1831,37 @@
       const p = list.find(x => x.id === profOpen);
       if (p) {
         const st = stats(p);
-        const stepRow = (c, i) => '<li class="lesson-row"><button type="button" class="lesson-link" data-prof-course="' + esc(c.slug) + '"><span class="lesson-num' + (c.lesson_count && c.completed_count >= c.lesson_count ? " done" : "") + '" aria-hidden="true">' + (c.lesson_count && c.completed_count >= c.lesson_count ? "✓" : i + 1) + "</span><span><strong>" + esc(c.title) + "</strong><small>" + esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + (c.locked ? " · " + esc(t("prof.locked")) : "") + "</small></span></button></li>";
+        // Module tests (Mini-MBA): module N+1 opens only after the module N test is passed; progress comes from the server.
+        let exams = [];
+        if (p.moduleExams) { try { exams = (await api("/v1/learn/courses/" + encodeURIComponent(p.moduleExams))).lessons || []; } catch { exams = []; } }
+        const modLock = mi => mi > 0 && exams[mi - 1] && !exams[mi - 1].completed ? mi : 0;
+        const stepRow = (c, i, lockN) => '<li class="lesson-row' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-course="' + esc(c.slug) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (c.lesson_count && c.completed_count >= c.lesson_count ? " done" : "") + '" aria-hidden="true">' + (c.lesson_count && c.completed_count >= c.lesson_count ? "✓" : lockN ? ic("lock") : i + 1) + "</span><span><strong>" + esc(c.title) + "</strong><small>" + (lockN ? esc(t("prof.modLocked", { n: lockN })) : esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + (c.locked ? " · " + esc(t("prof.locked")) : "")) + "</small></span></button></li>";
+        const examRow = (x, n, lockN) => '<li class="lesson-row prof-exam' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-exam="' + esc(x.id) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (x.completed ? " done" : "") + '" aria-hidden="true">' + (x.completed ? "✓" : ic(lockN ? "lock" : "test")) + "</span><span><strong>" + esc(t("prof.modTest", { n })) + "</strong><small>" + esc(x.completed ? t("prof.modTestPassed") : lockN ? t("prof.modLocked", { n: lockN }) : t("prof.modTestMeta")) + "</small></span></button></li>";
         const doneC = c => !!(c.lesson_count && c.completed_count >= c.lesson_count);
         let modDone = 0, num = 0;
-        const steps = Array.isArray(p.modules) && p.modules.length ? p.modules.map(m => {
+        const steps = Array.isArray(p.modules) && p.modules.length ? p.modules.map((m, mi) => {
           const cs = (m.courses || []).map(slug => bySlug[slug]).filter(Boolean);
           if (!cs.length) return "";
-          if (cs.every(doneC)) modDone++;
-          return '<li class="prof-mod"><h4>' + esc(t("prof.module", { n: m.n })) + ". " + esc(typeof m.title === "object" ? L(m.title) : m.title) + "</h4></li>" + cs.map(c => stepRow(c, num++)).join("");
-        }).join("") : st.cs.map(stepRow).join("");
+          const ex = exams[mi], lockN = modLock(mi);
+          if (ex ? ex.completed : cs.every(doneC)) modDone++;
+          const cases = (m.cases || []).map(k => '<details class="prof-case"><summary><small>' + esc(t(k.type === "company" ? "prof.caseCompany" : "prof.caseOwner")) + "</small><strong>" + esc(L(k.title)) + "</strong></summary><p>" + esc(L(k.text)) + "</p>" +
+            (k.source ? '<p class="muted">' + esc(t("prof.caseSource")) + ': <a href="' + esc(safeUrl(k.source.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(k.source.title) + "</a></p>" : "") + "</details>").join("");
+          return '<li class="prof-mod' + (lockN ? " locked" : "") + '"><h4>' + (lockN ? ic("lock", "ic-inline") + " " : "") + esc(t("prof.module", { n: m.n })) + ". " + esc(typeof m.title === "object" ? L(m.title) : m.title) + "</h4>" + cases + "</li>" + cs.map(c => stepRow(c, num++, lockN)).join("") + (ex ? examRow(ex, m.n, lockN) : "");
+        }).join("") : st.cs.map((c, i) => stepRow(c, i, 0)).join("");
+        const o = p.offer;
+        const offerBox = o ? '<div class="prof-offer"><p class="prof-offer-free">' + esc(t("prof.offerFree")) + '</p><p class="prof-offer-price"><s aria-label="' + esc(t("prof.offerOld")) + '">' + esc(money(o.old)) + "</s> <b>" + esc(money(o.price)) + '</b> <span class="pill">−' + esc(String(o.discount)) + "%</span></p><p>" + esc(t("prof.offerFirst", { n: o.first })) + "</p><p>" + esc(t("prof.offerKaspi", { months: o.months, monthly: money(o.monthly) })) + '</p><a class="primary-button" href="' + esc(safeUrl(o.pay_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("prof.offerPay")) + "</a></div>" : "";
         const modLine = Array.isArray(p.modules) && p.modules.length ? '<p class="prof-modline">' + esc(t("prof.modProgress", { done: modDone, total: p.modules.length })) + "</p>" : "";
         const books = p.books.map(b => bySlug[b]).filter(Boolean).map(c => '<button type="button" class="chip-tab" data-prof-course="' + esc(c.slug) + '">' + esc(c.title.split(" — ")[0]) + "</button>").join("");
         const tpls = p.templates.map(f => tpl.find(x => x.file === "templates/" + f + ".xlsx" || x.file === "templates/" + f + ".docx")).filter(Boolean).map(x => '<a class="chip-tab" href="' + esc(x.file) + '" download>' + esc(x.title) + "</a>").join("");
         content.innerHTML = '<button type="button" class="text-button" id="prof-back">← ' + esc(t("prof.all")) + "</button>" +
-          panel(L(p.title), L(p.desc), progressBar(st.done, st.total) + modLine + (st.finished ? '<p class="demo-note">' + esc(t("prof.finished")) + "</p>" : "") + '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + steps + "</ol>" +
+          panel(L(p.title), L(p.desc), offerBox + progressBar(st.done, st.total) + modLine + (st.finished ? '<p class="demo-note">' + esc(t("prof.finished")) + "</p>" : "") + '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + steps + "</ol>" +
             (books ? "<h3>" + esc(t("prof.books")) + '</h3><div class="chip-tabs">' + books + "</div>" : "") + (tpls ? "<h3>" + esc(t("prof.templates")) + '</h3><div class="chip-tabs">' + tpls + "</div>" : ""));
         content.querySelector("#prof-back").addEventListener("click", () => { profOpen = null; render("professions"); });
-        content.querySelectorAll("[data-prof-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.profCourse; render("course"); }));
+        content.querySelectorAll("[data-prof-course],[data-prof-exam]").forEach(b => b.addEventListener("click", () => {
+          if (b.dataset.profLock) return status(t("prof.modLocked", { n: b.dataset.profLock }), true);
+          if (b.dataset.profExam) { learnLesson = b.dataset.profExam; render("lesson"); window.scrollTo(0, 0); return; }
+          learnCourse = b.dataset.profCourse; render("course");
+        }));
         return;
       }
     }
@@ -2071,7 +2132,8 @@
     return '<div class="course-cover brand-cover" aria-hidden="true"><span class="brand-cover-mark">f.</span><span class="brand-cover-icon">' + ic(icon) + "</span></div>";
   }
   let learnFilter = "all", learnQuery = "", catalogScope = "courses";
-  const scoped = items => items.filter(c => catalogScope === "books" ? c.category === "books" : c.category !== "books");
+  // Mini-MBA module tests live inside the Mini-MBA route, not in the catalogue.
+  const scoped = items => items.filter(c => c.slug !== "mini-mba-module-exams" && (catalogScope === "books" ? c.category === "books" : c.category !== "books"));
   const switchCatalog = scope => { if (catalogScope !== scope) { catalogScope = scope; learnFilter = "all"; learnQuery = ""; } };
   const testsTeaser = () => typeof RENDERERS !== "undefined" && RENDERERS.tests ? '<div class="card-cta tests-cta"><div><strong>' + esc(t("tests.teaserTitle")) + "</strong><p>" + esc(t("tests.teaserText")) + '</p></div><button type="button" class="primary-button" data-view="tests">' + esc(t("tests.open")) + "</button></div>" : "";
   const quickQueries = () => t(catalogScope === "books" ? "lib.qBooks" : "lib.qCourses").split("|");

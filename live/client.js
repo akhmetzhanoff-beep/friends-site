@@ -225,19 +225,39 @@
   const PROMO_END = Date.parse("2027-01-01T00:00:00+05:00");
   const promoBanner = () => Date.now() >= PROMO_END ? "" : '<div class="promo-dec"><b>' + esc(t("promo.dec.title")) + "</b><p>" + esc(t("promo.dec.text")) + '</p><a class="primary-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
   const payButton = () => '<a class="primary-button pay-btn" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>";
-  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]")) { trackSend({ view: "pay-click", hit: true }); payNote(); } });
+  document.addEventListener("click", e => {
+    const lp = e.target.closest && e.target.closest("a.learn-pay");
+    if (lp) { trackSend({ view: "pay-click-learn", hit: true }); payNote(t("price.note", { item: lp.dataset.item || "" }), "friends.payNoteLearn"); return; }
+    if (e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]")) { trackSend({ view: "pay-click", hit: true }); payNote(); }
+  });
+  // ---------- One price block for everything paid (old price, discount, Kaspi 12-month installments, pay button) ----------
+  const LEARN_PAY_URL = "https://pay.kaspi.kz/pay/ua1nzukp";
+  const DECODE_AI = 20000; // test decoding + AI academy, the price shown in the app since 05.12
+  const PRICES = { mba: { old: 249000, price: 74700 }, all: { old: 250000, price: 100000 }, resident: { price: 200000 } };
+  /** Regular price for a launch discount of pct% (40–70% by the owner's rules), rounded to 1 000 ₸. */
+  const oldFor = (price, pct = 60) => Math.round(price / (1 - pct / 100) / 1000) * 1000;
+  function priceBox({ title = "", old = 0, price, badge = "", note = "", item = "", url = LEARN_PAY_URL, resident = false, buy = "", cta = "" }) {
+    const off = old > price ? Math.round((1 - price / old) * 100) : 0;
+    return '<div class="price-box">' + (badge ? '<p class="price-flag">' + esc(badge) + "</p>" : "") + (title ? '<p class="price-title">' + esc(title) + "</p>" : "") +
+      (off ? '<p class="price-line"><s>' + esc(money(old)) + '</s> <span class="price-off">−' + off + "%</span></p>" : "") +
+      '<p class="price-new">' + esc(money(price)) + '</p><p class="price-kaspi">' + esc(t("price.kaspi", { monthly: money(Math.round(price / 12)) })) + "</p>" +
+      (note ? '<p class="muted price-note">' + esc(note) + "</p>" : "") +
+      '<a class="primary-button ' + (resident ? "pay-btn" : "learn-pay") + '"' + (buy ? ' data-buy="' + esc(buy) + '"' : "") + ' data-item="' + esc(item || title) + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta || t("price.pay")) + "</a></div>";
+  }
+  const residentBox = () => priceBox({ title: t("price.resident"), price: PRICES.resident.price, badge: t("price.residentIncl"), url: PAY_URL, resident: true, cta: t("pay.become") });
+  const allYearBox = () => priceBox({ title: t("price.allYear"), old: PRICES.all.old, price: PRICES.all.price });
   /** Tells the team who is paying: one message in the person's support chat (once a day), so the payment can be matched and access opened. */
-  async function payNote() {
+  async function payNote(text, key = "friends.payNote") {
     try {
-      if (Number(localStorage.getItem("friends.payNote") || 0) > Date.now()) return;
+      if (Number(localStorage.getItem(key) || 0) > Date.now()) return;
       const r = await api("/v1/chats/support", { method: "POST", body: "{}" });
-      await api("/v1/chats/" + r.room_id + "/messages", { method: "POST", body: JSON.stringify({ body: t("pay.note") }) });
-      localStorage.setItem("friends.payNote", String(Date.now() + 86400000));
+      await api("/v1/chats/" + r.room_id + "/messages", { method: "POST", body: JSON.stringify({ body: text || t("pay.note") }) });
+      localStorage.setItem(key, String(Date.now() + 86400000));
     } catch { /* the payment itself must never depend on this */ }
   }
   function renderExpired() {
     trackSend({ view: "expired", hit: true });
-    content.innerHTML = '<section class="expired"><h2>' + esc(t("pay.expiredTitle")) + "</h2>" + promoBanner() + "<p>" + esc(t("pay.expiredText")) + "</p><p class=\"muted\">" + esc(t("pay.guarantee")) + "</p>" + payButton() +
+    content.innerHTML = '<section class="expired"><h2>' + esc(t("pay.expiredTitle")) + "</h2>" + promoBanner() + "<p>" + esc(t("pay.expiredText")) + "</p>" + residentBox() + "<p class=\"muted\">" + esc(t("pay.guarantee")) + "</p>" +
       '<button type="button" class="outline-button" data-support>' + esc(t("support.write")) + '</button><button type="button" class="text-button" id="exp-logout">' + esc(t("auth.logout")) + "</button></section>";
     bindSupport();
     document.querySelector("#exp-logout")?.addEventListener("click", logout);
@@ -246,26 +266,31 @@
   function showPaywall() {
     if (document.querySelector(".paywall")) return;
     trackSend({ view: "paywall", hit: true }); // how often the locked feature is tapped; shown in the admin activity report
-    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("paywall.title")) + "</h3>" + promoBanner() + "<p>" + esc(t("paywall.text")) + '</p><p class="muted">' + esc(t("pay.guarantee")) + '</p><div class="auth-actions auth-actions-col"><a class="primary-button" data-pw-go href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + '</a><button type="button" class="text-button" data-pw-x>' + esc(t("paywall.later")) + "</button></div></div>");
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("paywall.title")) + "</h3>" + promoBanner() + "<p>" + esc(t("paywall.text")) + "</p>" + residentBox() + '<p class="muted">' + esc(t("pay.guarantee")) + '</p><div class="auth-actions auth-actions-col"><button type="button" class="text-button" data-pw-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-pw-x]").addEventListener("click", dlg.close);
-    dlg.q("[data-pw-go]").addEventListener("click", () => dlg.close());
+    dlg.q("a.pay-btn").addEventListener("click", () => dlg.close());
   }
   /** Course paywall after the free lessons: the yearly learning pass or Friends membership (learning included). */
   function paidSheet() {
     if (document.querySelector(".paywall")) return;
     trackSend({ view: "paywall-learn", hit: true });
-    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("learnPay.title")) + "</h3>" + promoBanner() + "<p>" + esc(t("learnPay.text")) + '</p><div class="auth-actions auth-actions-col">' +
-      '<button type="button" class="primary-button" data-lp-all>' + esc(t("learnPay.all")) + "</button>" +
-      '<a class="outline-button" data-lp-friends href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("learnPay.friends")) + "</a>" +
-      '<button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("learnPay.title")) + "</h3><p>" + esc(t("learnPay.text")) + "</p>" + allYearBox() + residentBox() +
+      '<div class="auth-actions auth-actions-col"><button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-lp-x]").addEventListener("click", dlg.close);
-    dlg.q("[data-lp-friends]").addEventListener("click", () => dlg.close());
-    dlg.q("[data-lp-all]").addEventListener("click", async () => {
-      dlg.close();
-      try { await api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }); status(t("academy.ordered")); }
-      catch (x) { if (x.code !== "product_already_owned") { status(x.message, true); return; } }
-      render("learn");
-    });
+    dlg.q("a.pay-btn").addEventListener("click", () => dlg.close());
+    // The yearly pass: the order is registered for the team at the same moment the person goes to Kaspi.
+    dlg.q("a.learn-pay").addEventListener("click", () => { dlg.close(); api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {}); });
+  }
+  /** Mini-MBA paid modules: the course price, or residency with everything included. */
+  function mbaSheet(p) {
+    if (document.querySelector(".paywall")) return;
+    trackSend({ view: "paywall-mba", hit: true });
+    const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru", o = p.offer;
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("prof.payTitle")) + "</h3><p>" + esc(t("prof.payText", { n: o.free_modules || 2 })) + "</p>" +
+      priceBox({ title: (p.title && (p.title[lang] || p.title.ru)) || "", old: o.old, price: o.price, note: t("prof.offerFirst", { n: o.first }), url: o.pay_url }) + residentBox() +
+      '<div class="auth-actions auth-actions-col"><button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
+    dlg.q("[data-lp-x]").addEventListener("click", dlg.close);
+    dlg.q(".paywall").querySelectorAll("a").forEach(a => a.addEventListener("click", () => dlg.close()));
   }
   const digitsOf = v => String(v).replace(/\D/g, "");
   function maskPhone(v) {
@@ -1572,7 +1597,7 @@
       (i.status !== "paid" ? '<div class="receipt-actions">' + (i.payment_url ? '<a class="outline-button" href="' + esc(safeUrl(i.payment_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("membership.payKaspi")) + "</a>" : "") +
         '<form class="receipt-form" data-invoice="' + esc(i.id) + '"><label class="field"><span>' + esc(t("membership.amount")) + '</span><input name="amount" type="number" min="1" step="1" value="' + esc(i.amount_kzt) + '" required></label><label class="field"><span>' + esc(t("membership.receiptFile")) +
         '</span><input name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required></label><button class="primary-button">' + esc(t("membership.sendReceipt")) + "</button></form></div>" : "") + "</article>").join("");
-    content.innerHTML = promoBanner() + panel(t("membership.section"), t("membership.sectionText"), rows || '<p class="muted">' + esc(t("membership.empty")) + "</p>");
+    content.innerHTML = promoBanner() + (d.items.some(i => i.status === "paid") ? "" : residentBox()) + panel(t("membership.section"), t("membership.sectionText"), rows || '<p class="muted">' + esc(t("membership.empty")) + "</p>");
     content.querySelectorAll(".receipt-form").forEach(form => form.addEventListener("submit", async e => {
       e.preventDefault();
       const f = form.elements.receipt.files[0], amount = Number(form.elements.amount.value);
@@ -1834,9 +1859,14 @@
         // Module tests (Mini-MBA): module N+1 opens only after the module N test is passed; progress comes from the server.
         let exams = [];
         if (p.moduleExams) { try { exams = (await api("/v1/learn/courses/" + encodeURIComponent(p.moduleExams))).lessons || []; } catch { exams = []; } }
-        const modLock = mi => mi > 0 && exams[mi - 1] && !exams[mi - 1].completed ? mi : 0;
-        const stepRow = (c, i, lockN) => '<li class="lesson-row' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-course="' + esc(c.slug) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (c.lesson_count && c.completed_count >= c.lesson_count ? " done" : "") + '" aria-hidden="true">' + (c.lesson_count && c.completed_count >= c.lesson_count ? "✓" : lockN ? ic("lock") : i + 1) + "</span><span><strong>" + esc(c.title) + "</strong><small>" + (lockN ? esc(t("prof.modLocked", { n: lockN })) : esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + (c.locked ? " · " + esc(t("prof.locked")) : "")) + "</small></span></button></li>";
-        const examRow = (x, n, lockN) => '<li class="lesson-row prof-exam' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-exam="' + esc(x.id) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (x.completed ? " done" : "") + '" aria-hidden="true">' + (x.completed ? "✓" : ic(lockN ? "lock" : "test")) + "</span><span><strong>" + esc(t("prof.modTest", { n })) + "</strong><small>" + esc(x.completed ? t("prof.modTestPassed") : lockN ? t("prof.modLocked", { n: lockN }) : t("prof.modTestMeta")) + "</small></span></button></li>";
+        // Paid route (Mini-MBA): the first free_modules modules are open to every registered person, the rest need payment; residents get everything.
+        // Residents (paid membership, staff, employer seat) or a bought pass get the whole route; a trial does not (access.resident from the API).
+        const fullAccess = access.resident === true || (access.tracks || []).some(x => x === "all" || x === "mini-mba");
+        const payLock = mi => p.offer && !fullAccess && mi >= (p.offer.free_modules || 2);
+        const modLock = mi => payLock(mi) ? "pay" : mi > 0 && exams[mi - 1] && !exams[mi - 1].completed ? mi : 0;
+        const lockText = n => n === "pay" ? t("prof.payLocked") : t("prof.modLocked", { n });
+        const stepRow = (c, i, lockN) => '<li class="lesson-row' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-course="' + esc(c.slug) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (c.lesson_count && c.completed_count >= c.lesson_count ? " done" : "") + '" aria-hidden="true">' + (c.lesson_count && c.completed_count >= c.lesson_count ? "✓" : lockN ? ic("lock") : i + 1) + "</span><span><strong>" + esc(c.title) + "</strong><small>" + (lockN ? esc(lockText(lockN)) : esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + (c.locked ? " · " + esc(t("prof.locked")) : "")) + "</small></span></button></li>";
+        const examRow = (x, n, lockN) => '<li class="lesson-row prof-exam' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-exam="' + esc(x.id) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (x.completed ? " done" : "") + '" aria-hidden="true">' + (x.completed ? "✓" : ic(lockN ? "lock" : "test")) + "</span><span><strong>" + esc(t("prof.modTest", { n })) + "</strong><small>" + esc(x.completed ? t("prof.modTestPassed") : lockN ? lockText(lockN) : t("prof.modTestMeta")) + "</small></span></button></li>";
         const doneC = c => !!(c.lesson_count && c.completed_count >= c.lesson_count);
         let modDone = 0, num = 0;
         const steps = Array.isArray(p.modules) && p.modules.length ? p.modules.map((m, mi) => {
@@ -1849,7 +1879,7 @@
           return '<li class="prof-mod' + (lockN ? " locked" : "") + '"><h4>' + (lockN ? ic("lock", "ic-inline") + " " : "") + esc(t("prof.module", { n: m.n })) + ". " + esc(typeof m.title === "object" ? L(m.title) : m.title) + "</h4>" + cases + "</li>" + cs.map(c => stepRow(c, num++, lockN)).join("") + (ex ? examRow(ex, m.n, lockN) : "");
         }).join("") : st.cs.map((c, i) => stepRow(c, i, 0)).join("");
         const o = p.offer;
-        const offerBox = o ? '<div class="prof-offer"><p class="prof-offer-free">' + esc(t("prof.offerFree")) + '</p><p class="prof-offer-price"><s aria-label="' + esc(t("prof.offerOld")) + '">' + esc(money(o.old)) + "</s> <b>" + esc(money(o.price)) + '</b> <span class="pill">−' + esc(String(o.discount)) + "%</span></p><p>" + esc(t("prof.offerFirst", { n: o.first })) + "</p><p>" + esc(t("prof.offerKaspi", { months: o.months, monthly: money(o.monthly) })) + '</p><a class="primary-button" href="' + esc(safeUrl(o.pay_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("prof.offerPay")) + "</a></div>" : "";
+        const offerBox = o ? (fullAccess ? '<p class="demo-note">' + esc(t("prof.offerIncluded")) + "</p>" : priceBox({ title: L(p.title), old: o.old, price: o.price, badge: t("prof.offerFree"), note: t("prof.offerFirst", { n: o.first }) + " " + t("prof.offerFreeMods", { n: o.free_modules || 2 }), url: o.pay_url })) : fullAccess ? "" : allYearBox();
         const modLine = Array.isArray(p.modules) && p.modules.length ? '<p class="prof-modline">' + esc(t("prof.modProgress", { done: modDone, total: p.modules.length })) + "</p>" : "";
         const books = p.books.map(b => bySlug[b]).filter(Boolean).map(c => '<button type="button" class="chip-tab" data-prof-course="' + esc(c.slug) + '">' + esc(c.title.split(" — ")[0]) + "</button>").join("");
         const tpls = p.templates.map(f => tpl.find(x => x.file === "templates/" + f + ".xlsx" || x.file === "templates/" + f + ".docx")).filter(Boolean).map(x => '<a class="chip-tab" href="' + esc(x.file) + '" download>' + esc(x.title) + "</a>").join("");
@@ -1858,6 +1888,7 @@
             (books ? "<h3>" + esc(t("prof.books")) + '</h3><div class="chip-tabs">' + books + "</div>" : "") + (tpls ? "<h3>" + esc(t("prof.templates")) + '</h3><div class="chip-tabs">' + tpls + "</div>" : ""));
         content.querySelector("#prof-back").addEventListener("click", () => { profOpen = null; render("professions"); });
         content.querySelectorAll("[data-prof-course],[data-prof-exam]").forEach(b => b.addEventListener("click", () => {
+          if (b.dataset.profLock === "pay") return mbaSheet(p);
           if (b.dataset.profLock) return status(t("prof.modLocked", { n: b.dataset.profLock }), true);
           if (b.dataset.profExam) { learnLesson = b.dataset.profExam; render("lesson"); window.scrollTo(0, 0); return; }
           learnCourse = b.dataset.profCourse; render("course");
@@ -3937,7 +3968,7 @@
       const state = owned.has(pr.track) ? '<p class="demo-note">' + esc(t("academy.owned")) + "</p>"
         : o && o.status === "pending" ? '<div class="demo-note"><strong>' + esc(t("academy.orderTitle", { number: o.order_number, amount: money(o.amount_kzt) })) + "</strong><p>" + esc(prods.payment_instructions) + "</p>" +
             (o.marked_paid_at ? "<p><strong>" + esc(t("academy.checking")) + "</strong></p>" : '<form class="inline-form" data-order-paid="' + esc(o.id) + '"><label class="field"><span>' + esc(t("academy.payerNote")) + '</span><input name="note" maxlength="300"></label><button class="primary-button">' + esc(t("academy.iPaid")) + "</button></form>") + "</div>"
-        : '<button type="button" class="primary-button" data-buy="' + esc(pr.slug) + '">' + esc(t("academy.buy", { price: money(pr.price_kzt) })) + "</button>";
+        : priceBox({ old: oldFor(pr.price_kzt), price: pr.price_kzt, item: pr.title, buy: pr.slug });
       return '<section class="academy-card"><p class="eyebrow">' + esc(t("academy.eyebrow")) + "</p><h2>" + esc(pr.title) + "</h2><p>" + esc(pr.description || "") + '</p><p class="academy-meta">' + esc(t("academy.meta", { courses: pr.course_count, lessons: pr.lesson_count })) + "</p>" + state + "</section>";
     }).join("");
     const draw = () => {
@@ -4797,7 +4828,9 @@
       '<figure class="lesson-figure"><figcaption class="fig-title">' + esc(t("tests.profile")) + '</figcaption><div class="fig-rows" role="img" aria-label="' + esc(sorted.map(s => tx(s.title) + " " + s.score + "%").join("; ")) + '"><div aria-hidden="true">' + sorted.map(bar).join("") + "</div></div></figure>" +
       (opts.locked
         ? '<div class="test-scales">' + sorted.slice(0, 1).map(s => '<section class="lesson-box top-scale"><h3>' + esc(tx(s.title)) + " · " + s.score + "%</h3><p>" + esc(tx(s.text)) + "</p>" + courseBtn(s) + "</section>").join("") + offer + "</div>" +
-          '<section class="decode-lock"><div class="decode-blur" aria-hidden="true">' + sorted.slice(1, 4).map(s => "<h3>" + esc(tx(s.title)) + "</h3><p>" + esc(tx(s.text)).slice(0, 160) + "</p>").join("") + '</div><div class="decode-cta"><p class="eyebrow">' + esc(t("decode.eyebrow")) + "</p><h3>" + esc(t("decode.title")) + "</h3><p>" + esc(t("decode.text", { n: sorted.length - 1 })) + '</p><button type="button" class="primary-button" data-decode-buy="ai-academy">' + esc(t("decode.ai")) + '</button><button type="button" class="outline-button" data-decode-buy="all-access">' + esc(t("decode.all")) + '</button><a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>"
+          '<section class="decode-lock"><div class="decode-blur" aria-hidden="true">' + sorted.slice(1, 4).map(s => "<h3>" + esc(tx(s.title)) + "</h3><p>" + esc(tx(s.text)).slice(0, 160) + "</p>").join("") + '</div><div class="decode-cta"><p class="eyebrow">' + esc(t("decode.eyebrow")) + "</p><h3>" + esc(t("decode.title")) + "</h3><p>" + esc(t("decode.text", { n: sorted.length - 1 })) + "</p>" + priceBox({ title: t("price.decodeAi"), old: oldFor(DECODE_AI), price: DECODE_AI }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-decode-buy="ai-academy"') +
+            priceBox({ title: t("price.decodeAll"), old: PRICES.all.old, price: PRICES.all.price }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-decode-buy="all-access"') +
+            '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>"
         : '<div class="test-scales">' + sorted.map(s => '<section class="lesson-box' + (r.top.includes(s.id) && s.band === "high" ? " top-scale" : "") + '"><h3>' + esc(tx(s.title)) + " · " + s.score + "%</h3><p>" + esc(tx(s.text)) + "</p>" + courseBtn(s) + "</section>").join("") + "</div>" + offer) +
       (opts.review && r.review ? '<details class="lesson-box"><summary>' + esc(t("tests.review")) + "</summary><ol>" + r.review.map(q => "<li><p>" + esc(tx(q.text)) + "</p><p class=\"" + (q.answer === q.correct ? "good-text" : "warn-text") + '">' + esc(t("tests.answered")) + ": " + esc(tx(q.options[q.answer])) + (q.answer === q.correct ? " ✓" : " ✕ · " + esc(t("tests.correctIs")) + ": " + esc(tx(q.options[q.correct]))) + "</p>" + (q.explanation ? '<p class="muted">' + esc(tx(q.explanation)) + "</p>" : "") + "</li>").join("") + "</ol></details>" : "") +
       '<p class="muted test-disclaimer">' + esc(tx(r.disclaimer)) + "</p>";

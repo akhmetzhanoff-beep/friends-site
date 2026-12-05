@@ -933,11 +933,9 @@
   "offer": {
    "old": 249000,
    "price": 74700,
-   "discount": 70,
    "first": 50,
-   "months": 12,
-   "monthly": 6225,
-   "pay_url": "https://pay.kaspi.kz/pay/ua1nzukp"
+   "pay_url": "https://pay.kaspi.kz/pay/ua1nzukp",
+   "free_modules": 2
   }
  },
  {

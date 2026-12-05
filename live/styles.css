@@ -1219,6 +1219,11 @@ body.fb-open{overflow:hidden}
 .lib-tiles.block-tabs{margin:4px 0 14px}.lib-tiles.block-tabs .lib-tile{min-height:78px;padding:11px 12px}.lib-tiles.block-tabs .lib-tile small{font-size:14px;font-weight:700;opacity:1;color:var(--fb-text)}.lib-tiles.block-tabs .lib-tile b{font-size:18px}.lib-tile-ic{color:var(--fb-blue,#3aa0ff)}.lib-tile.active{border-color:var(--fb-blue,#1468d8);background:var(--fb-blue-soft,#e7f3ff)}.lib-tile.active small{color:var(--fb-blue,#1468d8)}
 
 .atm-marq.atm-js{overflow-x:auto;-webkit-overflow-scrolling:touch}.atm-marq.atm-js .atm-move{animation:none!important;-webkit-animation:none!important;transform:none!important}
-.prof-offer{border:1px solid var(--line,#e6dcd2);border-radius:14px;padding:14px;margin:0 0 14px}.prof-offer p{margin:4px 0}.prof-offer .primary-button{display:inline-block;margin-top:8px;text-decoration:none}
-.prof-offer-free{font-weight:700;color:var(--fb-blue)}.prof-offer-price{font-size:15px}.prof-offer-price s{opacity:.6}.prof-offer-price b{font-size:22px}
 .prof-case{margin:8px 0 2px;border:1px solid var(--line,#e6dcd2);border-radius:12px;padding:8px 12px}.prof-case summary{cursor:pointer;display:grid;gap:2px}.prof-case summary small{opacity:.7}.prof-case p{margin:8px 0 0;font-size:14px;line-height:1.5}
+.price-box{background:var(--fb-card,#fff);color:var(--fb-text,#050505);border:1px solid var(--fb-line,#e4e6eb);border-radius:14px;padding:14px 16px;margin:12px 0;display:grid;gap:4px;text-align:left}
+.price-box p{margin:0}.price-flag{justify-self:start;background:var(--good-bg,#e7f6ec);color:var(--good-text,#1e7e34);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700}
+.price-title{font-weight:700;font-size:14px}.price-line{display:flex;align-items:center;gap:8px;color:var(--fb-text-2,#65676b);font-size:14px}.price-line s{opacity:.85}
+.price-off{background:#e5393b;color:#fff;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800}
+.price-new{font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.5px}.price-kaspi{color:var(--fb-text-2,#65676b);font-size:13px}.price-note{font-size:12px}
+.price-box .primary-button{justify-self:stretch;text-align:center;text-decoration:none;margin-top:8px;padding:12px 14px;font-size:14px}
+.empty-panel .price-box p,.paywall .price-box p{margin:0;max-width:none;line-height:1.4}.empty-panel .price-box .price-new,.paywall .price-box .price-new,.expired .price-box .price-new{font-size:28px;line-height:1.15;color:var(--fb-text,#050505)}.empty-panel .price-box .price-title{font-size:14px;color:var(--fb-text,#050505)}

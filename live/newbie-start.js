@@ -4,6 +4,8 @@
  * 3) Ближайшее мероприятие (/v1/events) с кнопкой «Иду» (POST /v1/events/{id}/register), при ошибке открывает «Мероприятия».
  * Показывается новичкам (аккаунт моложе 14 дней или профиль заполнен меньше чем на 100%), можно скрыть крестиком.
  * Отдельный файл, client.js не меняется. Подключение ПОСЛЕ client.js: <script src="newbie-start.js?v=..."></script>
+ * 4) Окно «Добро пожаловать» (06.12): один раз сразу после регистрации, 3 шага: профиль, бесплатный курс или тест, ближайшее мероприятие.
+ * 5) «Смотреть трансляцию» у ближайшего мероприятия, если у него есть online_url (в том числе у офлайн-встречи).
  * Ничего не выдумывает: нет данных из API = нет блока. Видео-приветствие только если задан window.FRIENDS_WELCOME_VIDEO.
  */
 (function () {
@@ -24,7 +26,22 @@
       registered: "Вы записаны",
       allEvents: "Все мероприятия",
       video: "Приветствие от основателя",
-      hide: "Скрыть"
+      hide: "Скрыть",
+      stream: "Смотреть трансляцию",
+      wTitle: "Добро пожаловать в Friends",
+      wLead: "Вы в сообществе предпринимателей. Начните с трёх шагов.",
+      w1: "Заполните профиль",
+      w1t: "Имя, сфера и город: так резиденты поймут, чем вы занимаетесь.",
+      w1b: "Заполнить",
+      w2: "Бесплатный курс или тест",
+      w2t: "Курсы и тесты для предпринимателя в разделах «Библиотека» и «Тесты».",
+      w2b: "Курсы",
+      w2c: "Тесты",
+      w3: "Ближайшее мероприятие",
+      w3none: "Все встречи сообщества собраны в афише.",
+      w3b: "Афиша",
+      wStart: "Начать",
+      wClose: "Закрыть"
     },
     kk: {
       title: "Friends-те неден бастау керек",
@@ -41,7 +58,22 @@
       registered: "Сіз тіркелдіңіз",
       allEvents: "Барлық іс-шаралар",
       video: "Негізін қалаушының сәлемдесуі",
-      hide: "Жасыру"
+      hide: "Жасыру",
+      stream: "Трансляцияны көру",
+      wTitle: "Friends-ке қош келдіңіз",
+      wLead: "Сіз кәсіпкерлер қауымдастығындасыз. Үш қадамнан бастаңыз.",
+      w1: "Профильді толтырыңыз",
+      w1t: "Аты-жөні, сала және қала: резиденттер немен айналысатыныңызды түсінеді.",
+      w1b: "Толтыру",
+      w2: "Тегін курс немесе тест",
+      w2t: "Кәсіпкерге арналған курстар мен тесттер «Кітапхана» және «Тесттер» бөлімдерінде.",
+      w2b: "Курстар",
+      w2c: "Тесттер",
+      w3: "Жақын іс-шара",
+      w3none: "Қауымдастықтың барлық кездесулері афишада.",
+      w3b: "Афиша",
+      wStart: "Бастау",
+      wClose: "Жабу"
     },
     en: {
       title: "Getting started in Friends",
@@ -58,7 +90,22 @@
       registered: "You're registered",
       allEvents: "All events",
       video: "Welcome from the founder",
-      hide: "Hide"
+      hide: "Hide",
+      stream: "Watch the stream",
+      wTitle: "Welcome to Friends",
+      wLead: "You are in a community of entrepreneurs. Start with three steps.",
+      w1: "Complete your profile",
+      w1t: "Name, field and city, so members understand what you do.",
+      w1b: "Complete",
+      w2: "A free course or test",
+      w2t: "Courses and tests for entrepreneurs in Library and Tests.",
+      w2b: "Courses",
+      w2c: "Tests",
+      w3: "Next event",
+      w3none: "All community meetings are on the calendar.",
+      w3b: "Calendar",
+      wStart: "Get started",
+      wClose: "Close"
     }
   };
   var HIDE_KEY = "friends.nbHidden";
@@ -161,6 +208,64 @@
       return new Date(iso).toLocaleString(loc, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Almaty" });
     } catch (e) { return new Date(iso).toLocaleString(); }
   }
+  // Ссылка на трансляцию: у любого мероприятия с online_url (и у офлайн-бранча тоже), только https.
+  function streamUrl(ev) { var u = ev && ev.online_url; return typeof u === "string" && /^https:\/\//i.test(u.trim()) ? u.trim() : ""; }
+  function streamLink(ev) {
+    var u = streamUrl(ev);
+    return u ? '<a class="outline-button nb-stream" href="' + escH(u) + '" target="_blank" rel="noopener noreferrer">' + escH(tr("stream")) + "</a>" : "";
+  }
+
+  // Приветствие новичку: один раз на устройстве, сразу после регистрации.
+  // Новичок = профиля ещё нет (вход по номеру создаёт только аккаунт) или профиль создан меньше 3 дней назад.
+  var WELCOME_KEY = "friends.welcomeSeen";
+  var WELCOME_DAYS = 3;
+  function welcomeSeen() { try { return localStorage.getItem(WELCOME_KEY) === "1"; } catch (e) { return true; } }
+  function setWelcomeSeen() { try { localStorage.setItem(WELCOME_KEY, "1"); } catch (e) {} }
+  function needsWelcome(profileStatus, profile, now) {
+    if (profileStatus === 404) return true;
+    if (profileStatus !== 200 || !profile) return false;
+    var t = new Date((profile.profile || profile).created_at || "").getTime();
+    var age = (now || Date.now()) - t;
+    return isFinite(age) && age >= -60000 && age < WELCOME_DAYS * 86400000;
+  }
+  function welcomeHtml(ev) {
+    var step = function (n, title, text, actions) {
+      return '<li class="wl-step"><span class="wl-num" aria-hidden="true">' + n + '</span><div><strong>' + escH(title) + "</strong>" +
+        (text ? '<p class="muted">' + text + "</p>" : "") + '<div class="wl-act">' + actions + "</div></div></li>";
+    };
+    var evText = ev ? "<b>" + escH(ev.title) + "</b> · " + escH(fmtDate(ev.starts_at)) : escH(tr("w3none"));
+    var evAct = (ev && !(ev.registration_status === "registered" || ev.registered || ev.is_registered)
+      ? '<button type="button" class="primary-button nb-rsvp" data-ev="' + escH(ev.id) + '">' + escH(tr("going")) + "</button>" : "") +
+      streamLink(ev) + '<button type="button" class="outline-button wl-go" data-go="events">' + escH(tr("w3b")) + "</button>";
+    return '<div class="wl-card" role="dialog" aria-modal="true" aria-labelledby="wl-title">' +
+      '<button type="button" class="text-button wl-x" aria-label="' + escH(tr("wClose")) + '">×</button>' +
+      '<h2 id="wl-title">' + escH(tr("wTitle")) + '</h2><p class="muted">' + escH(tr("wLead")) + "</p>" +
+      '<ol class="wl-steps">' +
+      step(1, tr("w1"), escH(tr("w1t")), '<button type="button" class="primary-button wl-go" data-go="profile">' + escH(tr("w1b")) + "</button>") +
+      step(2, tr("w2"), escH(tr("w2t")), '<button type="button" class="outline-button wl-go" data-go="learn">' + escH(tr("w2b")) + '</button><button type="button" class="outline-button wl-go" data-go="tests">' + escH(tr("w2c")) + "</button>") +
+      step(3, tr("w3"), evText, evAct) +
+      '</ol><button type="button" class="primary-button wl-start">' + escH(tr("wStart")) + "</button></div>";
+  }
+  function closeWelcome() { setWelcomeSeen(); var w = document.querySelector(".wl-wrap"); if (w) w.remove(); }
+  function rawProfile() {
+    return call("/v1/me/profile").then(function (p) { return { status: 200, p: p }; }, function (e) { return { status: (e && e.status) || 0, p: null }; });
+  }
+  var wBusy = false;
+  function maybeWelcome() {
+    if (wBusy || welcomeSeen() || document.querySelector(".wl-wrap") || !onOverview()) return;
+    wBusy = true;
+    Promise.all([rawProfile(), soft(call("/v1/events"))]).then(function (r) {
+      wBusy = false;
+      if (welcomeSeen() || document.querySelector(".wl-wrap") || !needsWelcome(r[0].status, r[0].p)) return;
+      var box = document.createElement("div");
+      box.className = "wl-wrap";
+      box.innerHTML = welcomeHtml(nextEvent(list(r[1])));
+      document.body.appendChild(box);
+      var first = box.querySelector(".wl-go");
+      if (first) first.focus();
+    }, function () { wBusy = false; });
+  }
+
   function initials(n) { return String(n || "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ""; }).join("").toUpperCase(); }
 
   function onOverview() {
@@ -218,10 +323,10 @@
       if (ev) {
         h += '<div class="nb-step"><div class="nb-row"><span>' + escH(tr("event")) + "</span></div>" +
           '<div class="nb-row nb-ev"><span><b>' + escH(ev.title) + "</b><small>" + escH(fmtDate(ev.starts_at)) + "</small></span>" +
-          (ev.registered || ev.is_registered
+          (ev.registration_status === "registered" || ev.registered || ev.is_registered
             ? '<span class="nb-ok">' + escH(tr("registered")) + "</span>"
             : '<button type="button" class="primary-button nb-rsvp" data-ev="' + escH(ev.id) + '">' + escH(tr("going")) + "</button>") +
-          "</div></div>";
+          streamLink(ev) + "</div></div>";
       }
       h += "</div>";
       var box = document.createElement("div");
@@ -233,7 +338,7 @@
   }
 
   function go(view) {
-    var b = document.querySelector('.nav-item[data-view="' + view + '"]') || (view === "profile" && document.querySelector('.nav-item[data-view="me"]'));
+    var b = document.querySelector('.nav-item[data-view="' + view + '"]') || (view === "profile" && document.querySelector('.nav-item[data-view="me"]')) || (view === "tests" && document.querySelector('.nav-item[data-view="learn"]'));
     if (b) b.click();
   }
 
@@ -242,6 +347,9 @@
     if (!t.closest) return;
     var hb = t.closest(".nb-hide");
     if (hb) { setHidden(); var w = hb.closest(".nb-wrap"); if (w) w.remove(); return; }
+    if (t.closest(".wl-x") || t.closest(".wl-start") || (t.classList && t.classList.contains("wl-wrap"))) { closeWelcome(); return; }
+    var wg = t.closest(".wl-go");
+    if (wg) { closeWelcome(); go(wg.getAttribute("data-go")); return; }
     var g = t.closest(".nb-go");
     if (g) { go(g.getAttribute("data-go")); return; }
     var rs = t.closest(".nb-rsvp");
@@ -253,9 +361,11 @@
         s.className = "nb-ok";
         s.textContent = tr("registered");
         rs.replaceWith(s);
-      }, function () { rs.disabled = false; go("events"); });
+      }, function () { rs.disabled = false; if (rs.closest(".wl-wrap")) closeWelcome(); go("events"); });
     }
   });
+
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && document.querySelector(".wl-wrap")) closeWelcome(); });
 
   // Фото не загрузилось: показать инициалы вместо пустой рамки.
   document.addEventListener("error", function (ev) {
@@ -283,10 +393,19 @@
       ".nb-person img,.nb-ini{width:40px;height:40px;border-radius:50%;flex:0 0 40px;object-fit:cover}.nb-ini{display:grid;place-items:center;background:rgba(127,127,127,.3);font-weight:700}" +
       ".nb-pt{display:grid;min-width:0}.nb-pt b,.nb-pt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nb-pt small{opacity:.75}" +
       ".nb-ok{font-weight:600}.nb-video{font-weight:600}" +
+      ".nb-stream{white-space:nowrap}" +
+      ".wl-wrap{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto}" +
+      ".wl-card{position:relative;max-width:520px;width:100%;background:var(--surface,var(--card,#fff));color:inherit;border-radius:20px;padding:24px 20px 20px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}" +
+      ".wl-card h2{margin:0;padding-right:40px}.wl-card>p{margin:0}.wl-x{position:absolute;top:8px;right:8px;font-size:24px;min-width:44px;min-height:44px}" +
+      ".wl-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}.wl-step{display:flex;gap:12px;align-items:flex-start;border-top:1px solid rgba(127,127,127,.2);padding-top:12px}" +
+      ".wl-step p{margin:4px 0 0}.wl-num{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--accent,#3b82f6);color:#fff}" +
+      ".wl-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wl-act>*{min-height:44px}.wl-start{width:100%;min-height:48px}" +
       "@media (max-width:480px){.nb-row .primary-button{width:100%}}";
     document.head.appendChild(st);
-    new MutationObserver(function () { render(); }).observe(c, { childList: true });
+    new MutationObserver(function () { render(); maybeWelcome(); }).observe(c, { childList: true });
     render();
+    maybeWelcome();
   }
+  window.FriendsNewbie = { needsWelcome: needsWelcome, welcomeHtml: welcomeHtml, streamUrl: streamUrl, nextEvent: nextEvent, WELCOME_KEY: WELCOME_KEY };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

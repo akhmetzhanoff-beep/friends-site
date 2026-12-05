@@ -932,8 +932,9 @@
   "moduleExams": "mini-mba-module-exams",
   "offer": {
    "old": 249000,
-   "price": 74700,
-   "first": 50,
+   "price": 39900,
+   "first": 20,
+   "next": 74700,
    "pay_url": "https://pay.kaspi.kz/pay/ua1nzukp",
    "free_modules": 2
   }

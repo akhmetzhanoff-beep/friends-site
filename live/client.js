@@ -1949,12 +1949,18 @@
     const coverCard = (attrs, src, label) => '<' + (attrs.startsWith("href") ? "a" : "button type=\"button\"") + ' class="row-card is-book" ' + attrs + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"><small>' + esc(label) + "</small></" + (attrs.startsWith("href") ? "a" : "button") + ">";
     const shelf = (title, cards, cls) => '<section class="lib-row ' + (cls || "lib-books") + '"><h3>' + esc(title) + '</h3><div class="lib-track">' + cards.join("") + "</div></section>";
     const testsRow = shelf(t("lib.topTests"), TOP_TESTS.map(s => coverCard('data-view="tests"', "covers-test/" + s + ".jpg", t("testShort." + s)).replace('class="row-card is-book"', 'class="row-card is-book cov-test"').replace("<small>", '<i class="cov-tint" aria-hidden="true"></i><small>')));
+    // «Переезд в Казахстан»: free relocant shelf (courses, readiness test, lease template); shown when the courses are seeded.
+    const relocCards = [bySlug["relocation-first-steps"] && coverCard('data-course="relocation-first-steps"', "covers-doc/reloc-first-steps.jpg", t("lib.relocSteps")),
+      bySlug["business-in-kazakhstan"] && coverCard('data-course="business-in-kazakhstan"', "covers-doc/reloc-business.jpg", t("lib.relocCourse")),
+      coverCard('data-lib-test="kz-business-readiness"', "covers-doc/reloc-test.jpg", t("lib.relocTest")),
+      coverCard('href="templates/dogovor-arendy-kvartiry.docx" download', "covers-doc/dogovor-arendy-kvartiry.jpg", t("lib.relocLease"))].filter(Boolean);
+    const relocRow = relocCards.length > 2 ? shelf(t("lib.reloc"), relocCards) : "";
     const TOP_PROF = ["entrepreneur", "ai-operator", "ai", "ai-content-maker", "marketer", "sales-manager", "ai-assistant-exec"];
     const profRow = shelf(t("lib.topProf"), TOP_PROF.map(p => '<button type="button" class="row-card" data-prof-go="' + p + '"><img src="covers-prof/' + p + '.jpg" alt="" loading="lazy" decoding="async"><small>' + esc(t("lib.prof." + p)) + "</small></button>"), "lib-profs");
     const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];
     const docsRow = shelf(t("lib.topDocs"), DOCS.map(([f, ext, k]) => coverCard('href="templates/' + f + "." + ext + '" download', "covers-doc/" + f + ".jpg", t(k))));
     const tiles = "";
-    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + relocRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
@@ -1970,6 +1976,8 @@
       const { rerender, all } = libCtx;
       const sv = e.target.closest("[data-save]");
       if (sv) { e.stopPropagation(); e.preventDefault(); const list = lsGet("friends.saved", []); const s = sv.dataset.save; lsSet("friends.saved", list.includes(s) ? list.filter(x => x !== s) : [s, ...list]); rerender(); return; }
+      const lt = e.target.closest("[data-lib-test]");
+      if (lt) { e.stopPropagation(); e.preventDefault(); testSlug = lt.dataset.libTest; testResult = null; render("test"); return; }
       const pg = e.target.closest("[data-prof-go]");
       if (pg) { e.stopPropagation(); e.preventDefault(); profOpen = pg.dataset.profGo; render("professions"); return; }
       const rm = e.target.closest("[data-remind],[data-remind-no]");

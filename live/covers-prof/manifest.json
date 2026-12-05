@@ -8,5 +8,8 @@
  "finance": "covers-prof/finance.jpg",
  "hr": "covers-prof/hr.jpg",
  "manager": "covers-prof/manager.jpg",
- "entrepreneur": "covers-prof/entrepreneur.jpg"
+ "entrepreneur": "covers-prof/entrepreneur.jpg",
+ "ai-operator": "covers-prof/ai-operator.jpg",
+ "ai-content-maker": "covers-prof/ai-content-maker.jpg",
+ "ai-assistant-exec": "covers-prof/ai-assistant-exec.jpg"
 }

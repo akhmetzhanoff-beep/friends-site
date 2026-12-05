@@ -1062,3 +1062,22 @@ html[data-theme="dark"] .brand-cover-icon .ic{color:#8bb5ff}
 .lib-stop .primary-button{background:#fff;color:#1d4ed8}
 .lib-stop .ghost-button{background:transparent;border:1.5px solid #fff;color:#fff;border-radius:12px;padding:8px 12px;font-weight:600}
 .lib-stop .text-button{color:#dbe6ff}
+
+.lib-profs .row-card{flex-basis:220px}.lib-profs .row-card img{width:220px;height:124px}
+a.row-card{text-decoration:none;display:block}
+
+.bs-head{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}.bs-head b{font-size:40px;line-height:1;color:#1d4ed8;font-weight:800}.bs-head span{font-size:14px;color:#475569;max-width:220px}
+.bs-cur{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;width:100%;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:18px;padding:12px;margin-bottom:10px}
+.bs-cur img{width:64px;height:96px;object-fit:cover;border-radius:8px;flex:none}.bs-cur span{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:0}
+.bs-cur small{font-size:11px;font-weight:700;letter-spacing:.05em;opacity:.85}.bs-cur b{font-size:16px}.bs-cur em{font-style:normal;font-size:13px;opacity:.9}
+.bs-bar{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}.bs-bar i{display:block;height:100%;background:#fff}
+.bs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.bs-stats div{background:#fff;border-radius:14px;padding:10px;text-align:center}.bs-stats b{display:block;font-size:24px;color:#1d4ed8}.bs-stats span{font-size:12px;color:#475569}
+.bs-rows{display:flex;flex-direction:column;gap:10px;margin:0 -16px;overflow:hidden}
+.bs-row{overflow:hidden}.bs-move{display:flex;gap:10px;width:max-content;animation:bsL 120s linear infinite}
+.bs-row.rev .bs-move{animation-name:bsR}
+.bs-row:hover .bs-move,.bs-row:active .bs-move{animation-play-state:paused}
+.bs-move .shelf-book{flex:0 0 96px;position:relative;border:0;background:none;padding:0;cursor:pointer}
+.bs-move .shelf-book img{width:96px;height:144px;object-fit:cover;border-radius:8px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+@keyframes bsL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes bsR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.bs-move{animation:none}}

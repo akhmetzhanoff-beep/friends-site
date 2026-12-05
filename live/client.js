@@ -1793,11 +1793,16 @@
     const fanRow = fans.length ? '<section class="lib-row"><h3>' + esc(t("lib.collections")) + '</h3><div class="lib-track">' + fans.map(({ col, list }) => '<button type="button" class="fan-card" data-collection="' + col.key + '"><span class="fan">' + list.slice(0, 3).map((c, i) => '<img class="f' + i + '" src="' + esc(covers[c.slug]) + '" alt="" loading="lazy">').join("") + "</span><b>" + esc(t("lib.col." + col.key)) + "</b><small>" + esc(t("lib.books", { n: list.length })) + "</small></button>").join("") + "</div></section>" : "";
     const READ = ["atomic-habits", "7-habits", "deep-work", "lean-startup", "blue-ocean-strategy", "hard-thing-about-hard-things", "everything-store-stone", "getting-things-done", "made-to-stick-heath", "essentialism-mckeown"];
     const readers = READ.map(s => bySlug["book-" + s]).filter(c => c && covers[c.slug]);
-    const TOP_TESTS = ["strengths", "stress-burnout", "money-mindset", "entrepreneur-potential", "depressiya", "big-five"];
-    const testsRow = '<section class="lib-row"><h3>' + esc(t("lib.topTests")) + '</h3><div class="tchips">' + TOP_TESTS.map(s => '<button type="button" class="tchip" data-view="tests"><i></i>' + esc(t("testShort." + s)) + "</button>").join("") + "</div></section>";
-    const docsRow = '<section class="lib-row"><h3>' + esc(t("lib.topDocs")) + '</h3><div class="tchips">' + ["lib.doc1", "lib.doc2", "lib.doc3", "lib.doc4"].map(k => '<button type="button" class="tchip" data-view="templates"><i></i>' + esc(t(k)) + "</button>").join("") + "</div></section>";
+    const TOP_TESTS = ["strengths", "stress-burnout", "money-mindset", "entrepreneur-potential", "depressiya", "big-five", "leadership-style", "emotional-intelligence"];
+    const coverCard = (attrs, src, label) => '<' + (attrs.startsWith("href") ? "a" : "button type=\"button\"") + ' class="row-card is-book" ' + attrs + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"><small>' + esc(label) + "</small></" + (attrs.startsWith("href") ? "a" : "button") + ">";
+    const shelf = (title, cards, cls) => '<section class="lib-row ' + (cls || "lib-books") + '"><h3>' + esc(title) + '</h3><div class="lib-track">' + cards.join("") + "</div></section>";
+    const testsRow = shelf(t("lib.topTests"), TOP_TESTS.map(s => coverCard('data-view="tests"', "covers-test/" + s + ".jpg", t("testShort." + s))));
+    const TOP_PROF = ["entrepreneur", "marketer", "sales-manager", "head-of-sales", "ai", "finance"];
+    const profRow = shelf(t("lib.topProf"), TOP_PROF.map(p => '<button type="button" class="row-card" data-prof-go="' + p + '"><img src="covers-prof/' + p + '.jpg" alt="" loading="lazy" decoding="async"><small>' + esc(t("lib.prof." + p)) + "</small></button>"), "lib-profs");
+    const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];
+    const docsRow = shelf(t("lib.topDocs"), DOCS.map(([f, ext, k]) => coverCard('href="templates/' + f + "." + ext + '" download', "covers-doc/" + f + ".jpg", t(k))));
     const tiles = "";
-    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + dayCard + docsRow + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
@@ -1813,6 +1818,8 @@
       const { rerender, all } = libCtx;
       const sv = e.target.closest("[data-save]");
       if (sv) { e.stopPropagation(); e.preventDefault(); const list = lsGet("friends.saved", []); const s = sv.dataset.save; lsSet("friends.saved", list.includes(s) ? list.filter(x => x !== s) : [s, ...list]); rerender(); return; }
+      const pg = e.target.closest("[data-prof-go]");
+      if (pg) { e.stopPropagation(); e.preventDefault(); profOpen = pg.dataset.profGo; render("professions"); return; }
       const rm = e.target.closest("[data-remind],[data-remind-no]");
       if (rm) { e.stopPropagation(); e.preventDefault(); const r = lsGet("friends.remind", {}); const no = rm.hasAttribute("data-remind-no"); const s = no ? rm.dataset.remindNo : rm.dataset.remind;
         r[s] = no ? { no: true } : { at: Date.now() + 20 * 3600e3 }; lsSet("friends.remind", r);
@@ -1852,9 +1859,20 @@
   // Book shelf: a horizontal strip of real covers on top of Саммари, voiced books first; it drifts slowly and stops when touched.
   function bookShelf(items) {
     const m = audioManifest || {};
-    const books = items.filter(c => c.category === "books" && coverManifest && coverManifest[c.slug]).slice(0, 40);
-    if (!books.length) return "";
-    return '<section class="book-shelf" aria-label="' + esc(t("books.section")) + '"><div class="book-shelf-track">' + books.map(c => '<button type="button" class="shelf-book" data-course="' + esc(c.slug) + '"><img src="' + esc(coverManifest[c.slug]) + '" alt="" loading="lazy" decoding="async">' + (m[c.slug] ? '<span class="shelf-audio">' + ic("speaker", "ic-inline") + "</span>" : "") + "<small>" + esc(c.title) + "</small></button>").join("") + "</div></section>";
+    const all = items.filter(c => c.category === "books" && coverManifest && coverManifest[c.slug]);
+    if (!all.length) return "";
+    const audioFirst = all.slice().sort((x, y) => (m[y.slug] ? 1 : 0) - (m[x.slug] ? 1 : 0));
+    const pctOf = c => listenPct(c.slug);
+    const doneN = all.filter(c => pctOf(c) >= 98).length, going = all.filter(c => pctOf(c) > 0 && pctOf(c) < 98);
+    const audioN = all.filter(c => m[c.slug]).length;
+    const cur = going[0];
+    const head = '<div class="bs-head"><b>' + all.length + '</b><span>' + esc(t("books.countLine", { audio: audioN })) + "</span></div>";
+    const stats = '<div class="bs-stats"><div><b>' + doneN + "</b><span>" + esc(t("books.statDone")) + "</span></div><div><b>" + going.length + "</b><span>" + esc(t("books.statGoing")) + "</span></div><div><b>" + Math.max(0, all.length - doneN - going.length) + "</b><span>" + esc(t("books.statAhead")) + "</span></div></div>";
+    const curCard = cur ? '<button type="button" class="bs-cur" data-course="' + esc(cur.slug) + '"><img src="' + esc(coverManifest[cur.slug]) + '" alt=""><span><small>' + esc(t("books.nowReading")) + "</small><b>" + esc(cur.title) + '</b><i class="bs-bar"><i style="width:' + pctOf(cur) + '%"></i></i><em>' + pctOf(cur) + "% · " + esc(t("learn.continue")) + "</em></span></button>" : "";
+    const book = c => '<button type="button" class="shelf-book" data-course="' + esc(c.slug) + '"><img src="' + esc(coverManifest[c.slug]) + '" alt="" loading="lazy" decoding="async">' + (m[c.slug] ? '<span class="shelf-audio">' + ic("speaker", "ic-inline") + "</span>" : "") + "</button>";
+    const third = Math.ceil(audioFirst.length / 3);
+    const rows = [0, 1, 2].map(i => audioFirst.slice(i * third, (i + 1) * third)).filter(r => r.length).map((r, i) => '<div class="bs-row' + (i % 2 ? " rev" : "") + '"><div class="bs-move" style="animation-duration:' + (r.length * 3.2) + 's">' + r.map(book).join("") + r.map(book).join("") + "</div></div>").join("");
+    return '<section class="book-shelf" aria-label="' + esc(t("books.section")) + '">' + head + curCard + stats + '<div class="bs-rows">' + rows + "</div></section>";
   }
   function driftShelf() {
     const track = content.querySelector(".book-shelf-track");

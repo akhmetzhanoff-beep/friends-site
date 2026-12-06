@@ -1344,3 +1344,18 @@ button.ch-fbox:active{transform:scale(.99)}
 .ch-dtap{color:var(--fb-blue,#1877f2);font-weight:700;font-size:16px;border:1px solid var(--fb-blue,#1877f2);border-radius:8px;padding:2px 8px;min-height:32px;background:var(--fb-blue-soft,#e7f0fd)}
 .ch-upd{font-size:13px}
 html[data-theme="dark"] .ch-card{background:var(--fb-card,#242526)}
+.ch-h{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:18px}
+.ch-block{margin-bottom:6px}
+.ch-block h4{margin:12px 0 6px;font-size:15px}
+.ch-kpi{margin:8px 0 6px}
+.ch-line,.ch-mini{gap:10px;min-width:0}
+.ch-line>div,.ch-mini>div{min-width:0;overflow-wrap:anywhere}
+.ch-lv{font-size:14px;font-weight:600;white-space:nowrap;color:var(--fb-text,#050505)}
+.ch-mini p{margin:2px 0;font-size:14px}
+.ch-mini small{display:block;font-size:13px;line-height:1.35}
+.ch-more{margin:8px 0 4px;width:100%;min-height:40px}
+.ch-view .list-row strong{font-size:15px}
+.ch-view .list-row p{font-size:14px}
+.ch-view .list-row small,.ch-view .pill,.ch-view .kpi-card p,.ch-view .kpi-card small,.ch-view .chip{font-size:13px}
+.ch-view .kpi-card strong{font-size:20px}
+.ch-person small{font-size:13px}

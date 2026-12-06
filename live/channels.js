@@ -6,7 +6,7 @@
 (function (root) {
   "use strict";
   const CHANNELS = ["ig_stories", "ig_reels", "ig_bio", "ig_dm", "th_posts", "th_replies", "th_bio", "th_dm", "wa_broadcast", "wa_status",
-    "tg_broadcast", "tg_chats", "tiktok", "youtube", "partners", "direct", "other"];
+    "tg_broadcast", "tg_chats", "tiktok", "youtube", "partners", "direct", "nosource", "other"];
   // [channel, pattern on the normalised tag]
   const RULES = [
     ["ig_stories", /^(ig-?stor|insta-?stor|stories|story)/],
@@ -27,10 +27,10 @@
     ["direct", /^(site|app|direct|pwa|friendscommunity)/]
   ];
   const norm = v => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  /** Channel key for one source tag. Empty = direct. Free text with letters outside a-z (a partner's name) = partners. */
+  /** Channel key for one source tag. Empty = nosource (no tag at all); site/app/pwa tags = direct (the friendscommunity.kz site). Free text with letters outside a-z (a partner's name) = partners. */
   function channelOf(source) {
     const raw = String(source || "").trim();
-    if (!raw) return "direct";
+    if (!raw) return "nosource";
     const n = norm(raw);
     for (const [ch, re] of RULES) if (re.test(n)) return ch;
     if (/[^\x00-\x7f]/.test(raw) || /\s/.test(raw)) return "partners";

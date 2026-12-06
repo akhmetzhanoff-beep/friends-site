@@ -52,7 +52,7 @@
     membership: "membership", notifications: "notifications", profile: "profile", admin: "admin",
     experts: "experts", "admin-experts": "adminExperts", learn: "learn", reads: "reads", course: "learn", lesson: "learn", team: "team", "admin-learn": "adminLearn",
     announcements: "announcements", "admin-announcements": "adminAnnouncements",
-    discounts: "discounts", card: "card", "my-card": "myCard", partner: "partner", "admin-discounts": "adminDiscounts", feedback: "feedback", "admin-stats": "adminStats", "admin-channels": "adminChannels", "admin-feedback": "adminFeedback", "admin-referrals": "adminReferrals", "admin-staff": "adminStaff", business: "business", "admin-loans": "adminLoans", certificate: "certificate", checkin: "checkin", polls: "polls", "admin-pulse": "adminPulse", "admin-polls": "adminPolls", "admin-learning-orders": "adminLearningOrders", services: "services", messages: "messages", chat: "chat", "admin-chats": "adminChats", tests: "tests", test: "test", settings: "settings", member: "member", trust: "trust", "admin-trust": "adminTrust", deals: "deals", deal: "deal", "admin-deals": "adminDeals", "admin-partners": "adminPartners", blogger: "blogger", "admin-signups": "adminSignups", "admin-bans": "adminBans", "admin-activity": "adminActivity", "admin-subscriptions": "adminSubscriptions", "admin-proposals": "adminProposals", host: "host", recordings: "recordings", books: "books", templates: "templates", professions: "professions", "partner-apply": "partnerApply", me: "me"
+    discounts: "discounts", card: "card", "my-card": "myCard", partner: "partner", "admin-discounts": "adminDiscounts", feedback: "feedback", "admin-stats": "adminStats", "admin-channels": "adminStats", "admin-feedback": "adminFeedback", "admin-referrals": "adminReferrals", "admin-staff": "adminStaff", business: "business", "admin-loans": "adminLoans", certificate: "certificate", checkin: "checkin", polls: "polls", "admin-pulse": "adminPulse", "admin-polls": "adminPolls", "admin-learning-orders": "adminLearningOrders", services: "services", messages: "messages", chat: "chat", "admin-chats": "adminChats", tests: "tests", test: "test", settings: "settings", member: "member", trust: "trust", "admin-trust": "adminTrust", deals: "deals", deal: "deal", "admin-deals": "adminDeals", "admin-partners": "adminPartners", blogger: "blogger", "admin-signups": "adminSignups", "admin-bans": "adminBans", "admin-activity": "adminActivity", "admin-subscriptions": "adminSubscriptions", "admin-proposals": "adminProposals", host: "host", recordings: "recordings", books: "books", templates: "templates", professions: "professions", "partner-apply": "partnerApply", me: "me"
   };
   let user = null, profile = null, roles = null, active = APP === "admin" ? "admin-stats" : "overview";
   const token = () => sessionStorage.getItem(KEY);
@@ -3302,78 +3302,18 @@
 
   // ---------- Friends staff: statistics, feedback, referrals, team ----------
   const statTile = (label, value, hint) => '<article class="kpi-card"><p>' + esc(label) + "</p><strong>" + esc(String(value)) + "</strong>" + (hint ? "<small>" + esc(hint) + "</small>" : "") + "</article>";
-  let repDays = 1;
-  async function ownerReport() {
-    const box = document.createElement("div"); box.id = "owner-report";
-    const draw = async () => {
-      let r; try { r = await api("/v1/admin/report?days=" + repDays); } catch (e) { box.innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; return; }
-      const lib = await chLib(), src0 = v => v ? chSourceName(lib, v) : t("rep.direct");
-      const k = r.kpi;
-      const chips = '<div class="chip-row tpl-chips">' + [[1, "rep.today"], [7, "rep.week"], [30, "rep.month"]].map(([d, key]) => '<button type="button" class="chip' + (d === repDays ? " active" : "") + '" data-rep-days="' + d + '">' + esc(t(key)) + "</button>").join("") + "</div>";
-      const tiles = '<div class="kpi-grid">' + statTile(t("rep.devices"), k.devices || 0, t("rep.devicesHint")) + statTile(t("rep.visits"), k.visits) + statTile(t("rep.signups"), k.signups, t("rep.verified", { n: k.verified })) + statTile(t("rep.active"), k.active, t("rep.minutes", { n: k.minutes })) + statTile(t("rep.logins"), k.logins) + statTile(t("rep.paid"), money(k.paid_sum), t("rep.paidCount", { n: k.paid_count })) + "</div>";
-      const days = r.by_day.length > 1 ? "<h3>" + esc(t("rep.byDay")) + '</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("rep.day")) + '</th><th class="num">' + esc(t("rep.visits")) + '</th><th class="num">' + esc(t("rep.signups")) + '</th><th class="num">' + esc(t("rep.active")) + "</th></tr></thead><tbody>" +
-        r.by_day.map(x => "<tr><td>" + esc(date(x.day)) + '</td><td class="num">' + x.visits + '</td><td class="num">' + x.signups + '</td><td class="num">' + x.active + "</td></tr>").join("") + "</tbody></table></div>" : "";
-      const src = r.sources.length ? "<h3>" + esc(t("rep.sources")) + "</h3>" + r.sources.map(x => '<div class="list-row"><div><strong>' + esc(src0(x.source)) + "</strong></div><span class=\"pill\">" + x.signups + "</span></div>").join("") : "";
-      const tel = ph => ph ? '<a href="https://wa.me/' + esc(String(ph).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(ph) + "</a>" : "";
-      const news = r.signups.length ? "<h3>" + esc(t("rep.newPeople")) + "</h3>" + r.signups.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.source ? " · " + esc(src0(x.source)) : "") + "</p><small>" + esc(date(x.created_at)) + (x.verified ? " · ✓" : "") + "</small>" + (x.path ? '<small class="muted">' + esc(t("rep.path")) + ": " + esc(scrList(x.path, "\u2192")) + "</small>" : "") + "</div></div>").join("") : "";
-      const vis = r.visitors.length ? "<h3>" + esc(t("rep.visitors")) + "</h3>" + r.visitors.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.top_views ? " · " + esc(scrList(x.top_views, ",")) : "") + "</p><small>" + esc(t("rep.lastSeen")) + ": " + esc(date(x.last_seen)) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
-      const views = r.views.length ? "<h3>" + esc(t("rep.sections")) + "</h3>" + r.views.map(x => '<div class="list-row"><div><strong>' + esc(scrName(x.view)) + "</strong><small>" + x.people + " " + esc(t("rep.people")) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
-      // Funnel without the team: devices → library / test / course → sign-up form → signed up → paid; exit screens; sources.
-      const fu = r.funnel || null;
-      const steps = ["devices", "interested", "reg_open", "registered", "paid"];
-      const top = fu ? Math.max(1, fu.devices || 0) : 1;
-      const funnel = fu ? '<section class="rep-funnel" id="rep-funnel"><h3>' + esc(t("rep.funnel")) + '</h3><p class="muted">' + esc(t("rep.funnelText")) + "</p>" +
-        steps.map(st => { const n = fu[st] || 0, pct = Math.round(n * 100 / top); return '<div class="list-row" data-funnel-step="' + st + '"><div><strong>' + esc(t("rep.f." + st)) + '</strong><small>' + pct + '%</small></div><span class="pill">' + n + "</span></div>"; }).join("") +
-        (fu.exits && fu.exits.length ? "<h3>" + esc(t("rep.exits")) + "</h3>" + fu.exits.map(x => '<div class="list-row"><div><strong>' + esc(scrName(x.screen)) + '</strong></div><span class="pill">' + x.sessions + " " + esc(t("rep.sessions")) + "</span></div>").join("") : "") +
-        (fu.sources && fu.sources.length ? "<h3>" + esc(t("rep.devSources")) + "</h3>" + fu.sources.map(x => '<div class="list-row"><div><strong>' + esc(src0(x.source)) + "</strong><small>" + esc(t("rep.devReg", { n: x.devices, r: x.registered })) + "</small></div></div>").join("") : "") + "</section>" : "";
-      const empty = !k.visits && !k.signups && !k.active && !k.devices ? '<p class="muted">' + esc(t("rep.empty")) + "</p>" : "";
-      box.innerHTML = panel(t("rep.title"), t("rep.text"), chips + '<p class="muted">' + esc(t("rep.noStaff")) + "</p>" + tiles + '<p class="muted">' + esc(t("rep.total", { n: k.total_accounts })) + "</p>" + empty + funnel + days + src + news + vis + views);
-      box.querySelectorAll("[data-rep-days]").forEach(b => b.addEventListener("click", () => { repDays = Number(b.dataset.repDays); draw(); }));
-    };
-    await draw();
-    return box;
-  }
-
-  async function adminStats() {
-    const s = await api("/v1/admin/stats");
-    let html = "";
-    if (s.members) html += panel(t("stats.members"), t("stats.membersText"), '<div class="kpi-grid">' + statTile(t("stats.active"), s.members.active) + statTile(t("stats.newMonth"), s.members.new_this_month) + statTile(t("stats.expiring"), s.members.expiring_30d, t("stats.days30")) + statTile(t("stats.whatsappOn"), s.members.whatsapp_opted_in) + "</div>");
-    if (s.sales) {
-      const ri = s.sales.renew_intent || {}, rf = s.sales.referrals || {};
-      const rows = s.sales.expiring.map(x => "<tr><td>" + esc(x.name || "") + '</td><td>' + esc(date(x.ends_at)) + "</td><td>" + esc(x.renew_intent ? t("feedback.renewShort." + x.renew_intent) : "—") + "</td><td>" + (x.whatsapp ? '<a href="https://wa.me/' + esc(x.whatsapp.replace("+", "")) + '" target="_blank" rel="noopener noreferrer">' + esc(x.whatsapp) + "</a>" : "—") + "</td></tr>").join("");
-      html += panel(t("stats.sales"), t("stats.salesText"), '<div class="kpi-grid">' + statTile(t("stats.renewYes"), ri.yes || 0) + statTile(t("stats.renewMaybe"), ri.maybe || 0) + statTile(t("stats.renewNo"), ri.no || 0) + statTile(t("stats.referralsNew"), rf.new || 0, t("stats.referralsHint", { joined: rf.joined || 0 })) + "</div>" +
-        (rows ? '<h3>' + esc(t("stats.expiringList")) + '</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("stats.member")) + "</th><th>" + esc(t("stats.until")) + "</th><th>" + esc(t("stats.intent")) + "</th><th>" + esc(t("stats.waCol")) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" : '<p class="muted">' + esc(t("stats.noExpiring")) + "</p>"));
-    }
-    if (s.marketing) {
-      const m = s.marketing;
-      html += panel(t("stats.marketing"), t("stats.marketingText"), '<div class="kpi-grid">' + statTile(t("stats.events90"), m.events) + statTile(t("stats.registrations"), m.registrations) + statTile(t("stats.avgRating"), m.avg_rating == null ? "—" : String(m.avg_rating).replace(".", ","), t("stats.feedbackCount", { n: m.feedback_count })) +
-        statTile(t("stats.announcements30"), m.announcements_30d) + statTile(t("stats.discounts"), m.discounts_published) + statTile(t("stats.experts"), m.experts_published) + statTile(t("stats.learners30"), m.learners_30d) + "</div>");
-    }
-    if (s.accounting) {
-      const a = s.accounting;
-      html += panel(t("stats.accounting"), t("stats.accountingText"), '<div class="kpi-grid">' + statTile(t("stats.paidMonth"), money(a.paid_this_month), t("stats.count", { n: a.paid_count })) + statTile(t("stats.outstanding"), money(a.outstanding), t("stats.overdue", { n: a.overdue_count })) +
-        statTile(t("stats.receipts"), a.pending_receipts) + statTile(t("stats.commissionMonth"), money(a.discount_commission_this_month), t("stats.count", { n: a.discount_purchases })) + "</div>");
-    }
-    if (s.whatsapp) html += '<p class="muted">' + esc(s.whatsapp.configured ? t("stats.waConfigured", { pending: s.whatsapp.pending, sent: s.whatsapp.sent_30d }) : t("stats.waNotConfigured", { pending: s.whatsapp.pending })) + "</p>";
-    content.innerHTML = html;
-    try { content.prepend(await ownerReport()); } catch { /* report is optional */ }
-    const go = document.createElement("div"); go.className = "receipt-actions ch-entry";
-    go.innerHTML = '<button type="button" class="primary-button" data-view="admin-channels">' + esc(t("nav.adminChannels")) + "</button>";
-    content.prepend(go);
-  }
-
   // ---------- Sales channels: one vertical funnel per channel (reach or sent -> views -> visits -> sign-ups -> wrote -> paid), numbers only ----------
   // Channel tags live in channels.js (easy to extend); outside numbers (Metricool, WhatsApp log) in channel-metrics.json, published with the web.
   // Owner, 06.12: only Russian words on screen (no tags, codes or ISO dates), every step in a fixed order, tappable numbers look like buttons.
   let chPeriod = "d7", chCache = {}, chMetrics = null;
-  const CH_PERIODS = { today: [0, 0], yesterday: [1, 1], d7: [0, 6], d30: [0, 29] };
+  const CH_PERIODS = { today: [0, 0], d7: [0, 6], d30: [0, 29] };
   const CH_STEPS = ["top", "views", "clicks", "signups", "replies", "paid"];
   const chDayOf = ts => new Date(new Date(ts).getTime() + 5 * 3600000).toISOString().slice(0, 10);
   const chShift = n => new Date(Date.now() + 5 * 3600000 - n * 86400000).toISOString().slice(0, 10);
   async function chLib() {
     if (window.FriendsChannels) return window.FriendsChannels;
     await new Promise(res => { const s = document.createElement("script"); s.src = "channels.js"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
-    return window.FriendsChannels || { CHANNELS: ["direct", "other"], channelOf: v => v ? "other" : "direct" };
+    return window.FriendsChannels || { CHANNELS: ["nosource", "other"], channelOf: v => v ? "other" : "nosource" };
   }
   /** Channel name for a raw link tag; a partner's own name (not a code) is kept after the channel name. */
   const chSourceName = (lib, src) => {
@@ -3473,28 +3413,56 @@
     return '<ol class="ch-funnel">' + html + "</ol>";
   }
 
-  async function adminChannels() {
+  const chBlock = (id, h, n, body) => '<section class="ch-block" id="' + id + '"><h3 class="ch-h">' + esc(h) + (n != null ? ' <span class="pill">' + esc(chFmt(n)) + "</span>" : "") + "</h3>" + body + "</section>";
+  /** Members, sales, marketing, accounting from /v1/admin/stats (each role sees its own): tiles only, no explanations. */
+  function statsBlocks(s) {
+    const block = chBlock;
+    let more = "";
+    if (s.members) more += block("ch-members", t("stats.members"), null, '<div class="kpi-grid">' + statTile(t("stats.active"), s.members.active) + statTile(t("stats.newMonth"), s.members.new_this_month) + statTile(t("stats.expiring"), s.members.expiring_30d) + statTile(t("stats.whatsappOn"), s.members.whatsapp_opted_in) + "</div>");
+    if (s.sales) {
+      const ri = s.sales.renew_intent || {}, rf = s.sales.referrals || {};
+      const rows = (s.sales.expiring || []).map(x => "<tr><td>" + esc(x.name || "") + "</td><td>" + esc(date(x.ends_at)) + "</td><td>" + esc(x.renew_intent ? t("feedback.renewShort." + x.renew_intent) : "—") + "</td><td>" + (x.whatsapp ? '<a href="https://wa.me/' + esc(x.whatsapp.replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(x.whatsapp) + "</a>" : "—") + "</td></tr>").join("");
+      more += block("ch-sales", t("stats.sales"), null, '<div class="kpi-grid">' + statTile(t("stats.renewYes"), ri.yes || 0) + statTile(t("stats.renewMaybe"), ri.maybe || 0) + statTile(t("stats.renewNo"), ri.no || 0) + statTile(t("stats.referralsNew"), rf.new || 0) + "</div>" +
+        (rows ? "<h4>" + esc(t("stats.expiringList")) + '</h4><div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("stats.member")) + "</th><th>" + esc(t("stats.until")) + "</th><th>" + esc(t("stats.intent")) + "</th><th>" + esc(t("stats.waCol")) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" : ""));
+    }
+    if (s.marketing) {
+      const m = s.marketing;
+      more += block("ch-marketing", t("stats.marketing"), null, '<div class="kpi-grid">' + statTile(t("stats.events90"), m.events) + statTile(t("stats.registrations"), m.registrations) + statTile(t("stats.avgRating"), m.avg_rating == null ? "—" : String(m.avg_rating).replace(".", ",")) +
+        statTile(t("stats.announcements30"), m.announcements_30d) + statTile(t("stats.discounts"), m.discounts_published) + statTile(t("stats.experts"), m.experts_published) + statTile(t("stats.learners30"), m.learners_30d) + "</div>");
+    }
+    if (s.accounting) {
+      const a = s.accounting;
+      more += block("ch-accounting", t("stats.accounting"), null, '<div class="kpi-grid">' + statTile(t("stats.paidMonth"), money(a.paid_this_month)) + statTile(t("stats.outstanding"), money(a.outstanding)) +
+        statTile(t("stats.receipts"), a.pending_receipts) + statTile(t("stats.commissionMonth"), money(a.discount_commission_this_month)) + "</div>");
+    }
+    if (s.whatsapp) more += '<p class="muted ch-upd">' + esc(s.whatsapp.configured ? t("stats.waConfigured", { pending: s.whatsapp.pending, sent: s.whatsapp.sent_30d }) : t("stats.waNotConfigured", { pending: s.whatsapp.pending })) + "</p>";
+    return more;
+  }
+
+  // One screen «Статистика» (owner, 06.12): period → all channels → each channel → where people leave, what they watch, who signed up, came in, paid.
+  // Numbers only, Russian words only; one period switch drives everything.
+  async function adminStats() {
     const lib = await chLib();
-    const w = chWindows(chPeriod);
-    // Reports ending today: the long one holds both windows; the shorter ones give visits by tag for the current window.
-    const curEnd = CH_PERIODS[chPeriod][0], curLen = w.cur.length;
-    const [rAll, rCur, rCurOff] = await Promise.all([chReport(Math.min(90, w.need)), chReport(curEnd + curLen), curEnd ? chReport(curEnd) : Promise.resolve(null), chLoadMetrics()]);
+    const w = chWindows(chPeriod), curLen = w.cur.length;
+    const [rep2, s] = await Promise.all([Promise.all([chReport(Math.min(90, w.need)), chReport(curLen), chLoadMetrics()]).catch(() => null), api("/v1/admin/stats").catch(() => ({}))]);
+    const more = statsBlocks(s);
+    if (!rep2) { content.innerHTML = '<section class="ch-view" id="ch-view">' + more + "</section>"; return; } // roles without the visit report (accounting) see their own numbers only
+    const [rAll, rCur] = rep2;
     const pp = chPeople(rAll, lib);
-    // Visits (devices) by tag for the current window; the previous window = longer report minus current (rounded at 0).
+    // Visits (devices) by tag: the current window from the short report, the previous one = long report minus current (rounded at 0).
     const devBy = (r) => { const o = {}; ((r && r.funnel && r.funnel.sources) || []).forEach(x => { const c = lib.channelOf(x.source); o[c] = (o[c] || 0) + (x.devices || 0); }); return o; };
-    const dCur = devBy(rCur), dOff = rCurOff ? devBy(rCurOff) : {}, dAll = devBy(rAll);
+    const dCur = devBy(rCur), dAll = devBy(rAll);
     const visitsCur = {}, visitsPrev = {};
-    lib.CHANNELS.forEach(c => { visitsCur[c] = Math.max(0, (dCur[c] || 0) - (dOff[c] || 0)); visitsPrev[c] = Math.max(0, (dAll[c] || 0) - (dCur[c] || 0)); });
+    lib.CHANNELS.forEach(c => { visitsCur[c] = dCur[c] || 0; visitsPrev[c] = Math.max(0, (dAll[c] || 0) - (dCur[c] || 0)); });
     const paidKnown = !!pp.paid;
     const kpiPaid = (r) => r ? { n: r.kpi.paid_count || 0, s: r.kpi.paid_sum || 0 } : { n: 0, s: 0 };
-    const pAll = kpiPaid(rAll), pCur = kpiPaid(rCur), pOff = kpiPaid(rCurOff);
-    const paidCur = { n: pCur.n - pOff.n, s: pCur.s - pOff.s }, paidPrev = { n: Math.max(0, pAll.n - pCur.n), s: Math.max(0, pAll.s - pCur.s) };
+    const pAll = kpiPaid(rAll), paidCur = kpiPaid(rCur), paidPrev = { n: Math.max(0, pAll.n - paidCur.n), s: Math.max(0, pAll.s - paidCur.s) };
 
     const row = (ch, days) => {
       const reach = chMetricSum(days, ch, "reach"), sent = chMetricSum(days, ch, "sent");
       const paidList = paidKnown ? chPick(pp, "paid", days, ch) : null;
       return { top: reach != null ? reach : sent, isSent: reach == null && sent != null, views: chMetricSum(days, ch, "views"), clicks: chMetricSum(days, ch, "clicks"), replies: chMetricSum(days, ch, "replies"),
-        signups: chPick(pp, "signups", days, ch).length, paid: paidList ? paidList.length : null, sum: paidList ? paidList.reduce((s, x) => s + (Number(x.amount) || 0), 0) : 0 };
+        signups: chPick(pp, "signups", days, ch).length, paid: paidList ? paidList.length : null, sum: paidList ? paidList.reduce((s2, x) => s2 + (Number(x.amount) || 0), 0) : 0 };
     };
     const rows = lib.CHANNELS.map(ch => {
       const c = row(ch, w.cur), p = row(ch, w.prev);
@@ -3509,30 +3477,48 @@
     all.c.signups = chPick(pp, "signups", w.cur).length; all.p.signups = chPick(pp, "signups", w.prev).length;
     all.c.paid = paidKnown ? chPick(pp, "paid", w.cur).length : paidCur.n; all.p.paid = paidKnown ? chPick(pp, "paid", w.prev).length : paidPrev.n;
     all.c.sum = paidCur.s;
-    const chips = '<div class="chip-row tpl-chips">' + Object.keys(CH_PERIODS).map(k => '<button type="button" class="chip' + (k === chPeriod ? " active" : "") + '" data-ch-period="' + k + '">' + esc(t("ch." + k)) + "</button>").join("") + "</div>";
+    const chips = '<div class="chip-row tpl-chips" id="ch-periods">' + Object.keys(CH_PERIODS).map(k => '<button type="button" class="chip' + (k === chPeriod ? " active" : "") + '" data-ch-period="' + k + '">' + esc(t("ch." + k)) + "</button>").join("") + "</div>";
     const summary = '<article class="ch-card ch-total" id="ch-summary"><h3>' + esc(t("ch.all")) + "</h3>" + chFunnel(all, { topLabel: "ch.reach", day: sCur }) + "</article>";
     const topLabel = r => r.c.isSent || /^(wa|tg)_/.test(r.ch) ? "ch.sent" : "ch.reachOnly";
     const card = r => '<article class="ch-card" data-ch-row="' + r.ch + '"><h3>' + esc(t("ch.name." + r.ch)) + "</h3>" + chFunnel(r, { topLabel: topLabel(r), ch: r.ch, day: sCur }) + "</article>";
     const hasData = r => r.c.top != null || r.c.views != null || r.c.clicks || r.c.signups || r.c.replies != null || r.c.paid || r.p.signups || r.p.top != null || r.p.views != null;
     const shown = rows.filter(hasData).sort((a, b) => b.c.signups - a.c.signups || (b.c.paid || 0) - (a.c.paid || 0) || (b.c.clicks || 0) - (a.c.clicks || 0) || (b.c.views || 0) - (a.c.views || 0));
     const empty = rows.filter(r => !hasData(r));
-    const cards = '<div class="ch-cards" id="ch-table">' + shown.map(card).join("") + "</div>" +
+    const cards = '<h3 class="ch-h">' + esc(t("ch.byChannel")) + '</h3><div class="ch-cards" id="ch-table">' + shown.map(card).join("") + "</div>" +
       (empty.length ? '<details class="ch-empty"><summary>' + esc(t("ch.emptyN", { n: empty.length })) + '</summary><div class="ch-cards">' + empty.map(card).join("") + "</div></details>" : "");
-    // By day: the same steps for all channels, in short rows that wrap on a phone.
-    const byDay = {}; (rAll.by_day || []).forEach(x => { byDay[String(x.day).slice(0, 10)] = x; });
-    const dn = (label, v, tap) => '<span class="ch-dn' + (v == null ? " ch-nodata" : "") + '"><small>' + esc(label) + "</small>" + (v == null ? '<b class="ch-nd">' + esc(t("ch.noData")) + "</b>" : tap && v > 0
-      ? '<button type="button" class="ch-tap ch-dtap" data-ch-kind="' + tap.kind + '" data-ch-ch="" data-ch-day="' + tap.d + '">' + esc(chFmt(v)) + ' <span aria-hidden="true">›</span></button>' : "<b>" + esc(chFmt(v)) + "</b>") + "</span>";
-    const dayRows = w.cur.map(d => {
-      const top = chSum([chMetricSum([d], null, "reach"), chMetricSum([d], null, "sent")]), views = chMetricSum([d], null, "views"), replies = chMetricSum([d], null, "replies");
-      const dev = byDay[d] ? chNum(byDay[d].devices) : null, s = chPick(pp, "signups", [d]).length, pd = paidKnown ? chPick(pp, "paid", [d]).length : null;
-      return '<div class="ch-day" data-ch-date="' + d + '"><strong>' + esc(day(d + "T12:00:00+05:00")) + '</strong><div class="ch-dnums">' +
-        dn(t("ch.reach"), top) + dn(t("ch.views"), views) + dn(t("ch.clicks"), dev) + dn(t("ch.signups"), s, { kind: "signups", d }) + dn(t("ch.replies"), replies) + dn(t("ch.paid"), pd, { kind: "paid", d }) + "</div></div>";
-    }).join("");
-    const daysList = "<h3>" + esc(t("ch.byDay")) + '</h3><div class="ch-days" id="ch-days">' + dayRows + "</div>";
+
+    // The rest of the report for the same period.
+    const k = rCur.kpi || {};
+    const tiles = '<div class="kpi-grid ch-kpi">' + statTile(t("ch.active"), k.active || 0) + statTile(t("ch.minutes"), k.minutes || 0) + statTile(t("ch.logins"), k.logins || 0) + statTile(t("ch.accounts"), k.total_accounts || 0) + "</div>";
+    const block = chBlock;
+    const line = (name, val) => '<div class="list-row ch-line"><div><strong>' + esc(name) + "</strong></div><span class=\"ch-lv\">" + esc(val) + "</span></div>";
+    const fu = rCur.funnel || {};
+    const exits = (fu.exits || []).length ? block("ch-exits", t("ch.exits"), null, fu.exits.map(x => line(scrName(x.screen), chFmt(x.sessions) + " " + t("ch.sessions"))).join("")) : "";
+    const views = (rCur.views || []).length ? block("ch-sections", t("ch.sections"), null, rCur.views.map(x => line(scrName(x.view), chFmt(x.people) + " " + t("ch.people") + " · " + chFmt(x.minutes) + " " + t("ch.minShort"))).join("")) : "";
+    const LIMIT = 15;
+    const list = (id, kind, h) => {
+      const xs = chPick(pp, kind, w.cur) || [];
+      if (!xs.length) return "";
+      const more = xs.length > LIMIT ? '<button type="button" class="outline-button ch-more" data-ch-kind="' + kind + '" data-ch-ch="" data-ch-day="">' + esc(t("ch.allN", { n: xs.length })) + " ›</button>" : "";
+      return block(id, h, xs.length, '<div class="ch-minis">' + xs.slice(0, LIMIT).map(x => chMini(x, kind)).join("") + "</div>" + more);
+    };
+    const people = list("ch-new", "signups", t("ch.newPeople")) + list("ch-visitors", "active", t("ch.visitors")) + (paidKnown ? list("ch-paid", "paid", t("ch.paidList")) : "");
+
     const upd = chMetrics && chMetrics.updated_at ? '<p class="muted ch-upd">' + esc(t("ch.updated")) + ": " + esc(date(chMetrics.updated_at)) + "</p>" : "";
-    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + cards + daysList + upd + "</section>";
-    content.querySelectorAll("[data-ch-period]").forEach(b => b.addEventListener("click", () => { chPeriod = b.dataset.chPeriod; adminChannels().catch(x => status(x.message, true)); }));
+    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + cards + tiles + exits + views + people + more + upd + "</section>";
+    content.querySelectorAll("[data-ch-period]").forEach(b => b.addEventListener("click", () => { chPeriod = b.dataset.chPeriod; adminStats().catch(x => status(x.message, true)); }));
     content.querySelectorAll("[data-ch-kind]").forEach(b => b.addEventListener("click", () => chShowPeople(pp, b.dataset.chKind, b.dataset.chCh, b.dataset.chDay ? [b.dataset.chDay] : w.cur)));
+  }
+
+  /** One person in a short row: name and time; phone and channel; city, gender, age, minutes; path (sign-ups) or screens; amount (paid). */
+  function chMini(x, kind) {
+    const tel = x.phone ? '<a href="https://wa.me/' + esc(String(x.phone).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(x.phone) + "</a>" : "";
+    const g = x.gender === "male" || x.gender === "female" ? t("ch.g." + x.gender) : "";
+    const facts = [x.city || "", g, x.age != null ? t("ch.ageN", { n: x.age }) : "", x.minutes != null ? chFmt(x.minutes) + " " + t("ch.minShort") : ""].filter(Boolean).map(esc).join(" · ");
+    const trail = kind === "signups" ? (x.path ? esc(t("ch.p.path")) + " " + esc(scrList(x.path, "→")) : "") : (x.top_views ? esc(t("ch.p.top")) + " " + esc(scrList(x.top_views, ",")) : "");
+    return '<div class="list-row ch-mini"><div><strong>' + esc(x.name || t("rep.noName")) + '</strong> <small class="muted">' + esc(x.at ? date(x.at) : "") + "</small>" +
+      "<p>" + [tel, esc(x.srcName)].filter(Boolean).join(" · ") + "</p>" + (facts ? "<small>" + facts + "</small>" : "") + (trail ? "<small>" + trail + "</small>" : "") + "</div>" +
+      (kind === "paid" && x.amount != null ? '<span class="pill">' + esc(money(x.amount)) + "</span>" : "") + "</div>";
   }
 
   // The people behind a number: time, name, phone, channel, city, path before sign-up, minutes, top screens, gender, age (all in words, no codes).
@@ -3549,10 +3535,10 @@
       f(t("ch.p.gender"), gender(x)) + f(t("ch.p.age"), has(x, "age") && x.age != null ? esc(String(x.age)) : null) +
       (kind === "signups" ? f(t("ch.p.signup"), x.verified ? esc(t("ch.p.verified")) : null) : f(t("ch.p.signup"), x.created_at ? esc(date(x.created_at)) : null)) +
       f(t("ch.p.path"), x.path ? esc(scrList(x.path, "→")) : null) + f(t("ch.p.minutes"), x.minutes != null ? esc(String(x.minutes)) : null) + f(t("ch.p.top"), x.top_views ? esc(scrList(x.top_views, ",")) : null) + "</article>").join("");
-    const titleBits = [t("ch." + kind), ch ? t("ch.name." + ch) : "", days.length === 1 ? day(days[0] + "T12:00:00+05:00") : t("ch." + chPeriod)].filter(Boolean).join(" · ");
-    content.innerHTML = '<button type="button" class="text-button" id="ch-back">← ' + esc(t("nav.adminChannels")) + "</button>" +
+    const titleBits = [t(kind === "active" ? "ch.visitors" : "ch." + kind), ch ? t("ch.name." + ch) : "", days.length === 1 ? day(days[0] + "T12:00:00+05:00") : t("ch." + chPeriod)].filter(Boolean).join(" · ");
+    content.innerHTML = '<button type="button" class="text-button" id="ch-back">← ' + esc(t("nav.adminStats")) + "</button>" +
       panel(titleBits, String(list ? list.length : 0), list == null ? nd : (cards || '<p class="muted">0</p>'));
-    content.querySelector("#ch-back").addEventListener("click", () => adminChannels().catch(x => status(x.message, true)));
+    content.querySelector("#ch-back").addEventListener("click", () => adminStats().catch(x => status(x.message, true)));
     window.scrollTo(0, 0);
   }
 
@@ -6180,7 +6166,7 @@
     content.querySelectorAll("[data-deal]").forEach(b => b.addEventListener("click", () => { dealId = b.dataset.deal; render("deal"); }));
   }
 
-  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return learn(); }, books: () => { switchCatalog("books"); return learn(); }, reads, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-channels": adminChannels, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
+  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return learn(); }, books: () => { switchCatalog("books"); return learn(); }, reads, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-channels": adminStats, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
 
   function allowed(view) {
     if (!RENDERERS[view]) return false;

@@ -3307,24 +3307,25 @@
     const box = document.createElement("div"); box.id = "owner-report";
     const draw = async () => {
       let r; try { r = await api("/v1/admin/report?days=" + repDays); } catch (e) { box.innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; return; }
+      const lib = await chLib(), src0 = v => v ? chSourceName(lib, v) : t("rep.direct");
       const k = r.kpi;
       const chips = '<div class="chip-row tpl-chips">' + [[1, "rep.today"], [7, "rep.week"], [30, "rep.month"]].map(([d, key]) => '<button type="button" class="chip' + (d === repDays ? " active" : "") + '" data-rep-days="' + d + '">' + esc(t(key)) + "</button>").join("") + "</div>";
       const tiles = '<div class="kpi-grid">' + statTile(t("rep.devices"), k.devices || 0, t("rep.devicesHint")) + statTile(t("rep.visits"), k.visits) + statTile(t("rep.signups"), k.signups, t("rep.verified", { n: k.verified })) + statTile(t("rep.active"), k.active, t("rep.minutes", { n: k.minutes })) + statTile(t("rep.logins"), k.logins) + statTile(t("rep.paid"), money(k.paid_sum), t("rep.paidCount", { n: k.paid_count })) + "</div>";
       const days = r.by_day.length > 1 ? "<h3>" + esc(t("rep.byDay")) + '</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("rep.day")) + '</th><th class="num">' + esc(t("rep.visits")) + '</th><th class="num">' + esc(t("rep.signups")) + '</th><th class="num">' + esc(t("rep.active")) + "</th></tr></thead><tbody>" +
         r.by_day.map(x => "<tr><td>" + esc(date(x.day)) + '</td><td class="num">' + x.visits + '</td><td class="num">' + x.signups + '</td><td class="num">' + x.active + "</td></tr>").join("") + "</tbody></table></div>" : "";
-      const src = r.sources.length ? "<h3>" + esc(t("rep.sources")) + "</h3>" + r.sources.map(x => '<div class="list-row"><div><strong>' + esc(x.source || t("rep.direct")) + "</strong></div><span class=\"pill\">" + x.signups + "</span></div>").join("") : "";
+      const src = r.sources.length ? "<h3>" + esc(t("rep.sources")) + "</h3>" + r.sources.map(x => '<div class="list-row"><div><strong>' + esc(src0(x.source)) + "</strong></div><span class=\"pill\">" + x.signups + "</span></div>").join("") : "";
       const tel = ph => ph ? '<a href="https://wa.me/' + esc(String(ph).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(ph) + "</a>" : "";
-      const news = r.signups.length ? "<h3>" + esc(t("rep.newPeople")) + "</h3>" + r.signups.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.source ? " · " + esc(x.source) : "") + "</p><small>" + esc(date(x.created_at)) + (x.verified ? " · ✓" : "") + "</small>" + (x.path ? '<small class="muted">' + esc(t("rep.path")) + ": " + esc(x.path) + "</small>" : "") + "</div></div>").join("") : "";
-      const vis = r.visitors.length ? "<h3>" + esc(t("rep.visitors")) + "</h3>" + r.visitors.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.top_views ? " · " + esc(x.top_views) : "") + "</p><small>" + esc(t("rep.lastSeen")) + ": " + esc(date(x.last_seen)) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
-      const views = r.views.length ? "<h3>" + esc(t("rep.sections")) + "</h3>" + r.views.map(x => '<div class="list-row"><div><strong>' + esc(x.view) + "</strong><small>" + x.people + " " + esc(t("rep.people")) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
+      const news = r.signups.length ? "<h3>" + esc(t("rep.newPeople")) + "</h3>" + r.signups.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.source ? " · " + esc(src0(x.source)) : "") + "</p><small>" + esc(date(x.created_at)) + (x.verified ? " · ✓" : "") + "</small>" + (x.path ? '<small class="muted">' + esc(t("rep.path")) + ": " + esc(scrList(x.path, "\u2192")) + "</small>" : "") + "</div></div>").join("") : "";
+      const vis = r.visitors.length ? "<h3>" + esc(t("rep.visitors")) + "</h3>" + r.visitors.map(x => '<div class="list-row"><div><strong>' + esc(x.name || t("rep.noName")) + "</strong><p>" + tel(x.phone) + (x.top_views ? " · " + esc(scrList(x.top_views, ",")) : "") + "</p><small>" + esc(t("rep.lastSeen")) + ": " + esc(date(x.last_seen)) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
+      const views = r.views.length ? "<h3>" + esc(t("rep.sections")) + "</h3>" + r.views.map(x => '<div class="list-row"><div><strong>' + esc(scrName(x.view)) + "</strong><small>" + x.people + " " + esc(t("rep.people")) + " · " + x.minutes + " " + esc(t("rep.minShort")) + "</small></div></div>").join("") : "";
       // Funnel without the team: devices → library / test / course → sign-up form → signed up → paid; exit screens; sources.
       const fu = r.funnel || null;
       const steps = ["devices", "interested", "reg_open", "registered", "paid"];
       const top = fu ? Math.max(1, fu.devices || 0) : 1;
       const funnel = fu ? '<section class="rep-funnel" id="rep-funnel"><h3>' + esc(t("rep.funnel")) + '</h3><p class="muted">' + esc(t("rep.funnelText")) + "</p>" +
         steps.map(st => { const n = fu[st] || 0, pct = Math.round(n * 100 / top); return '<div class="list-row" data-funnel-step="' + st + '"><div><strong>' + esc(t("rep.f." + st)) + '</strong><small>' + pct + '%</small></div><span class="pill">' + n + "</span></div>"; }).join("") +
-        (fu.exits && fu.exits.length ? "<h3>" + esc(t("rep.exits")) + "</h3>" + fu.exits.map(x => '<div class="list-row"><div><strong>' + esc(x.screen) + '</strong></div><span class="pill">' + x.sessions + " " + esc(t("rep.sessions")) + "</span></div>").join("") : "") +
-        (fu.sources && fu.sources.length ? "<h3>" + esc(t("rep.devSources")) + "</h3>" + fu.sources.map(x => '<div class="list-row"><div><strong>' + esc(x.source || t("rep.direct")) + "</strong><small>" + esc(t("rep.devReg", { n: x.devices, r: x.registered })) + "</small></div></div>").join("") : "") + "</section>" : "";
+        (fu.exits && fu.exits.length ? "<h3>" + esc(t("rep.exits")) + "</h3>" + fu.exits.map(x => '<div class="list-row"><div><strong>' + esc(scrName(x.screen)) + '</strong></div><span class="pill">' + x.sessions + " " + esc(t("rep.sessions")) + "</span></div>").join("") : "") +
+        (fu.sources && fu.sources.length ? "<h3>" + esc(t("rep.devSources")) + "</h3>" + fu.sources.map(x => '<div class="list-row"><div><strong>' + esc(src0(x.source)) + "</strong><small>" + esc(t("rep.devReg", { n: x.devices, r: x.registered })) + "</small></div></div>").join("") : "") + "</section>" : "";
       const empty = !k.visits && !k.signups && !k.active && !k.devices ? '<p class="muted">' + esc(t("rep.empty")) + "</p>" : "";
       box.innerHTML = panel(t("rep.title"), t("rep.text"), chips + '<p class="muted">' + esc(t("rep.noStaff")) + "</p>" + tiles + '<p class="muted">' + esc(t("rep.total", { n: k.total_accounts })) + "</p>" + empty + funnel + days + src + news + vis + views);
       box.querySelectorAll("[data-rep-days]").forEach(b => b.addEventListener("click", () => { repDays = Number(b.dataset.repDays); draw(); }));
@@ -3341,7 +3342,7 @@
       const ri = s.sales.renew_intent || {}, rf = s.sales.referrals || {};
       const rows = s.sales.expiring.map(x => "<tr><td>" + esc(x.name || "") + '</td><td>' + esc(date(x.ends_at)) + "</td><td>" + esc(x.renew_intent ? t("feedback.renewShort." + x.renew_intent) : "—") + "</td><td>" + (x.whatsapp ? '<a href="https://wa.me/' + esc(x.whatsapp.replace("+", "")) + '" target="_blank" rel="noopener noreferrer">' + esc(x.whatsapp) + "</a>" : "—") + "</td></tr>").join("");
       html += panel(t("stats.sales"), t("stats.salesText"), '<div class="kpi-grid">' + statTile(t("stats.renewYes"), ri.yes || 0) + statTile(t("stats.renewMaybe"), ri.maybe || 0) + statTile(t("stats.renewNo"), ri.no || 0) + statTile(t("stats.referralsNew"), rf.new || 0, t("stats.referralsHint", { joined: rf.joined || 0 })) + "</div>" +
-        (rows ? '<h3>' + esc(t("stats.expiringList")) + '</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("stats.member")) + "</th><th>" + esc(t("stats.until")) + "</th><th>" + esc(t("stats.intent")) + "</th><th>WhatsApp</th></tr></thead><tbody>" + rows + "</tbody></table></div>" : '<p class="muted">' + esc(t("stats.noExpiring")) + "</p>"));
+        (rows ? '<h3>' + esc(t("stats.expiringList")) + '</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>' + esc(t("stats.member")) + "</th><th>" + esc(t("stats.until")) + "</th><th>" + esc(t("stats.intent")) + "</th><th>" + esc(t("stats.waCol")) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" : '<p class="muted">' + esc(t("stats.noExpiring")) + "</p>"));
     }
     if (s.marketing) {
       const m = s.marketing;
@@ -3361,10 +3362,12 @@
     content.prepend(go);
   }
 
-  // ---------- Sales channels: every channel in one chain (reach or sent -> views -> visits -> sign-ups -> wrote -> paid), numbers only ----------
+  // ---------- Sales channels: one vertical funnel per channel (reach or sent -> views -> visits -> sign-ups -> wrote -> paid), numbers only ----------
   // Channel tags live in channels.js (easy to extend); outside numbers (Metricool, WhatsApp log) in channel-metrics.json, published with the web.
+  // Owner, 06.12: only Russian words on screen (no tags, codes or ISO dates), every step in a fixed order, tappable numbers look like buttons.
   let chPeriod = "d7", chCache = {}, chMetrics = null;
   const CH_PERIODS = { today: [0, 0], yesterday: [1, 1], d7: [0, 6], d30: [0, 29] };
+  const CH_STEPS = ["top", "views", "clicks", "signups", "replies", "paid"];
   const chDayOf = ts => new Date(new Date(ts).getTime() + 5 * 3600000).toISOString().slice(0, 10);
   const chShift = n => new Date(Date.now() + 5 * 3600000 - n * 86400000).toISOString().slice(0, 10);
   async function chLib() {
@@ -3372,6 +3375,30 @@
     await new Promise(res => { const s = document.createElement("script"); s.src = "channels.js"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
     return window.FriendsChannels || { CHANNELS: ["direct", "other"], channelOf: v => v ? "other" : "direct" };
   }
+  /** Channel name for a raw link tag; a partner's own name (not a code) is kept after the channel name. */
+  const chSourceName = (lib, src) => {
+    const ch = lib.channelOf(src), raw = String(src || "").trim();
+    return t("ch.name." + ch) + (ch === "partners" && /[^\x00-\x7f]/.test(raw) ? " · " + raw : "");
+  };
+  /** Human name of a screen or button code from the visit log (view keys, feature tiles, event codes); unknown codes read "Other". */
+  function scrName(code) {
+    const c = String(code || "").trim().toLowerCase();
+    if (!c) return "";
+    const tr = k => { const v = t(k); return v === k ? "" : v; };
+    if (tr("scr." + c)) return tr("scr." + c);
+    if (VIEW_KEYS[c] && tr("nav." + VIEW_KEYS[c])) return tr("nav." + VIEW_KEYS[c]);
+    if (tr("feat." + c + ".name")) return tr("feat." + c + ".name");
+    const m = /^(feat|access)-(.+)$/.exec(c);
+    if (m) return scrName(m[2]);
+    const pre = /^([a-z]+)-/.exec(c);
+    if (pre && tr("scr." + pre[1])) return tr("scr." + pre[1]);
+    return t("ch.name.other");
+  }
+  /** "a, b" or "a -> b" lists of codes as names; repeats next to each other are merged. */
+  const scrList = (v, sep) => String(v || "").split(sep === "," ? /\s*,\s*/ : /\s*→\s*/).map(scrName).filter((x, i, a) => x && x !== a[i - 1]).join(sep === "," ? ", " : " → ");
+  /** Conversion in percent: whole numbers from 1%, one decimal below (0,4%), "<0,1%" for tiny shares, never a misleading 0%. */
+  const chPctStr = p => { const dec = I18N.getLocale() === "en" ? "." : ","; if (p === 0) return "0%"; if (p >= 1) return Math.round(p) + "%"; if (p < 0.1) return "<0" + dec + "1%"; return p.toFixed(1).replace(".", dec) + "%"; };
+  const chFmt = v => Number(v).toLocaleString(I18N.getLocale() === "en" ? "en-US" : "ru-RU");
   async function chReport(days) {
     const hit = chCache[days];
     if (hit && Date.now() - hit.at < 60000) return hit.data;
@@ -3391,21 +3418,17 @@
   }
   const chNum = v => v == null ? null : Number(v) || 0;
   const chSum = (xs) => xs.some(x => x != null) ? xs.reduce((s, x) => s + (x || 0), 0) : null;
-  const chPct = (a, b) => a == null || b == null || !a ? "" : Math.round(b * 100 / a) + "%";
   const chDelta = (cur, prev) => {
     if (cur == null || prev == null || !prev) return "";
     const d = Math.round((cur - prev) * 100 / prev);
     return '<small class="ch-delta ' + (d > 0 ? "up" : d < 0 ? "down" : "") + '">' + (d > 0 ? "+" : "") + d + "%</small>";
   };
-  const chVal = v => v == null ? '<span class="muted">' + esc(t("ch.noData")) + "</span>" : esc(String(v));
-  // Tappable number: opens the people behind it.
-  const chTap = (v, kind, ch, d) => v == null ? chVal(v) : '<button type="button" class="ch-tap" data-ch-kind="' + kind + '" data-ch-ch="' + esc(ch || "") + '" data-ch-day="' + esc(d || "") + '">' + esc(String(v)) + "</button>";
 
   // People lists by window, mapped to channels (registrations by sign-up day; active by days in the app; paid by payment day).
   function chPeople(r, lib) {
-    const signups = (r.signups || []).map(x => ({ ...x, at: x.created_at, d: chDayOf(x.created_at), ch: lib.channelOf(x.source) }));
-    const visitors = (r.visitors || []).map(x => ({ ...x, at: x.last_seen, ch: lib.channelOf(x.source), days: x.active_days ? String(x.active_days).split(",") : [chDayOf(x.last_seen)] }));
-    const paid = Array.isArray(r.paid) ? r.paid.map(x => ({ ...x, at: x.paid_at, d: chDayOf(x.paid_at), ch: lib.channelOf(x.source) })) : null;
+    const signups = (r.signups || []).map(x => ({ ...x, at: x.created_at, d: chDayOf(x.created_at), ch: lib.channelOf(x.source), srcName: chSourceName(lib, x.source) }));
+    const visitors = (r.visitors || []).map(x => ({ ...x, at: x.last_seen, ch: lib.channelOf(x.source), srcName: chSourceName(lib, x.source), days: x.active_days ? String(x.active_days).split(",") : [chDayOf(x.last_seen)] }));
+    const paid = Array.isArray(r.paid) ? r.paid.map(x => ({ ...x, at: x.paid_at, d: chDayOf(x.paid_at), ch: lib.channelOf(x.source), srcName: chSourceName(lib, x.source) })) : null;
     return { signups, visitors, paid };
   }
   function chPick(pp, kind, days, ch) {
@@ -3421,6 +3444,35 @@
     return chSum(days.map(d => { const c = m[d] && (ch ? m[d][ch] : null); if (ch) return c ? chNum(c[field]) : null; const all = m[d] ? Object.values(m[d]).map(x => chNum(x[field])) : []; return chSum(all); }));
   }
 
+  /**
+   * One funnel: big step boxes in a fixed order with an arrow and the conversion between neighbours.
+   * The bar is proportional to the biggest number of this funnel; a step without data stays in place, greyed.
+   * Steps with people behind them (sign-ups, paid) are buttons with a chevron.
+   */
+  function chFunnel(f, opts) {
+    const vals = CH_STEPS.map(k => f.c[k]);
+    const max = Math.max(1, ...vals.filter(v => v != null));
+    let last = null, html = "";
+    CH_STEPS.forEach((k, i) => {
+      const v = f.c[k];
+      if (i) {
+        const pct = last != null && last > 0 && v != null && v <= last ? chPctStr(v * 100 / last) : "";
+        html += '<li class="ch-farrow" aria-hidden="true"><span>↓</span>' + (pct ? "<b>" + pct + "</b>" : "") + "</li>";
+      }
+      const label = k === "top" ? t(opts.topLabel) : t("ch." + k);
+      const w = v == null ? 0 : v > 0 ? Math.max(4, Math.round(v * 100 / max)) : 0;
+      const num = v == null ? '<span class="ch-fnum ch-nd">' + esc(t("ch.noData")) + "</span>" :
+        '<span class="ch-fnum"><span class="ch-n">' + esc(chFmt(v)) + "</span>" + (k === "paid" && f.c.sum ? ' <small class="ch-fsum">' + esc(money(f.c.sum)) + "</small>" : "") + chDelta(v, f.p[k]) + "</span>";
+      const inner = '<span class="ch-flabel">' + esc(label) + "</span>" + num + '<span class="ch-bar"><i style="width:' + w + '%"></i></span>';
+      const tap = (k === "signups" || k === "paid") && v > 0;
+      html += '<li class="ch-fstep' + (v == null ? " ch-nodata" : "") + '" data-step="' + k + '">' + (tap
+        ? '<button type="button" class="ch-fbox ch-tap" data-ch-kind="' + k + '" data-ch-ch="' + esc(opts.ch || "") + '" data-ch-day="' + esc(opts.day || "") + '">' + inner + '<span class="ch-chev" aria-hidden="true">›</span></button>'
+        : '<div class="ch-fbox">' + inner + "</div>") + "</li>";
+      if (v != null) last = v;
+    });
+    return '<ol class="ch-funnel">' + html + "</ol>";
+  }
+
   async function adminChannels() {
     const lib = await chLib();
     const w = chWindows(chPeriod);
@@ -3428,8 +3480,6 @@
     const curEnd = CH_PERIODS[chPeriod][0], curLen = w.cur.length;
     const [rAll, rCur, rCurOff] = await Promise.all([chReport(Math.min(90, w.need)), chReport(curEnd + curLen), curEnd ? chReport(curEnd) : Promise.resolve(null), chLoadMetrics()]);
     const pp = chPeople(rAll, lib);
-    const byDay = {}; (rAll.by_day || []).forEach(x => { byDay[String(x.day).slice(0, 10)] = x; });
-    const daySum = (days, f) => chSum(days.map(d => byDay[d] ? chNum(byDay[d][f]) : null));
     // Visits (devices) by tag for the current window; the previous window = longer report minus current (rounded at 0).
     const devBy = (r) => { const o = {}; ((r && r.funnel && r.funnel.sources) || []).forEach(x => { const c = lib.channelOf(x.source); o[c] = (o[c] || 0) + (x.devices || 0); }); return o; };
     const dCur = devBy(rCur), dOff = rCurOff ? devBy(rCurOff) : {}, dAll = devBy(rAll);
@@ -3442,69 +3492,63 @@
 
     const row = (ch, days) => {
       const reach = chMetricSum(days, ch, "reach"), sent = chMetricSum(days, ch, "sent");
+      const paidList = paidKnown ? chPick(pp, "paid", days, ch) : null;
       return { top: reach != null ? reach : sent, isSent: reach == null && sent != null, views: chMetricSum(days, ch, "views"), clicks: chMetricSum(days, ch, "clicks"), replies: chMetricSum(days, ch, "replies"),
-        signups: chPick(pp, "signups", days, ch).length, paid: paidKnown ? chPick(pp, "paid", days, ch).length : null };
+        signups: chPick(pp, "signups", days, ch).length, paid: paidList ? paidList.length : null, sum: paidList ? paidList.reduce((s, x) => s + (Number(x.amount) || 0), 0) : 0 };
     };
     const rows = lib.CHANNELS.map(ch => {
       const c = row(ch, w.cur), p = row(ch, w.prev);
-      c.visits = visitsCur[ch]; p.visits = visitsPrev[ch];
-      if (c.clicks == null) c.clicks = c.visits || null; if (p.clicks == null) p.clicks = p.visits || null;
+      if (c.clicks == null) c.clicks = visitsCur[ch] || null;
+      if (p.clicks == null) p.clicks = visitsPrev[ch] || null;
       return { ch, c, p };
     });
     const tot = (f, which) => chSum(rows.map(r => r[which][f]));
+    const sCur = w.cur.length === 1 ? w.cur[0] : "";
+    const all = { c: {}, p: {} };
+    ["top", "views", "clicks", "replies"].forEach(k => { all.c[k] = tot(k, "c"); all.p[k] = tot(k, "p"); });
+    all.c.signups = chPick(pp, "signups", w.cur).length; all.p.signups = chPick(pp, "signups", w.prev).length;
+    all.c.paid = paidKnown ? chPick(pp, "paid", w.cur).length : paidCur.n; all.p.paid = paidKnown ? chPick(pp, "paid", w.prev).length : paidPrev.n;
+    all.c.sum = paidCur.s;
     const chips = '<div class="chip-row tpl-chips">' + Object.keys(CH_PERIODS).map(k => '<button type="button" class="chip' + (k === chPeriod ? " active" : "") + '" data-ch-period="' + k + '">' + esc(t("ch." + k)) + "</button>").join("") + "</div>";
-    const tile = (label, cur, prev, tap) => '<article class="kpi-card"><p>' + esc(label) + "</p><strong>" + (tap || chVal(cur)) + "</strong>" + chDelta(cur, prev) + "</article>";
-    const sCur = w.cur.length === 1 ? w.cur[0] : "", signCur = chPick(pp, "signups", w.cur).length, signPrev = chPick(pp, "signups", w.prev).length;
-    const actCur = daySum(w.cur, "active"), actPrev = daySum(w.prev, "active");
-    const paidN = paidKnown ? chPick(pp, "paid", w.cur).length : paidCur.n, paidNP = paidKnown ? chPick(pp, "paid", w.prev).length : paidPrev.n;
-    const summary = '<div class="kpi-grid" id="ch-summary">' +
-      tile(t("ch.reach"), tot("top", "c"), tot("top", "p")) + tile(t("ch.views"), tot("views", "c"), tot("views", "p")) +
-      tile(t("ch.devices"), daySum(w.cur, "devices"), daySum(w.prev, "devices")) + tile(t("ch.clicks"), tot("clicks", "c"), tot("clicks", "p")) +
-      tile(t("ch.signups"), signCur, signPrev, chTap(signCur, "signups", "", sCur)) + tile(t("ch.active"), actCur, actPrev, chTap(actCur, "active", "", sCur)) +
-      tile(t("ch.replies"), tot("replies", "c"), tot("replies", "p")) + tile(t("ch.paid"), paidN, paidNP, chTap(paidN, "paid", "", sCur)) + tile(t("ch.sum"), money(paidCur.s), null) + "</div>";
-    const best = rows.filter(r => r.c.signups > 0).sort((a, b) => b.c.signups - a.c.signups || (b.c.visits || 0) - (a.c.visits || 0))[0];
-    const bestHtml = best ? '<p class="ch-best" id="ch-best"><span class="muted">' + esc(t("ch.best")) + ":</span> <strong>" + esc(t("ch.name." + best.ch)) + "</strong> " + best.c.signups + "</p>" : "";
-    // One card per channel: the chain of steps with the conversion between neighbours.
-    const step = (label, cur, prev, tap) => '<div class="ch-step"><span>' + esc(label) + "</span><strong>" + (tap || chVal(cur)) + "</strong>" + chDelta(cur, prev) + "</div>";
-    const arrow = (a, b) => '<div class="ch-arrow" aria-hidden="true">' + (chPct(a, b) ? esc(chPct(a, b)) : "\u2192") + "</div>";
-    const card = r => '<article class="ch-card" data-ch-row="' + r.ch + '"><h3>' + esc(t("ch.name." + r.ch)) + '</h3><div class="ch-chain">' +
-      step(t(r.c.isSent || /^(wa|tg)_/.test(r.ch) ? "ch.sent" : "ch.reachOnly"), r.c.top, r.p.top) + arrow(null, null) + step(t("ch.views"), r.c.views, r.p.views) + arrow(r.c.views, r.c.clicks) +
-      step(t("ch.clicks"), r.c.clicks, r.p.clicks) + arrow(r.c.clicks, r.c.signups) + step(t("ch.signups"), r.c.signups, r.p.signups, chTap(r.c.signups, "signups", r.ch, sCur)) +
-      arrow(r.c.signups, r.c.paid) + step(t("ch.paid"), r.c.paid, r.p.paid, chTap(r.c.paid, "paid", r.ch, sCur)) + step(t("ch.replies"), r.c.replies, r.p.replies) + "</div></article>";
-    const hasData = r => r.c.top != null || r.c.views != null || r.c.visits || r.c.signups || r.c.replies != null || r.c.paid || r.p.signups || r.p.top != null || r.p.views != null;
-    const shown = rows.filter(hasData).sort((a, b) => b.c.signups - a.c.signups || (b.c.clicks || 0) - (a.c.clicks || 0) || (b.c.views || 0) - (a.c.views || 0));
+    const summary = '<article class="ch-card ch-total" id="ch-summary"><h3>' + esc(t("ch.all")) + "</h3>" + chFunnel(all, { topLabel: "ch.reach", day: sCur }) + "</article>";
+    const topLabel = r => r.c.isSent || /^(wa|tg)_/.test(r.ch) ? "ch.sent" : "ch.reachOnly";
+    const card = r => '<article class="ch-card" data-ch-row="' + r.ch + '"><h3>' + esc(t("ch.name." + r.ch)) + "</h3>" + chFunnel(r, { topLabel: topLabel(r), ch: r.ch, day: sCur }) + "</article>";
+    const hasData = r => r.c.top != null || r.c.views != null || r.c.clicks || r.c.signups || r.c.replies != null || r.c.paid || r.p.signups || r.p.top != null || r.p.views != null;
+    const shown = rows.filter(hasData).sort((a, b) => b.c.signups - a.c.signups || (b.c.paid || 0) - (a.c.paid || 0) || (b.c.clicks || 0) - (a.c.clicks || 0) || (b.c.views || 0) - (a.c.views || 0));
     const empty = rows.filter(r => !hasData(r));
-    const table = '<div class="ch-cards" id="ch-table">' + shown.map(card).join("") + "</div>" +
-      (empty.length ? '<details class="ch-empty"><summary>' + esc(t("ch.noData")) + ": " + empty.length + '</summary><div class="ch-cards">' + empty.map(card).join("") + "</div></details>" : "");
-    // By day: every number from the app (by_day, people lists) plus the outside numbers.
-    const dayHead = "<tr><th>" + esc(t("ch.day")) + '</th><th class="num">' + esc(t("ch.reach")) + '</th><th class="num">' + esc(t("ch.views")) + '</th><th class="num">' + esc(t("ch.sent")) + '</th><th class="num">' + esc(t("ch.devices")) +
-      '</th><th class="num">' + esc(t("ch.signups")) + '</th><th class="num">%</th><th class="num">' + esc(t("ch.active")) + '</th><th class="num">' + esc(t("ch.replies")) + '</th><th class="num">' + esc(t("ch.paid")) + "</th></tr>";
+    const cards = '<div class="ch-cards" id="ch-table">' + shown.map(card).join("") + "</div>" +
+      (empty.length ? '<details class="ch-empty"><summary>' + esc(t("ch.emptyN", { n: empty.length })) + '</summary><div class="ch-cards">' + empty.map(card).join("") + "</div></details>" : "");
+    // By day: the same steps for all channels, in short rows that wrap on a phone.
+    const byDay = {}; (rAll.by_day || []).forEach(x => { byDay[String(x.day).slice(0, 10)] = x; });
+    const dn = (label, v, tap) => '<span class="ch-dn' + (v == null ? " ch-nodata" : "") + '"><small>' + esc(label) + "</small>" + (v == null ? '<b class="ch-nd">' + esc(t("ch.noData")) + "</b>" : tap && v > 0
+      ? '<button type="button" class="ch-tap ch-dtap" data-ch-kind="' + tap.kind + '" data-ch-ch="" data-ch-day="' + tap.d + '">' + esc(chFmt(v)) + ' <span aria-hidden="true">›</span></button>' : "<b>" + esc(chFmt(v)) + "</b>") + "</span>";
     const dayRows = w.cur.map(d => {
-      const reach = chMetricSum([d], null, "reach"), views = chMetricSum([d], null, "views"), sent = chMetricSum([d], null, "sent"), replies = chMetricSum([d], null, "replies");
-      const dev = byDay[d] ? chNum(byDay[d].devices) : null, s = chPick(pp, "signups", [d]).length, a = byDay[d] ? chNum(byDay[d].active) : null, pd = paidKnown ? chPick(pp, "paid", [d]).length : null;
-      return '<tr data-ch-date="' + d + '"><th scope="row">' + esc(day(d + "T12:00:00+05:00")) + '</th><td class="num">' + chVal(reach) + '</td><td class="num">' + chVal(views) + '</td><td class="num">' + chVal(sent) + '</td><td class="num">' + chVal(dev) +
-        '</td><td class="num">' + chTap(s, "signups", "", d) + '</td><td class="num ch-conv">' + esc(chPct(dev, s)) + '</td><td class="num">' + chTap(a, "active", "", d) + '</td><td class="num">' + chVal(replies) + '</td><td class="num">' + chTap(pd, "paid", "", d) + "</td></tr>";
+      const top = chSum([chMetricSum([d], null, "reach"), chMetricSum([d], null, "sent")]), views = chMetricSum([d], null, "views"), replies = chMetricSum([d], null, "replies");
+      const dev = byDay[d] ? chNum(byDay[d].devices) : null, s = chPick(pp, "signups", [d]).length, pd = paidKnown ? chPick(pp, "paid", [d]).length : null;
+      return '<div class="ch-day" data-ch-date="' + d + '"><strong>' + esc(day(d + "T12:00:00+05:00")) + '</strong><div class="ch-dnums">' +
+        dn(t("ch.reach"), top) + dn(t("ch.views"), views) + dn(t("ch.clicks"), dev) + dn(t("ch.signups"), s, { kind: "signups", d }) + dn(t("ch.replies"), replies) + dn(t("ch.paid"), pd, { kind: "paid", d }) + "</div></div>";
     }).join("");
-    const daysTable = "<h3>" + esc(t("ch.byDay")) + '</h3><div class="table-scroll"><table class="data-table ch-days" id="ch-days"><thead>' + dayHead + "</thead><tbody>" + dayRows + "</tbody></table></div>";
+    const daysList = "<h3>" + esc(t("ch.byDay")) + '</h3><div class="ch-days" id="ch-days">' + dayRows + "</div>";
     const upd = chMetrics && chMetrics.updated_at ? '<p class="muted ch-upd">' + esc(t("ch.updated")) + ": " + esc(date(chMetrics.updated_at)) + "</p>" : "";
-    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + bestHtml + table + daysTable + upd + "</section>";
+    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + cards + daysList + upd + "</section>";
     content.querySelectorAll("[data-ch-period]").forEach(b => b.addEventListener("click", () => { chPeriod = b.dataset.chPeriod; adminChannels().catch(x => status(x.message, true)); }));
     content.querySelectorAll("[data-ch-kind]").forEach(b => b.addEventListener("click", () => chShowPeople(pp, b.dataset.chKind, b.dataset.chCh, b.dataset.chDay ? [b.dataset.chDay] : w.cur)));
   }
 
-  // The people behind a number: time, name, phone, source and channel, city, path before sign-up, minutes, top screens, gender, age.
+  // The people behind a number: time, name, phone, channel, city, path before sign-up, minutes, top screens, gender, age (all in words, no codes).
   function chShowPeople(pp, kind, ch, days) {
     const list = chPick(pp, kind, days, ch || "");
     const nd = '<span class="muted">' + esc(t("ch.noData")) + "</span>";
     const f = (label, v) => '<div class="ch-f"><span class="muted">' + esc(label) + "</span> " + (v == null || v === "" ? nd : v) + "</div>";
     const has = (x, k) => Object.prototype.hasOwnProperty.call(x, k);
     const tel = ph => ph ? '<a href="https://wa.me/' + esc(String(ph).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(ph) + "</a>" : "";
-    const gender = x => has(x, "gender") && x.gender ? esc(t("ch.g." + x.gender)) : null;
+    const gender = x => has(x, "gender") && (x.gender === "male" || x.gender === "female") ? esc(t("ch.g." + x.gender)) : null;
     const cards = (list || []).map(x => '<article class="invoice-card ch-person"><div class="invoice-top"><div><h3>' + esc(x.name || t("rep.noName")) + "</h3><small>" + esc(x.at ? date(x.at) : "") + "</small></div>" +
       (kind === "paid" && x.amount != null ? '<span class="pill">' + esc(money(x.amount)) + "</span>" : "") + "</div>" +
-      f(t("ch.p.phone"), tel(x.phone)) + f(t("ch.p.source"), (x.source ? esc(x.source) + " · " : "") + esc(t("ch.name." + x.ch))) + f(t("ch.p.city"), has(x, "city") && x.city ? esc(x.city) : null) +
-      f(t("ch.p.gender"), gender(x)) + f(t("ch.p.age"), has(x, "age") && x.age != null ? esc(String(x.age)) : null) + (kind === "signups" ? f(t("ch.p.signup"), x.verified ? "✓" : "") : f(t("ch.p.signup"), x.created_at ? esc(date(x.created_at)) : null)) +
-      f(t("ch.p.path"), x.path ? esc(x.path) : null) + f(t("ch.p.minutes"), x.minutes != null ? esc(String(x.minutes)) : null) + f(t("ch.p.top"), x.top_views ? esc(x.top_views) : null) + "</article>").join("");
+      f(t("ch.p.phone"), tel(x.phone)) + f(t("ch.p.source"), esc(x.srcName)) + f(t("ch.p.city"), has(x, "city") && x.city ? esc(x.city) : null) +
+      f(t("ch.p.gender"), gender(x)) + f(t("ch.p.age"), has(x, "age") && x.age != null ? esc(String(x.age)) : null) +
+      (kind === "signups" ? f(t("ch.p.signup"), x.verified ? esc(t("ch.p.verified")) : null) : f(t("ch.p.signup"), x.created_at ? esc(date(x.created_at)) : null)) +
+      f(t("ch.p.path"), x.path ? esc(scrList(x.path, "→")) : null) + f(t("ch.p.minutes"), x.minutes != null ? esc(String(x.minutes)) : null) + f(t("ch.p.top"), x.top_views ? esc(scrList(x.top_views, ",")) : null) + "</article>").join("");
     const titleBits = [t("ch." + kind), ch ? t("ch.name." + ch) : "", days.length === 1 ? day(days[0] + "T12:00:00+05:00") : t("ch." + chPeriod)].filter(Boolean).join(" · ");
     content.innerHTML = '<button type="button" class="text-button" id="ch-back">← ' + esc(t("nav.adminChannels")) + "</button>" +
       panel(titleBits, String(list ? list.length : 0), list == null ? nd : (cards || '<p class="muted">0</p>'));

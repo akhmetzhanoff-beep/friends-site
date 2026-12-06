@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Friends: статистика</title>
+<style>
+body{margin:0;font:15px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#121826;color:#fff}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px}h2{font-size:17px;margin:22px 0 8px;color:#88AFFC}
+.p button{background:#192133;color:#fff;border:1px solid #3A4560;border-radius:8px;padding:8px 12px;margin:0 6px 6px 0;font-size:14px}
+.p button.on{background:#88AFFC;color:#121826}
+.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.k div{background:#192133;border-radius:10px;padding:10px}.k b{display:block;font-size:22px}.k small{color:#9aa6c0}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a3348;padding:6px;text-align:left;white-space:nowrap}
+th{color:#9aa6c0;font-weight:600}.m{color:#9aa6c0}
+</style></head><body><main>
+<h1>Friends: статистика</h1><div class="m" id="g"></div>
+<div class="p" id="p"></div><div id="o">Загрузка…</div>
+</main><script>
+(function(){
+var API="https://api.friendscommunity.kz",q=new URLSearchParams(location.search),t=q.get("t")||"",days=+(q.get("days")||7);
+var L={visits:"Переходы по ссылкам",devices:"Устройства",signups:"Регистрации",verified:"Подтвердили номер",active:"Заходили",minutes:"Минут в приложении",logins:"Входы",paid:"Оплат",paid_sum:"Сумма оплат, ₸",accounts:"Всего аккаунтов"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function table(rows){if(!rows||!rows.length)return '<p class="m">нет данных</p>';var ks=Object.keys(rows[0]);
+return '<div class="t"><table><tr>'+ks.map(function(k){return "<th>"+esc(L[k]||k)+"</th>"}).join("")+"</tr>"+rows.map(function(r){return "<tr>"+ks.map(function(k){var v=r[k];return "<td>"+esc(typeof v==="object"?JSON.stringify(v):v)+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>"}
+function sec(title,v){if(v==null)return "";if(Array.isArray(v))return "<h2>"+title+"</h2>"+table(v);
+if(typeof v==="object"){var flat=Object.keys(v).every(function(k){return typeof v[k]!=="object"||v[k]===null});
+if(flat)return "<h2>"+title+'</h2><div class="k">'+Object.keys(v).map(function(k){return "<div><b>"+esc(v[k])+"</b><small>"+esc(L[k]||k)+"</small></div>"}).join("")+"</div>";
+return "<h2>"+title+"</h2>"+Object.keys(v).map(function(k){return sec(k,v[k])}).join("")}return ""}
+var N={kpi:"Главное",funnel:"Воронка",sources:"Источники",by_day:"По дням",views:"Что смотрят",signups:"Новые регистрации (без номеров)",visitors:"Кто заходил (без номеров)",paid:"Оплаты (без номеров)"};
+function load(){document.getElementById("p").innerHTML=[1,7,30,90].map(function(d){return '<button class="'+(d===days?"on":"")+'" data-d="'+d+'">'+(d===1?"Сегодня":d+" дней")+"</button>"}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-d]"),function(b){b.onclick=function(){days=+b.dataset.d;load()}});
+fetch(API+"/v1/reports/stats?days="+days+"&t="+encodeURIComponent(t)).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+document.getElementById("g").textContent="Обновлено: "+new Date().toLocaleString("ru-RU")+" · период: "+days+" дн.";
+document.getElementById("o").innerHTML=Object.keys(N).map(function(k){return sec(N[k],d[k])}).join("")+'<h2>Данные в JSON</h2><p class="m">'+esc(API+"/v1/reports/stats?days="+days+"&t="+t)+"</p>"}).catch(function(e){document.getElementById("o").textContent=e===401?"Ссылка недействительна":"Не удалось загрузить"})}
+load()})();
+</script></body></html>

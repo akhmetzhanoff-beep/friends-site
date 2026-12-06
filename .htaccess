@@ -10,6 +10,8 @@ RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 # Old Tilda pages -> home page (keeps old links and search positions).
 RewriteRule ^page(01|02|60153321|155348503|155349083|164703303|166047403)(\.html)?$ / [L,R=301]
+# Any other old Tilda page (tests and calculators from old short links) -> the app with free tests.
+RewriteRule ^page[0-9]+(\.html)?$ /live/?s=old_link [L,R=302]
 # Short links of pages the stores ask for.
 RewriteRule ^(privacy|support|delete-account|offer)/?$ $1.html [L]
 # Blogger links like /kappas open the landing (it reads the code from the path).

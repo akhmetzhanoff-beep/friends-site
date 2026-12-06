@@ -284,7 +284,8 @@
   // ---------- One price block for everything paid (old price, discount, Kaspi 12-month installments, pay button) ----------
   const LEARN_PAY_URL = "https://pay.kaspi.kz/pay/ua1nzukp";
   // Owner decision 06.12: first money from small checks (9 900–39 900 ₸), prices go up later. Old prices are the regular ones.
-  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, course: { old: 49900, price: 19900 }, ai: { old: 79900, price: 29900 }, all: { old: 250000, price: 100000 }, resident: { price: 200000 } };
+  // «Код талантов KZ» (owner, 06.12): full talent decoding 20 000 ₸, now 5 000 ₸ (−75%); the team confirms the payment by hand, as for any decoding.
+  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, talent: { old: 20000, price: 5000 }, course: { old: 49900, price: 19900 }, ai: { old: 79900, price: 29900 }, all: { old: 250000, price: 100000 }, resident: { price: 200000 } };
   /** Kaspi 12-month installments are shown only from this price up. */
   const KASPI_MIN = 30000;
   /** Regular (old) price of a learning product by slug; anything else falls back to oldFor(). */
@@ -1030,7 +1031,7 @@
   // Guests see the library before signing in (owner, 05.12): covers are tappable, a tap asks for the phone and opens that book right after.
   var pendingQuiz = null; // var: set in boot() before this line runs
   var pendingCourse = null; // var: afterSignIn may run before this line during start-up
-  const GUEST_QUIZZES = ["entrepreneur-potential", "money-mindset", "leadership-style", "strengths", "stress-burnout", "emotional-intelligence", "decision-style", "logic-iq"];
+  const GUEST_QUIZZES = ["strengths", "entrepreneur-potential", "money-mindset", "leadership-style", "stress-burnout", "emotional-intelligence", "decision-style", "logic-iq"];
   var pendingView = null; // var: afterSignIn may run before this line during start-up
   // Chat statuses imported as "niche" are often greetings or emoji; show them only when they read like a business line.
   const cleanNiche = v => { const x = String(v || "").trim(); return x && x.length <= 70 && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(x) ? x : ""; };
@@ -2244,7 +2245,7 @@
     await show(ch, Number.isInteger(chapter) ? 0 : saved.y);
   }
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fbook]"); if (!b) return; e.preventDefault(); e.stopPropagation(); openFreeBook(b.dataset.fbook); }, true);
-  function libraryHome(all) {
+  function libraryHome(all, opts = {}) {
     if (learnQuery.trim()) return "";
     const covers = coverManifest || {}, audio = audioManifest || {}, saved = lsGet("friends.saved", []), prefs = lsGet("friends.prefs", null);
     const pct = c => c.category === "books" ? listenPct(c.slug) : (c.lesson_count ? Math.round(100 * (c.completed_count || 0) / c.lesson_count) : 0);
@@ -2293,11 +2294,13 @@
     const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];
     const docsRow = shelf(t("lib.topDocs"), DOCS.map(([f, ext, k]) => coverCard('href="templates/' + f + "." + ext + '" download', "covers-doc/" + f + ".jpg", t(k))));
     const tiles = "";
-    return '<div class="lib-home">' + installCard() + stopCard + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + relocRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + installCard() + stopCard + (opts.noTalent ? "" : talentFeature()) + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + relocRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
   }
+  /** «Код талантов KZ» as a large card on top of the library (owner, 06.12); data-lib-test opens the test. */
+  const talentFeature = () => '<button type="button" class="talent-feature" data-lib-test="strengths"><img src="covers-test/strengths.jpg" alt="" decoding="async"><span><small>' + esc(t("talent.eyebrow")) + "</small><b>" + esc(t("testShort.strengths")) + "</b><em>" + esc(t("talent.tagline")) + '</em><i class="talent-go">' + esc(t("talent.cta")) + " ›</i></span></button>";
   // Clicks inside the library home that are not «open this course»: save heart, goal, survey, collection.
   let libCtx = null, libWired = false;
   function wireLibraryHome(rerender, all) {
@@ -4214,8 +4217,9 @@
       esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + "</small></div></div><p>" + esc(c.description || "") + "</p>" +
       (c.locked && c.preview ? '<p class="muted">' + esc(t("learn.previewNote", { n: d.free_lessons || 2 })) + '</p><div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t("learn.previewStart")) + "</button></div>"
       : c.locked ? '<p class="muted">' + esc(t(c.track ? "academy.lockedTrack" : "academy.lockedMembers")) + "</p>" : progressBar(c.completed_count, c.lesson_count) + '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? "learn.continue" : "learn.start")) + "</button></div>") + "</article>").join("");
-    content.innerHTML = offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
-      (catalogScope === "books" ? bookShelf(d.items) : libraryHome(allItems) + testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
+    // Without paid access the academy offer opens the page; the talent test card goes above it so it stays visible (owner, 06.12).
+    content.innerHTML = (catalogScope === "books" ? "" : talentFeature()) + offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
+      (catalogScope === "books" ? bookShelf(d.items) : libraryHome(allItems, { noTalent: true }) + testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
       panel(t("learn.noAccessTitle"), t("learn.noAccessText"), joinForm());
     wireJoin(learn);
     wireCatalog(draw);
@@ -5100,7 +5104,33 @@
   const tx = o => (o && (o[I18N.getLocale()] || o.ru)) || "";
   let testSlug = null, testResult = null;
   const LIKERT = [1, 2, 3, 4, 5];
+  /** Talent test result: domain balance and top-5 free; every talent with business, team, delegation, roles and growth after payment. */
+  function talentHtml(r, opts = {}) {
+    const sorted = [...r.scales].sort((a, b) => b.score - a.score), n = sorted.length;
+    const doms = [...r.domains].sort((a, b) => b.score - a.score);
+    const domTitle = id => { const d = r.domains.find(x => x.id === id); return d ? tx(d.title) : ""; };
+    const domFig = '<figure class="lesson-figure"><figcaption class="fig-title">' + esc(t("talent.domains")) + '</figcaption><div class="fig-rows" role="img" aria-label="' + esc(doms.map(d => tx(d.title) + " " + d.score + "%").join("; ")) + '"><div aria-hidden="true">' +
+      doms.map(d => '<div class="fig-row"><div class="fig-row-label">' + esc(tx(d.title)) + '</div><div class="fig-row-track"><span class="fig-row-bar" style="width:' + Math.max(3, d.score) + '%;background:#7c3aed"></span></div><div class="fig-row-value">' + d.score + "%</div></div>").join("") + "</div></div></figure>";
+    const top = '<section class="talent-top"><h3>' + esc(t("talent.top5")) + '</h3><ol class="talent-list">' + sorted.slice(0, 5).map((s, i) =>
+      '<li class="talent-card"><span class="talent-rank" aria-hidden="true">' + (i + 1) + "</span><div><h4>" + esc(tx(s.title)) + '</h4><p class="talent-dom">' + esc(domTitle(s.domain)) + "</p><p>" + esc(tx(s.short)) + "</p></div></li>").join("") + "</ol></section>";
+    const disclaimer = '<p class="muted test-disclaimer">' + esc(tx(r.disclaimer)) + "</p>";
+    if (opts.locked) {
+      return domFig + top + '<section class="decode-lock talent-lock"><div class="decode-blur" aria-hidden="true">' + sorted.slice(5, 8).map(s => "<h3>" + esc(tx(s.title)) + "</h3><p>" + esc(tx(s.short)) + "</p>").join("") +
+        '</div><div class="decode-cta"><p class="eyebrow">' + esc(t("decode.eyebrow")) + "</p><h3>" + esc(t("talent.lockTitle", { n })) + "</h3><p>" + esc(t("talent.lockText")) + "</p>" +
+        priceBox({ title: t("talent.price"), old: PRICES.talent.old, price: PRICES.talent.price, item: t("talent.price") + ": " + money(PRICES.talent.price) }) +
+        priceBox({ title: t("price.decodeAll"), old: PRICES.all.old, price: PRICES.all.price }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-decode-buy="all-access"') +
+        '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>" + disclaimer;
+    }
+    const lead = doms[0];
+    const sec = (k, v) => v ? "<h4>" + esc(t("talent.d." + k)) + "</h4><p>" + esc(tx(v)) + "</p>" : "";
+    const full = '<section class="talent-full"><h3>' + esc(t("talent.fullTitle", { n })) + "</h3>" + sorted.map((s, i) =>
+      '<details class="lesson-box talent-detail"' + (i < 5 ? " open" : "") + "><summary><b>" + (i + 1) + ". " + esc(tx(s.title)) + '</b> <span class="pill">' + s.score + "% · " + esc(t("talent.band." + s.band)) + '</span></summary><p class="talent-dom">' + esc(domTitle(s.domain)) + "</p><p>" + esc(tx(s.short)) + "</p>" +
+        (s.detail ? ["apply", "team", "delegate", "roles", "grow"].map(k => sec(k, s.detail[k])).join("") : "") + "</details>").join("") + "</section>";
+    const gaps = '<section class="lesson-box"><h3>' + esc(t("talent.gapsTitle")) + "</h3><p>" + esc(t("talent.gapsText")) + "</p><ul>" + sorted.slice(-5).reverse().map(s => "<li><b>" + esc(tx(s.title)) + "</b>: " + esc(tx(s.short)) + "</li>").join("") + "</ul></section>";
+    return domFig + (lead ? '<section class="lesson-box"><h3>' + esc(t("talent.leadDomain", { domain: tx(lead.title) })) + "</h3><p>" + esc(tx(lead.text)) + "</p></section>" : "") + top + full + gaps + disclaimer;
+  }
   function resultHtml(r, opts = {}) {
+    if (Array.isArray(r.domains) && r.domains.length) return talentHtml(r, opts);
     const bar = s => '<div class="fig-row"><div class="fig-row-label">' + esc(tx(s.title)) + (r.top.includes(s.id) && s.band === "high" ? ' <span class="pill top-pill">' + esc(r.top_label ? tx(r.top_label) : t("tests.top")) + "</span>" : "") + '</div><div class="fig-row-track"><span class="fig-row-bar" style="width:' + Math.max(3, s.score) + "%;background:" + (s.band === "high" ? "#2e9e5b" : s.band === "low" ? "#d93f5c" : "#1877f2") + '"></span></div><div class="fig-row-value">' + s.score + (s.total != null ? "% · " + s.correct + "/" + s.total : "%") + "</div></div>";
     const sorted = [...r.scales].sort((a, b) => b.score - a.score);
     // A diagnostic test links each scale to a course; the button shows only where the band calls for action.
@@ -5170,7 +5200,10 @@
         : '<button type="button" class="tchip' + done + '" style="--c:' + color + '" ' + (x.audience === "hiring" ? 'data-hire="' : 'data-test="') + esc(slug) + '"><i></i>' + label + "</button>";
     };
     const groups = TEST_GROUPS.map(([g, list]) => '<section class="tgroup"><h3>' + esc(t("testGroup." + g)) + '</h3><div class="tchips">' + list.map(chip).join("") + "</div></section>").join("");
-    content.innerHTML = '<div class="tgroups">' + groups + '</div><div id="hire-card"></div><div id="invite-box"></div>' +
+    const ts = bySlug.strengths;
+    const hero = ts ? '<article class="talent-hero"><p class="eyebrow">' + esc(t("talent.eyebrow")) + "</p><h2>" + esc(t("testShort.strengths")) + '</h2><p class="talent-tag">' + esc(t("talent.tagline")) + "</p><p>" + esc(t("talent.heroText", { items: ts.item_count, minutes: ts.minutes, price: money(PRICES.talent.price), old: money(PRICES.talent.old) })) + "</p>" +
+      '<div class="receipt-actions"><button type="button" class="primary-button" data-test="strengths">' + esc(t(ts.last ? "tests.retake" : "talent.cta")) + "</button></div></article>" : "";
+    content.innerHTML = hero + '<div class="tgroups">' + groups + '</div><div id="hire-card"></div><div id="invite-box"></div>' +
       (inv.items.length ? panel(t("tests.invitesTitle"), t("tests.invitesText"), inv.items.map(invRow).join("")) : "");
     const wireTest = root => root.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { testSlug = b.dataset.test; testResult = null; render("test"); }));
     wireTest(content);

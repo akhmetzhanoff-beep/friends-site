@@ -427,6 +427,131 @@
     dlg.q("[data-lp-x]").addEventListener("click", dlg.close);
     dlg.q(".paywall").querySelectorAll("a").forEach(a => a.addEventListener("click", () => dlg.close()));
   }
+  // ---------- «Всё, что есть в Friends» (owner, 06.12): every section as a tile on the first screen, signed in or not ----------
+  // Free sections open at once. Paid or resident-only ones show a lock and open the «Доступ» sheet: what is included,
+  // the price «was → now» (prices from PRICES / professions.json, never changed here), the Kaspi button, the yearly learning
+  // pass, residency, and «try free first» where a free part exists. No income or result promises in these texts.
+  const FEATURES = [
+    ["learn", [
+      { k: "professions", ic: "briefcase", go: { view: "professions" } },
+      { k: "restaurateur", ic: "store", go: { prof: "restaurateur" }, paid: "restaurateur", perks: 4 },
+      { k: "minimba", ic: "business", go: { prof: "entrepreneur" }, paid: "entrepreneur", perks: 5 },
+      { k: "courses", ic: "learn", go: { view: "learn" } },
+      { k: "ai", ic: "spark", go: { view: "learn" }, paid: "ai", perks: 4 },
+      { k: "books", ic: "book", go: { view: "reads" } },
+      { k: "summary", ic: "file", go: { view: "books" } },
+      { k: "audio", ic: "speaker", go: { view: "books" } },
+      { k: "templates", ic: "receipt", go: { view: "templates" } }]],
+    ["tests", [
+      { k: "tests", ic: "test", go: { view: "tests" } },
+      { k: "talent", ic: "star", go: { test: "strengths" }, paid: "talent", perks: 4 }]],
+    ["community", [
+      { k: "events", ic: "calendar", go: { view: "events" } },
+      { k: "recordings", ic: "play", go: { view: "recordings" } },
+      { k: "video", ic: "phone", go: { call: true }, resident: true, perks: 3 },
+      { k: "messages", ic: "chat", go: { view: "messages" } },
+      { k: "market", ic: "percent", go: { view: "discounts" } },
+      { k: "members", ic: "users", go: { view: "members" } },
+      { k: "brunch", ic: "coffee", go: { view: "events" }, resident: true, free: true, perks: 3 },
+      { k: "blogger", ic: "megaphone", go: { view: "partner-apply" } }]]];
+  const featByKey = k => FEATURES.flatMap(g => g[1]).find(f => f.k === k);
+  let featAccess = null; // signed in: { resident, tracks, learn } from the server; null = guest (everything locked shows the lock)
+  async function loadFeatAccess() {
+    if (!token()) { featAccess = null; return null; }
+    const [acc, resident] = await Promise.all([api("/v1/learn/access").catch(() => ({ access: false, tracks: [] })), canCall().catch(() => false)]);
+    featAccess = { resident: resident || acc.resident === true, tracks: acc.tracks || [], learn: !!acc.access };
+    return featAccess;
+  }
+  /** True when this person must see the lock (and the «Доступ» sheet) for the section. */
+  function featLocked(f) {
+    const a = featAccess;
+    if (!f.paid && !f.resident) return false;
+    if (!a) return true;
+    if (a.resident) return false;
+    if (f.resident) return true;
+    const tr = a.tracks;
+    if (f.paid === "talent") return !(a.learn || tr.length);
+    if (tr.includes("all")) return false;
+    if (f.paid === "entrepreneur") return !tr.includes("mini-mba");
+    if (f.paid === "ai") return !tr.includes("ai-academy");
+    return !tr.includes(f.paid);
+  }
+  function featTiles() {
+    const tile = f => {
+      const locked = featLocked(f);
+      const sub = locked ? t(f.resident ? "feat.resident" : "feat.paid") : (f.paid || f.resident) ? t("feat.open") : t("feat.free");
+      return '<button type="button" class="feat-tile' + (locked ? " locked" : "") + '" data-feat="' + f.k + '"><span class="feat-ic" aria-hidden="true">' + ic(f.ic) + "</span>" +
+        (locked ? '<span class="feat-lock">' + ic("lock") + '<span class="sr-only">' + esc(t("feat.lockSr")) + "</span></span>" : "") +
+        "<b>" + esc(t("feat." + f.k + ".name")) + "</b><small>" + esc(sub) + "</small></button>";
+    };
+    return '<section class="feat-all" aria-labelledby="feat-title"><h2 id="feat-title">' + esc(t("feat.title")) + '</h2><p class="muted">' + esc(t("feat.text")) + "</p>" +
+      FEATURES.map(([g, list]) => "<h3>" + esc(t("feat.g." + g)) + '</h3><div class="feat-grid">' + list.map(tile).join("") + "</div>").join("") + "</section>";
+  }
+  /** Opens a section for a signed-in person; for a guest it remembers the section and asks for the phone (as before). */
+  function featGo(f) {
+    const g = f.go;
+    if (!token()) {
+      if (g.prof) { profOpen = g.prof; pendingView = "professions"; }
+      else if (g.test) pendingQuiz = g.test;
+      else pendingView = g.call ? "overview" : g.view;
+      atrack("click", "feat-" + f.k);
+      login();
+      return;
+    }
+    atrack("click", "feat-" + f.k);
+    if (g.prof) { profOpen = g.prof; render("professions"); return; }
+    if (g.test) { testSlug = g.test; testResult = null; render("test"); return; }
+    if (g.call) {
+      const go = () => document.querySelector(".call-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (active === "overview" && document.querySelector(".call-card")) go(); else render("overview").then(go);
+      return;
+    }
+    render(g.view);
+  }
+  let profCache = null;
+  async function featProf(id) {
+    if (!profCache) { try { profCache = await (await fetch("professions.json")).json(); } catch { profCache = []; } }
+    return (Array.isArray(profCache) ? profCache : []).find(p => p.id === id) || null;
+  }
+  /** The «Доступ» sheet: what is included, the price was → now, Kaspi, the yearly pass, residency, try free first. */
+  async function accessSheet(f) {
+    if (document.querySelector(".paywall")) return;
+    trackSend({ view: "access-" + f.k, hit: true });
+    atrack("view", "access-" + f.k);
+    const name = t("feat." + f.k + ".name");
+    const perks = Array.from({ length: f.perks || 0 }, (_, i) => "<li>" + esc(t("feat." + f.k + ".p" + (i + 1))) + "</li>").join("");
+    const was = (old, now) => t("access.wasNow", { old: money(old), now: money(now) });
+    let main = "";
+    if (f.paid === "restaurateur" || f.paid === "entrepreneur") {
+      const p = await featProf(f.paid), o = (p && p.offer) || (f.paid === "restaurateur" ? { old: PRICES.course.old, price: PRICES.course.price } : null);
+      if (o) main = priceBox({ title: name, old: o.old, price: o.price, note: [was(o.old, o.price), mbaNote(o)].filter(Boolean).join(". "), url: o.pay_url || LEARN_PAY_URL, item: name + ": " + money(o.price) })
+        .replace('class="primary-button learn-pay"', 'class="primary-button learn-pay"' + (p && p.track ? ' data-track-buy="' + esc(p.track) + '"' : ""));
+    } else if (f.paid === "ai") {
+      main = priceBox({ title: name, old: PRICES.ai.old, price: PRICES.ai.price, note: was(PRICES.ai.old, PRICES.ai.price), item: name + ": " + money(PRICES.ai.price) }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-track-buy="ai-academy"');
+    } else if (f.paid === "talent") {
+      main = priceBox({ title: t("talent.price"), old: PRICES.talent.old, price: PRICES.talent.price, note: was(PRICES.talent.old, PRICES.talent.price), item: t("talent.price") + ": " + money(PRICES.talent.price) });
+    }
+    const paid = !!main;
+    const dlg = authDialog('<div class="paywall access-sheet"><p class="eyebrow">' + esc(t("access.eyebrow")) + "</p><h3>" + esc(name) + "</h3><p>" + esc(t("feat." + f.k + ".text")) + "</p>" +
+      (f.resident ? '<p class="access-only">' + ic("lock", "ic-inline") + " " + esc(t("access.residentOnly")) + "</p>" : "") +
+      (perks ? '<h4>' + esc(t("access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
+      (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + '</p><p class="access-alt">' + esc(t("access.allAlt")) + "</p>" + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
+      residentBox() +
+      '<div class="auth-actions auth-actions-col">' + (paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
+      '<button type="button" class="text-button" data-acc-x>' + esc(t("paywall.later")) + "</button></div></div>");
+    dlg.q("[data-acc-x]").addEventListener("click", dlg.close);
+    dlg.q("[data-acc-try]")?.addEventListener("click", () => { dlg.close(); featGo(f); });
+    dlg.q(".paywall").querySelectorAll("a").forEach(a => a.addEventListener("click", () => dlg.close()));
+    dlg.q("a.learn-pay[data-all]")?.addEventListener("click", () => { if (token()) api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {}); });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-feat]");
+    if (!b) return;
+    e.preventDefault();
+    const f = featByKey(b.dataset.feat);
+    if (!f) return;
+    if (featLocked(f)) accessSheet(f); else featGo(f);
+  });
   const digitsOf = v => String(v).replace(/\D/g, "");
   function maskPhone(v) {
     let d = digitsOf(v);
@@ -603,7 +728,8 @@
     let needProfile = false;
     try { const pr = await api("/v1/me/profile"); needProfile = !pr.city_id || !pr.social_url || !pr.headline || String(pr.display_name || "").trim().split(/\s+/).length < 2; } catch (e) { if (e.status === 404) needProfile = true; }
     // Lazy registration (04.12): a new person goes straight to the library; the profile is asked later.
-    if (onboard && needProfile && APP !== "admin") active = "learn";
+    // 06.12 (owner): the first screen shows every section as a tile, so a new person lands on the home screen.
+    if (onboard && needProfile && APP !== "admin") active = "overview";
     if (pendingCourse && APP !== "admin") { learnCourse = pendingCourse; pendingCourse = null; active = "course"; }
     if (pendingQuiz && APP !== "admin") { testSlug = pendingQuiz; testResult = null; pendingQuiz = null; active = "test"; }
     if (pendingView && APP !== "admin") { active = pendingView; pendingView = null; }
@@ -1035,7 +1161,7 @@
     setTimeout(() => { expertInviteBanner(); inviteBanner(); }, 0);
     content.innerHTML = '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
       '</p><div class="login-actions"><button class="primary-button" id="login-main">' + esc(t("login.sms")) + '</button>' +
-      '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard();
+      '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + (featAccess = null, featTiles()) + installCard();
     document.querySelector("#login-main").addEventListener("click", () => { atrack("click", "reg-open"); login(); });
     atrack("view", "guest");
     showcase();
@@ -1071,7 +1197,7 @@
       "<h4>" + esc(t("guestLib.books")) + '</h4><div class="guest-lib-row">' + pick(b, 12).map(card).join("") + "</div>" +
       COLLECTIONS.slice(0, 5).map(col => { const list = col.books.map(x => ["book-" + x, books["book-" + x]]).filter(x => x[1]); return list.length >= 3 ? "<h4>" + esc(t("lib.col." + col.key)) + '</h4><div class="guest-lib-row">' + list.map(card).join("") + "</div>" : ""; }).join("") +
       '<button type="button" class="primary-button" id="guest-lib-open">' + esc(t("guestLib.cta")) + "</button>";
-    panel.after(box);
+    (document.querySelector(".feat-all") || panel).after(box);
     box.querySelectorAll("[data-guest-course]").forEach(x => x.addEventListener("click", () => { pendingCourse = x.dataset.guestCourse; atrack("click", /^book-/.test(pendingCourse) ? "lib-book" : "lib-course"); login(); }));
     box.querySelectorAll("[data-guest-quiz]").forEach(x => x.addEventListener("click", () => { pendingQuiz = x.dataset.guestQuiz; atrack("click", "lib-quiz"); login(); }));
     box.querySelectorAll("[data-guest-view]").forEach(x => x.addEventListener("click", () => { pendingView = x.dataset.guestView; atrack("click", "lib-prof"); login(); }));
@@ -1250,7 +1376,8 @@
     const entO = await entitlements();
     const freeBanner = entO.free_tier_limits && !entO.paid ? '<section class="free-banner"><div><b>' + esc(t("pay.freeTitle")) + "</b><p>" + esc(t("pay.freeText")) + "</p></div>" + payButton() + "</section>" + promoBanner() : (entO.paid ? "" : promoBanner());
     let live = []; try { live = (await api("/v1/events/live")).items || []; } catch { /* optional */ }
-    content.innerHTML = liveBanner(live) + freeBanner + viewsCard + cityCard + needsCard + videoCallCard() +
+    await loadFeatAccess();
+    content.innerHTML = liveBanner(live) + freeBanner + featTiles() + viewsCard + cityCard + needsCard + videoCallCard() +
       '<div class="block-tiles">' + ["discounts"].map(v => '<button type="button" class="block-tile" data-view="' + v + '"><span class="block-ic" aria-hidden="true">' + BLOCK_ICONS[v] + "</span><strong>" + esc(t("blocks." + v + ".title")) + "</strong><small>" + esc(t("blocks." + v + ".text")) + "</small></button>").join("") + "</div>" + atmosHtml() +
       (due ? '<div class="stats-grid"><article class="stat-card"><span class="stat-icon green" aria-hidden="true">◇</span><p>' + esc(t("overview.invoicesDue")) + "</p><strong>" + esc(money(due.amount_kzt)) + "</strong><small>" + esc(due.invoice_number) + "</small></article></div>" : "") +
       fbHtml + bdayHtml + newsHtml + bizHtml + installCard() +
@@ -1501,9 +1628,14 @@
 
   let focusEvent = null;
   async function events() {
-    const d = await api("/v1/events?limit=50");
+    const [d, fbp] = await Promise.all([api("/v1/events?limit=50"), APP === "admin" ? Promise.resolve({ items: [] }) : api("/v1/me/feedback-pending").catch(() => ({ items: [] }))]);
+    // Past meetings (06.12): «Запись» and «Оставить отзыв» right on the card instead of a small link at the bottom.
+    const fbIds = new Set((fbp.items || []).map(x => x.id));
+    const pastRow = (id, title, canRate) => '<div class="receipt-actions"><button type="button" class="outline-button" data-view="recordings">' + ic("play", "ic-inline") + " " + esc(t("events.recording")) + "</button>" +
+      (canRate && APP !== "admin" ? '<button type="button" class="primary-button" data-feedback-event="' + esc(id) + '" data-title="' + esc(title) + '">' + esc(t("events.feedback")) + "</button>" : "") + "</div>";
     const cards = (d.items || []).map(x => {
       const registered = x.registration_status === "registered";
+      const past = (Date.parse(x.ends_at) || Date.parse(x.starts_at) + 3 * 3600e3) < Date.now(); // no end time: counted as over 3 hours after the start
       const count = Number(x.registered_count || 0);
       return '<article class="invoice-card"><div class="invoice-top"><div><span class="pill">' + esc(I18N.label("eventType", x.event_type, "events.defaultType")) + "</span><h3>" + esc(x.title) + "</h3><small>" + esc(date(x.starts_at)) + '</small></div><span class="pill">' + esc(I18N.label("registration", x.registration_status, "events.notRegistered")) + "</span></div>" +
         (x.topic ? '<p><strong>' + esc(t("meeting.topic")) + ":</strong> " + esc(x.topic) + "</p>" : "") +
@@ -1513,13 +1645,17 @@
         '<div class="receipt-actions">' + (x.online_url ? '<a class="primary-button" href="' + esc(safeUrl(x.online_url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t(x.address || (x.location_name && !/^(\u043e\u043d\u043b\u0430\u0439\u043d|online)$/i.test(x.location_name)) ? "meeting.watch" : "meeting.join")) + "</a>" : "") +
         (APP === "admin" ? "" : '<button type="button" class="outline-button" data-event-chat="' + esc(x.id) + '">' + esc(t("meeting.chat")) + "</button>") +
         '<button type="button" class="outline-button" data-event-share="' + esc(x.id) + '">' + esc(t("meeting.share")) + "</button></div>" +
+        (past ? '<p class="muted"><span class="pill">' + esc(t("events.ended")) + "</span></p>" + pastRow(x.id, x.title, fbIds.has(x.id) || registered || x.registration_status === "attended") :
         '<div class="receipt-actions">' + (registered ? '<button class="outline-button" data-cancel-event="' + esc(x.id) + '">' + esc(t("events.cancel")) + "</button>" : '<button class="primary-button" data-register-event="' + esc(x.id) + '">' + esc(t("events.register")) + "</button>" +
-          (x.registration_status === "declined" ? "" : '<button class="outline-button" data-decline-event="' + esc(x.id) + '">' + esc(t("events.decline")) + "</button>")) + "</div>" +
+          (x.registration_status === "declined" ? "" : '<button class="outline-button" data-decline-event="' + esc(x.id) + '">' + esc(t("events.decline")) + "</button>")) + "</div>") +
         "</article>";
     }).join("");
     const hostCta = APP === "admin" ? "" : '<div class="card-cta"><div><strong>' + esc(t("host.ctaTitle")) + "</strong><p>" + esc(t("host.ctaText")) + '</p></div><button type="button" class="primary-button" data-view="host">' + esc(t("host.ctaBtn")) + '</button></div><p class="center-link"><button type="button" class="text-button" data-view="recordings">' + esc(t("recordings.link")) + "</button></p>";
     const week = '<section class="week-card"><h3>' + esc(t("week.title")) + '</h3><ul class="week-list">' + ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map(k => '<li><strong>' + esc(t("week.d." + k)) + '</strong><span>' + esc(t("week.t." + k)) + "</span></li>").join("") + "</ul></section>";
-    content.innerHTML = week + hostCta + panel(t("events.section"), t("events.sectionText"), cards || '<p class="muted">' + esc(t("events.empty")) + "</p>");
+    const shown = new Set((d.items || []).map(x => x.id));
+    const pastList = (fbp.items || []).filter(x => !shown.has(x.id));
+    const pastHtml = pastList.length ? '<div class="past-events">' + panel(t("events.past"), t("events.pastText"), pastList.map(x => '<article class="invoice-card"><div class="invoice-top"><div><span class="pill">' + esc(I18N.label("eventType", x.event_type, "events.defaultType")) + "</span><h3>" + esc(x.title) + "</h3><small>" + esc(date(x.starts_at)) + '</small></div><span class="pill">' + esc(t("events.ended")) + "</span></div>" + pastRow(x.id, x.title, true) + "</article>").join("")) + "</div>" : "";
+    content.innerHTML = week + hostCta + panel(t("events.section"), t("events.sectionText"), cards || '<p class="muted">' + esc(t("events.empty")) + "</p>") + pastHtml;
     content.querySelectorAll("[data-event-chat]").forEach(b => b.addEventListener("click", async () => {
       try { const r = await api("/v1/events/" + encodeURIComponent(b.dataset.eventChat) + "/chat", { method: "POST", body: "{}" }); chatRoom = r.room_id; render("chat"); } catch (e) { status(e.message, true); }
     }));
@@ -4642,6 +4778,7 @@
   ];
   // Blogger cabinet: own funnel and bonus. Opens from the "me" page when a partner is linked to this account.
   // Anyone can become a partner in one step: name and surname, the phone they signed in with is their identity.
+  const partnerKey = () => "friends.partnerOk." + String((user && (user.id || user.email)) || "");
   async function partnerApply() {
     try { const have = await api("/v1/me/partner"); if (have && have.partner) { active = "blogger"; return blogger(); } } catch { /* not a partner yet */ }
     content.innerHTML = panel(t("partnerApply.title"), t("partnerApply.text"),
@@ -4650,7 +4787,7 @@
       '<button class="primary-button">' + esc(t("partnerApply.go")) + "</button></form>");
     content.querySelector("#apply-form").addEventListener("submit", async e => {
       e.preventDefault(); const f = new FormData(e.currentTarget);
-      try { await api("/v1/me/partner/apply", { method: "POST", body: JSON.stringify({ first_name: String(f.get("first_name")).trim(), last_name: String(f.get("last_name")).trim() }) }); status(t("partnerApply.done")); await render("blogger"); }
+      try { await api("/v1/me/partner/apply", { method: "POST", body: JSON.stringify({ first_name: String(f.get("first_name")).trim(), last_name: String(f.get("last_name")).trim() }) }); store.set(partnerKey(), "1"); status(t("partnerApply.done")); await render("blogger"); }
       catch (x) { status(x.code === "invalid_name" ? t("partnerApply.badName") : x.message, true); }
     });
   }
@@ -4675,7 +4812,8 @@
   async function me() {
     const mem = await api("/v1/me/membership").catch(() => ({ membership: null }));
     const m = mem.membership;
-    const hasPartner = APP === "admin" ? false : await api("/v1/me/partner").then(() => true, () => false);
+    // Right after the application is approved (instantly) the row reads «Мой кабинет партнёра», even before the next server answer.
+    const hasPartner = APP === "admin" ? false : await api("/v1/me/partner").then(() => { store.set(partnerKey(), "1"); return true; }, () => store.get(partnerKey()) === "1");
     const listed = new Set(ME_GROUPS.flatMap(g => g[1].map(x => x[0])).concat(["overview", "business", "card", "learn", "me", "services", "events", "experts", "members", "announcements", "tests", "deals", "discounts", "partner", "messages"].concat(Object.values(BLOCK_TABS).flat()))); // views reachable through a block tab are not repeated under "More"
     const extra = [...document.querySelectorAll(".sidebar nav .nav-item[data-view]:not([hidden]), .sidebar nav a[data-crm-link]")].filter(el => !listed.has(el.dataset.view) && !(APP === "pilot" && el.hasAttribute("data-admin-item")));
     const row = (view, icon, label) => '<button type="button" class="me-row" data-view="' + view + '"><span class="me-ic">' + ic(icon) + "</span><span>" + esc(t(label || "nav." + view)) + (view === "business" ? ' <span class="pill dev-pill">' + esc(t("crm.dev")) + "</span>" : "") + '</span><span class="me-go">' + ic("chevron") + "</span></button>";
@@ -4683,7 +4821,7 @@
     const sub = !m ? t("settings.subNone") : m.active ? (m.ends_at ? t("me.subUntil", { date: day(m.ends_at) }) : t("settings.subActive")) : t("settings.subExpired", { date: m.ends_at ? day(m.ends_at) : "—" });
     content.innerHTML = '<section class="me-head"><div class="member-avatar big" aria-hidden="true">' + esc((name || "?").slice(0, 1).toUpperCase()) + '</div><div><h2>' + esc(name) + '</h2><p class="muted">' + esc(user?.email || "") + '</p><span class="pill">' + esc(sub) + "</span></div></section>" +
       (APP === "pilot" ? pilotModeCard() : "") +
-      (hasPartner ? '<section class="me-group"><div class="me-list"><button type="button" class="me-row" data-view="blogger"><span class="me-ic">' + ic("megaphone") + "</span><span>" + esc(t("blogger.title")) + '</span><span class="me-go">›</span></button></div></section>' : (APP === "admin" ? "" : '<section class="me-group"><div class="me-list"><button type="button" class="me-row" data-view="partner-apply"><span class="me-ic">' + ic("megaphone") + "</span><span>" + esc(t("partnerApply.tile")) + '</span><span class="me-go">›</span></button></div></section>')) +
+      (hasPartner ? '<section class="me-group"><div class="me-list"><button type="button" class="me-row" data-view="blogger"><span class="me-ic">' + ic("megaphone") + "</span><span>" + esc(t("blogger.myCabinet")) + '</span><span class="me-go">›</span></button></div></section>' : (APP === "admin" ? "" : '<section class="me-group"><div class="me-list"><button type="button" class="me-row" data-view="partner-apply"><span class="me-ic">' + ic("megaphone") + "</span><span>" + esc(t("partnerApply.tile")) + '</span><span class="me-go">›</span></button></div></section>')) +
       ME_GROUPS.map(([title, list]) => '<section class="me-group"><h3>' + esc(t(title)) + '</h3><div class="me-list">' + list.map(([v, i, l]) => row(v, i, l)).join("") + "</div></section>").join("") +
       (extra.length ? '<section class="me-group"><h3>' + esc(t("services.more")) + '</h3><div class="me-list" id="me-extra"></div></section>' : "") +
       (APP === "resident" && await realStaff() ? '<section class="me-group"><h3>' + esc(t("viewas.title")) + '</h3><p class="muted">' + esc(t("viewas.text")) + '</p><div class="receipt-actions viewas-row">' + [["guest", "viewas.guest"], ["resident", "viewas.resident"], ["", "viewas.off"]].map(([k, l]) => '<button type="button" class="' + ((viewAs() || "") === k ? "primary-button" : "outline-button") + '" data-viewas="' + k + '" aria-pressed="' + ((viewAs() || "") === k) + '">' + esc(t(l)) + "</button>").join("") + "</div></section>" : "") +
@@ -5201,7 +5339,11 @@
 
   const TEST_GROUPS = [["psy", [["stress-burnout", "battery-low", "#ea580c"], ["emotional-intelligence", "heart", "#e11d48"], ["ext:depressiya", "cloud-rain", "#2563eb"], ["ext:trevoga", "activity", "#0891b2"]]], ["money", [["money-mindset", "wallet", "#059669"], ["entrepreneur-potential", "rocket", "#db2777"], ["decision-style", "git-branch", "#4f46e5"], ["manager-roles-paei", "briefcase", "#4338ca"]]], ["person", [["strengths", "sparkles", "#7c3aed"], ["behavior-style", "users", "#9333ea"], ["big-five", "layers", "#1d4ed8"], ["personality-types", "compass", "#c2410c"], ["logic-iq", "brain", "#0d9488"]]], ["career", [["career-interests", "map", "#15803d"], ["career-values", "gem", "#be123c"], ["work-motivation", "flame", "#dc2626"]]], ["team", [["leadership-style", "crown", "#d97706"], ["conflict-style", "swords", "#b45309"], ["team-roles", "puzzle", "#0369a1"]]], ["hire", [["hire-sales-manager", "handshake", "#334155"], ["hire-administrator", "clipboard", "#334155"], ["hire-customer-service", "smile", "#334155"], ["hire-logic-numbers", "calculator", "#334155"], ["hire-reliability", "shield-check", "#334155"], ["hire-team-lead", "user-check", "#334155"]]]];
   async function tests() {
-    const [d, inv] = await Promise.all([api("/v1/tests"), api("/v1/tests/invites").catch(() => ({ items: [] }))]);
+    const [d, inv, mine] = await Promise.all([api("/v1/tests"), api("/v1/tests/invites").catch(() => ({ items: [] })), api("/v1/me/test-results").catch(() => ({ items: [] }))]);
+    // «Мои результаты» (06.12): every saved result, newest first; a tap opens it the same way as right after the test.
+    const myRes = (mine.items || []).filter(r => r && r.test && r.test.slug).slice(0, 12);
+    const myBox = myRes.length ? '<section class="empty-panel my-results" aria-labelledby="my-res-title"><h2 id="my-res-title">' + esc(t("tests.myResults")) + '</h2><p class="muted">' + esc(t("tests.myResultsText")) + "</p>" +
+      myRes.map((r, i) => '<div class="list-row"><div><strong>' + esc(tx(r.test.title)) + "</strong><small>" + esc(date(r.created_at)) + (r.overall != null ? " · " + r.overall + "%" : "") + '</small></div><button type="button" class="outline-button" data-my-res="' + i + '">' + esc(t("tests.openResult")) + "</button></div>").join("") + "</section>" : "";
     const card = x => '<article class="invoice-card test-card"><div class="invoice-top"><div><span class="pill">' + esc(t("tests.meta", { n: x.item_count, minutes: x.minutes })) + "</span><h3>" + esc(tx(x.title)) + "</h3></div></div><p>" + esc(tx(x.description)) + "</p>" +
       (x.last ? '<p class="demo-note">' + esc(t("tests.lastAt", { date: date(x.last.created_at) })) + (x.last.overall != null ? " · " + x.last.overall + "%" : "") + "</p>" : "") +
       '<div class="receipt-actions"><button type="button" class="' + (x.audience === "hiring" ? "outline-button" : "primary-button") + '" data-test="' + esc(x.slug) + '">' + esc(t(x.audience === "hiring" ? "tests.tryYourself" : x.last ? "tests.retake" : "tests.start")) + "</button>" +
@@ -5224,10 +5366,11 @@
     const ts = bySlug.strengths;
     const hero = ts ? '<article class="talent-hero"><p class="eyebrow">' + esc(t("talent.eyebrow")) + "</p><h2>" + esc(t("testShort.strengths")) + '</h2><p class="talent-tag">' + esc(t("talent.tagline")) + "</p><p>" + esc(t("talent.heroText", { items: ts.item_count, minutes: ts.minutes, price: money(PRICES.talent.price), old: money(PRICES.talent.old) })) + "</p>" +
       '<div class="receipt-actions"><button type="button" class="primary-button" data-test="strengths">' + esc(t(ts.last ? "tests.retake" : "talent.cta")) + "</button></div></article>" : "";
-    content.innerHTML = hero + '<div class="tgroups">' + groups + '</div><div id="hire-card"></div><div id="invite-box"></div>' +
+    content.innerHTML = myBox + hero + '<div class="tgroups">' + groups + '</div><div id="hire-card"></div><div id="invite-box"></div>' +
       (inv.items.length ? panel(t("tests.invitesTitle"), t("tests.invitesText"), inv.items.map(invRow).join("")) : "");
     const wireTest = root => root.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { testSlug = b.dataset.test; testResult = null; render("test"); }));
     wireTest(content);
+    content.querySelectorAll("[data-my-res]").forEach(b => b.addEventListener("click", () => { const r = myRes[Number(b.dataset.myRes)]; testSlug = r.test.slug; testResult = r; render("test"); }));
     content.querySelectorAll("[data-hire]").forEach(b => b.addEventListener("click", () => {
       const box = document.querySelector("#hire-card"); box.innerHTML = card(bySlug[b.dataset.hire]); wireTest(box); wireInvite(box); box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }));
@@ -5394,15 +5537,45 @@
       panel(t("settings.look"), t("settings.lookText"), '<div class="theme-row">' + Object.keys(PALETTES).map(id => themeOpt(id, [PALETTES[id][1], PALETTES[id][1], PAL_SW[id]])).join("") + "</div>") +
       (canSpeak() ? panel(t("voice.title"), t("voice.text"), '<div id="voice-box" class="loading-panel">' + esc(t("common.loading")) + "</div>") : "") +
       panel(t("settings.subscription"), "", '<div class="sub-box' + (warn ? " warn" : "") + '"><strong>' + esc(subText) + "</strong>" + (m && m.days_left != null && m.active ? '<div class="learn-progress" aria-hidden="true"><span style="width:' + Math.max(3, Math.min(100, Math.round(m.days_left / 365 * 100))) + '%"></span></div>' : "") + '</div><div class="receipt-actions"><button type="button" class="primary-button" data-view="membership">' + esc(t(warn || (m && !m.active) ? "settings.renew" : "settings.invoices")) + "</button></div>") +
-      panel(t("settings.notifications"), "", '<label class="consent-field"><input type="checkbox" id="set-nudge"' + (nud.enabled ? " checked" : "") + "> <span>" + esc(t("nudge.settingsLabel")) + '</span></label><div class="receipt-actions"><button type="button" class="outline-button" data-view="profile">' + esc(t("settings.whatsapp")) + "</button></div>") +
+      panel(t("settings.notifications"), "", '<label class="consent-field"><input type="checkbox" id="set-nudge"' + (nud.enabled ? " checked" : "") + "> <span>" + esc(t("nudge.settingsLabel")) + '</span></label><div id="push-toggle"></div><div class="receipt-actions"><button type="button" class="outline-button" data-view="profile">' + esc(t("settings.whatsapp")) + "</button></div>") +
       panel(t("settings.account"), t("settings.remembered"), '<div class="receipt-actions"><button type="button" class="outline-button" data-view="profile">' + esc(t("settings.profile")) + '</button><button type="button" class="outline-button" id="logout-all">' + esc(t("settings.logoutAll")) + "</button>" +
         (privacyPolicyUrl ? '<a class="outline-button" href="' + esc(safeUrl(privacyPolicyUrl)) + '" target="_blank" rel="noopener noreferrer">' + esc(t("consent.link")) + "</a>" : "") + "</div>");
     voiceSettings();
+    pushToggle();
     document.querySelector("#logout-all")?.addEventListener("click", () => { if (confirm(t("settings.logoutAllConfirm"))) logout(true); });
     content.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => { store.set(THEME_KEY, b.dataset.setTheme); applyTheme(b.dataset.setTheme); settings(); }));
     content.querySelectorAll("[data-set-accent]").forEach(b => b.addEventListener("click", () => { store.set("friends.accent", b.dataset.setAccent); applyTheme(themeChoice()); settings(); }));
     document.querySelector("#set-nudge").addEventListener("change", async e => {
       try { await api("/v1/me/nudge/settings", { method: "PUT", body: JSON.stringify({ enabled: e.target.checked }) }); status(t("biz.saved")); } catch (x) { status(x.message, true); }
+    });
+  }
+
+  /** Push on/off in Settings (06.12): turning it off removes the subscription on the server and on the phone. */
+  async function pushToggle() {
+    const box = document.querySelector("#push-toggle");
+    if (!box) return;
+    const st = await pushState();
+    if (st === "none") return;
+    if (st === "install" || st === "denied") { box.innerHTML = '<p class="muted">' + esc(t(st === "install" ? "push.install" : "push.denied")) + "</p>"; return; }
+    box.innerHTML = '<label class="consent-field"><input type="checkbox" id="set-push"' + (st === "on" ? " checked" : "") + "> <span>" + esc(t("push.toggle")) + "</span></label>";
+    box.querySelector("#set-push").addEventListener("change", async e => {
+      const on = e.target.checked;
+      e.target.disabled = true;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if (on) {
+          if ((await Notification.requestPermission()) !== "granted") { e.target.checked = false; status(t("push.denied"), true); return; }
+          const { key } = await api("/v1/push/key");
+          const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+          await api("/v1/push/subscribe", { method: "POST", body: JSON.stringify(sub.toJSON()) });
+          status(t("push.done"));
+        } else {
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) { await api("/v1/push/unsubscribe", { method: "POST", body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => undefined); await sub.unsubscribe().catch(() => undefined); }
+          status(t("push.offDone"));
+        }
+      } catch (x) { e.target.checked = !on; status(x.message, true); }
+      finally { e.target.disabled = false; }
     });
   }
 

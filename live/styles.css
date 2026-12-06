@@ -1290,3 +1290,18 @@ body.fb-open{overflow:hidden}
 .consult-box h3{margin:0 0 6px}
 .consult-box .price-box{margin:10px 0}
 .lesson-list .prof-upsell{list-style:none;margin:6px 0 10px}
+/* 06.12 «Всё, что есть в Friends»: every section as a tile; lock = the «Доступ» sheet */
+.feat-all{margin:14px 0 18px}.feat-all h2{margin:0 0 4px;font-size:20px}.feat-all>p{margin:0 0 8px}
+.feat-all h3{margin:14px 0 8px;font-size:15px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.feat-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 10px;min-height:96px;border-radius:14px;border:1px solid var(--fb-line,rgba(127,127,150,.25));background:var(--fb-card,rgba(58,160,255,.08));color:var(--fb-text,inherit);text-align:left;cursor:pointer;font:inherit}
+.feat-tile b{font-size:13px;line-height:1.2;font-weight:700;overflow-wrap:break-word;hyphens:auto}.feat-tile small{font-size:11px;opacity:.75;line-height:1.2}
+.feat-ic{color:var(--fb-blue,#3aa0ff);display:inline-flex}.feat-ic svg{width:22px;height:22px}
+.feat-lock{position:absolute;top:8px;right:8px;display:inline-flex;color:var(--muted,#8a8f98)}.feat-lock svg{width:15px;height:15px}
+.feat-tile.locked small{color:var(--fb-blue,#1468d8);opacity:1}
+@media(min-width:900px){.feat-grid{grid-template-columns:repeat(6,1fr)}}
+.access-sheet h4{margin:12px 0 6px}.access-list{margin:0 0 6px;padding-left:20px;line-height:1.45}.access-list li{margin:3px 0}
+.access-only{font-weight:700}.access-sheet .access-alt{margin:10px 0 0;font-weight:700}.access-sheet .access-manual{font-size:13px}
+.auth-overlay:has(.access-sheet){padding-top:max(16px,env(safe-area-inset-top))}
+.my-results .list-row{align-items:center}
+.past-events .receipt-actions{margin-top:6px}

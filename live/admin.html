@@ -16,7 +16,7 @@
   <title>Friends Admin</title>
   <script>/* In-app browsers (Instagram, Threads) and some private modes block storage: an in-memory copy keeps the app from stopping on the loading screen. */(function(){function mem(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}}["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n];s.setItem("friends.t","1");s.removeItem("friends.t")}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true,writable:true})}catch(_){}}})})();</script>
   <script>try{var t=localStorage.getItem("friends.theme"),a=localStorage.getItem("friends.accent"),r=document.documentElement;r.dataset.theme=t==="light"?"light":"dark";if(t==="navy")r.dataset.palette="navy";if(a&&a!=="blue"&&["teal","violet","green"].indexOf(a)>=0)r.dataset.accent=a}catch(e){document.documentElement.dataset.theme="dark"}</script>
-  <link rel="stylesheet" href="./styles.css?v=202612061853">
+  <link rel="stylesheet" href="./styles.css?v=202612061900">
 </head>
 <body data-app="admin">
   <div class="app-shell">
@@ -24,7 +24,6 @@
       <a class="brand" href="#" data-view="admin-stats" data-i18n-aria-label="brand.home"><span class="brand-mark" aria-hidden="true">f</span><span>friends<span class="brand-dot">.</span></span></a>
       <p class="nav-label" data-i18n="nav.label"></p>
       <nav data-i18n-aria-label="nav.aria">
-        <button class="nav-item" data-view="admin-channels"><span aria-hidden="true" data-ic="trend"></span> <span data-i18n="nav.adminChannels"></span></button>
         <button class="nav-item active" data-view="admin-stats" data-primary><span aria-hidden="true" data-ic="business"></span> <span data-i18n="nav.adminStats"></span></button>
         <button class="nav-item" data-view="events-admin" data-primary><span aria-hidden="true" data-ic="calendar"></span> <span data-i18n="nav.eventsAdmin"></span></button>
         <button class="nav-item" data-view="admin" data-primary><span aria-hidden="true" data-ic="test"></span> <span data-i18n="nav.admin"></span></button>
@@ -68,9 +67,9 @@
     </main>
   </div>
   <dialog class="menu-sheet" id="menu-sheet" aria-labelledby="menu-sheet-title"></dialog>
-  <script src="./config.js?v=202612061853"></script>
-  <script src="./i18n.js?v=202612061853"></script>
-  <script src="./channels.js?v=202612061853"></script>
-  <script src="./client.js?v=202612061853"></script>
+  <script src="./config.js?v=202612061900"></script>
+  <script src="./i18n.js?v=202612061900"></script>
+  <script src="./channels.js?v=202612061900"></script>
+  <script src="./client.js?v=202612061900"></script>
   </body>
 </html>

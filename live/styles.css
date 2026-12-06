@@ -1359,3 +1359,30 @@ html[data-theme="dark"] .ch-card{background:var(--fb-card,#242526)}
 .ch-view .list-row small,.ch-view .pill,.ch-view .kpi-card p,.ch-view .kpi-card small,.ch-view .chip{font-size:13px}
 .ch-view .kpi-card strong{font-size:20px}
 .ch-person small{font-size:13px}
+/* The number on the first screen and the bottom sheet (06.12) */
+.lead-hero{max-width:620px;margin:16px auto 4px;padding:20px;border-radius:16px;background:var(--fb-card,#fff);border:1px solid var(--fb-line,#e6ebf3);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.lead-hero .eyebrow{margin:0 0 6px}
+.lead-hero h2{margin:0 0 14px;font:800 20px/1.3 var(--fb-font,Manrope,sans-serif)}
+.lead-form{display:grid;gap:8px}
+.lead-label{font-size:13px;font-weight:700}
+.lead-form .auth-input{min-height:56px}
+.lead-form .lead-go{width:100%;min-height:54px;font-size:16px;border-radius:12px;margin-top:4px}
+.lead-form .auth-error[hidden]{display:none}
+.lead-consent{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--fb-text-2,#6b7280)}
+.lead-opens{margin:0;font-weight:700;line-height:1.45}
+.lead-sheet-wrap{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
+.lead-sheet{position:relative;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:var(--fb-card,#fff);color:var(--fb-text,inherit);border:1px solid var(--fb-line,#e6ebf3);border-bottom:0;border-radius:18px 18px 0 0;padding:20px 18px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px;box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:leadUp .25s ease-out}
+.lead-sheet h3{margin:0;padding-right:40px;font:800 17px/1.35 var(--fb-font,Manrope,sans-serif)}
+.lead-x{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.lead-x .ic{width:22px;height:22px}
+.lead-wa{display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;border-radius:12px}
+@keyframes leadUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.lead-sheet{animation:none}}
+@media(max-width:700px){.lead-hero{margin:10px 0 4px;padding:16px}.lead-hero h2{font-size:18px}}
+.lead-bar{position:sticky;bottom:12px;z-index:20;display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:620px;margin:16px auto 0;padding:10px 10px 10px 14px;border-radius:14px;background:var(--fb-card,#fff);border:1px solid var(--fb-line,#e6ebf3);box-shadow:0 8px 26px rgba(0,0,0,.18);font-weight:700;font-size:14px;line-height:1.3}
+.lead-bar .primary-button{width:auto;flex:none;margin:0;min-height:44px;padding:10px 16px;border-radius:10px}
+@media(max-width:700px){.lead-bar{bottom:calc(82px + env(safe-area-inset-bottom))}}
+.gift-card{display:grid;gap:10px}.gift-card h3{margin:0;font:800 18px/1.35 var(--fb-font,Manrope,sans-serif)}.gift-card .eyebrow{margin:0}
+.gift-cta{margin-top:16px}.guest-back{margin:0 0 8px;min-height:44px}
+.verify-banner{margin-bottom:14px}
+.lead-bar.off{visibility:hidden;opacity:0}.lead-bar{transition:opacity .2s}

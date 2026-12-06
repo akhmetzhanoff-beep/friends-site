@@ -166,7 +166,7 @@
   });
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // Monochrome line icons (inherit the text colour) instead of colour emoji.
-  const ICON_PATHS = { heart: "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z", flag: "M5 21V4m0 0h11l-2 4 2 4H5",
+  const ICON_PATHS = { "lead-x": "M6 6l12 12M18 6L6 18", heart: "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z", flag: "M5 21V4m0 0h11l-2 4 2 4H5",
     home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
     business: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
     qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",
@@ -277,6 +277,12 @@
   document.addEventListener("click", e => {
     const vb = e.target.closest && e.target.closest("[data-viewas]");
     if (vb) { setViewAs(vb.dataset.viewas || null); return; }
+    const payA = e.target.closest && e.target.closest("a.learn-pay, a.pay-btn, a[data-pw-go]");
+    if (payA && mustVerify()) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      needVerify("pay").then(ok => { if (ok) payA.click(); });
+      return;
+    }
     const lp = e.target.closest && e.target.closest("a.learn-pay");
     if (lp) { trackSend({ view: "pay-click-learn", hit: true }); atrack("click", "pay-learn"); payNote(t("price.note", { item: lp.dataset.item || "" }), "friends.payNoteLearn");
       if (lp.dataset.trackBuy && token()) api("/v1/learn/products/" + encodeURIComponent(lp.dataset.trackBuy) + "/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {});
@@ -487,6 +493,15 @@
     return '<section class="feat-all" aria-labelledby="feat-title"><h2 id="feat-title">' + esc(t("feat.title")) + '</h2><p class="muted">' + esc(t("feat.text")) + "</p>" +
       FEATURES.map(([g, list]) => "<h3>" + esc(t("feat.g." + g)) + '</h3><div class="feat-grid">' + list.map(tile).join("") + "</div>").join("") + "</section>";
   }
+  /** A guest taps a tile: a preview opens (test, profession route, the library on this screen) or the section's description; no number asked here. */
+  function guestFeat(f) {
+    const g = f.go;
+    atrack("click", "feat-" + f.k);
+    if (g.test) { testSlug = g.test; testResult = null; render("test"); return; }
+    if (g.prof) { profPreview(g.prof); return; }
+    if (["learn", "books", "reads", "professions", "templates", "tests"].includes(g.view) && document.querySelector(".guest-lib")) { document.querySelector(".guest-lib").scrollIntoView({ behavior: "smooth" }); return; }
+    accessSheet(f);
+  }
   /** Opens a section for a signed-in person; for a guest it remembers the section and asks for the phone (as before). */
   function featGo(f) {
     const g = f.go;
@@ -495,7 +510,7 @@
       else if (g.test) pendingQuiz = g.test;
       else pendingView = g.call ? "overview" : g.view;
       atrack("click", "feat-" + f.k);
-      login();
+      login({ what: t("feat." + f.k + ".name") });
       return;
     }
     atrack("click", "feat-" + f.k);
@@ -537,7 +552,7 @@
       (perks ? '<h4>' + esc(t("access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
       (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + '</p><p class="access-alt">' + esc(t("access.allAlt")) + "</p>" + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
       residentBox() +
-      '<div class="auth-actions auth-actions-col">' + (paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
+      '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="primary-button" data-acc-try>' + esc(t("gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
       '<button type="button" class="text-button" data-acc-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-acc-x]").addEventListener("click", dlg.close);
     dlg.q("[data-acc-try]")?.addEventListener("click", () => { dlg.close(); featGo(f); });
@@ -550,6 +565,7 @@
     e.preventDefault();
     const f = featByKey(b.dataset.feat);
     if (!f) return;
+    if (!token()) return guestFeat(f);
     if (featLocked(f)) accessSheet(f); else featGo(f);
   });
   const digitsOf = v => String(v).replace(/\D/g, "");
@@ -570,29 +586,36 @@
   const isKzPhone = v => /^\+7[67]\d{9}$/.test(v); // Kazakhstan: +7 6xx / +7 7xx; other +7 numbers are Russia
   const RESEND_S = 60;
   const phoneValue = v => { let d = digitsOf(v); if (d[0] === "8" && d.length === 11) d = "7" + d.slice(1); return "+" + d; };
-  function askPhone(ch, quick) {
+  const phoneOk = v => /^\+[1-9]\d{7,14}$/.test(v) && !(v.startsWith("+7") && v.length !== 12);
+  /** The +7 mask on a phone input. The prefix is only a default: erase the 7 to type another country code (for example +375). */
+  function phoneInput(input, onInput) {
+    input.addEventListener("input", () => {
+      let raw = input.value; const k = raw.lastIndexOf("+");
+      // a full number typed or pasted after the default prefix; digits typed in front of «+7» (caret at the start) are kept
+      if (k > 0) raw = digitsOf(raw.slice(k)) === "7" && digitsOf(raw.slice(0, k)) ? "+7" + raw.slice(0, k) : raw.slice(k);
+      const d = digitsOf(raw);
+      if (d.length === 12 && d[0] === "7" && (d[1] === "7" || d[1] === "8")) raw = "+" + d.slice(1); // "+7 " + pasted 8701... / 7701...
+      input.value = raw.trim() === "+" ? "+" : (maskPhone(raw) || "+7 ");
+      if (onInput) onInput();
+    });
+  }
+  function askPhone(ch, quick, what) {
     return new Promise(resolve => {
       const wa = !quick && !!(ch && ch.whatsapp);
-      const dlg = authDialog('<h3>' + esc(t(quick ? "auth.quickTitle" : "auth.phoneTitle")) + '</h3><p class="muted">' + esc(t(quick ? "auth.quickHint" : wa ? "auth.phoneHintWa" : "auth.phoneHint")) + '</p>' +
+      const dlg = authDialog('<h3>' + esc(t(quick ? "auth.quickTitle" : "auth.phoneTitle")) + '</h3>' + (quick && what ? '<p class="lead-opens">' + esc(t("lead.opens", { what })) + "</p>" : "") + '<p class="muted">' + esc(t(quick ? "auth.quickHint" : wa ? "auth.phoneHintWa" : "auth.phoneHint")) + '</p>' +
         '<input class="auth-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 000 00 00" value="+7 " aria-label="' + esc(t("auth.phoneTitle")) + '">' +
         '<p class="muted auth-other">' + esc(t("auth.phoneOther")) + '</p>' +
         (/iPhone|iPad/.test(navigator.userAgent || "") && !navigator.standalone && isIosSafari() ? '<p class="muted auth-other">' + esc(t("auth.iosFirst")) + '</p>' : "") +
-        '<p class="auth-error" hidden></p><div class="auth-actions auth-actions-col">' +
+        '<p class="auth-error" hidden></p>' + (quick ? '<p class="lead-consent">' + esc(t("lead.consent")) + "</p>" : "") + '<div class="auth-actions auth-actions-col">' +
         // SMS first: most members have Kazakhstan numbers. WhatsApp is the second option (and the default abroad).
         '<button type="button" class="primary-button" data-ok>' + esc(t(quick ? "auth.enter" : wa ? "auth.viaSms" : "auth.sendCode")) + '</button>' +
         (wa ? '<button type="button" class="outline-button" data-wa>' + esc(t("auth.viaWhatsapp")) + '</button>' : "") +
         '<button type="button" class="text-button" data-x>' + esc(t("auth.cancel")) + "</button></div>");
       const input = dlg.q("input"), err = dlg.q(".auth-error");
-      // The prefix is only a default: erase the 7 to type another country code (for example +375).
-      input.addEventListener("input", () => {
-        let raw = input.value; const k = raw.lastIndexOf("+"); if (k > 0) raw = raw.slice(k); // a full number typed or pasted after the default prefix
-        const d = digitsOf(raw);
-        if (d.length === 12 && d[0] === "7" && (d[1] === "7" || d[1] === "8")) raw = "+" + d.slice(1); // "+7 " + pasted 8701... / 7701...
-        input.value = raw.trim() === "+" ? "+" : (maskPhone(raw) || "+7 "); err.hidden = true;
-      });
+      phoneInput(input, () => { err.hidden = true; });
       const done = v => { dlg.close(); resolve(v); };
       dlg.q("[data-x]").addEventListener("click", () => done(null));
-      const go = channel => { const v = phoneValue(input.value); if (!/^\+[1-9]\d{7,14}$/.test(v) || (v.startsWith("+7") && v.length !== 12)) { err.textContent = t("auth.phoneInvalid"); err.hidden = false; return; } done({ phone: v, channel: isKzPhone(v) ? "sms" : (wa ? "whatsapp" : channel) }); }; // Kazakhstan: SMS only (WhatsApp is not delivered there yet)
+      const go = channel => { const v = phoneValue(input.value); if (!phoneOk(v)) { err.textContent = t("auth.phoneInvalid"); err.hidden = false; return; } done({ phone: v, channel: isKzPhone(v) ? "sms" : (wa ? "whatsapp" : channel) }); }; // Kazakhstan: SMS only (WhatsApp is not delivered there yet)
       dlg.q("[data-ok]").addEventListener("click", () => go("sms"));
       dlg.q("[data-wa]")?.addEventListener("click", () => go("whatsapp"));
       input.addEventListener("keydown", e => { if (e.key === "Enter") go("sms"); });
@@ -645,6 +668,67 @@
   // Lazy registration (as 2GIS / Krisha / Duolingo): the phone goes into the base and the person is in at once.
   // The code comes later, only when they open residents, messages or deals (verify = true), or if the number
   // was already confirmed before (so nobody enters someone else's account by typing their number).
+  // ---------- Confirmed number for the valuable steps (founder, 06.12): quick entry opens the first look; the next module,
+  // the Mini-MBA, the AI academy, the free month, certificates and payments ask for the code once. If the code cannot be
+  // sent (provider down, no key), the person goes on and the failure is logged: nobody is blocked by a provider error.
+  const VERIFY_FAIL_KEY = "friends.verifyFail", VERIFY_SKIP_KEY = "friends.verifySkip";
+  var justQuick = false, verifySendFailed = false;
+  function tokenClaims() { try { const p = String(token() || "").split(".")[1]; return p ? JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "/"))) : null; } catch { return null; } }
+  const isUnverified = () => ownAuth && !!token() && APP !== "admin" && (tokenClaims() || {}).uv === true;
+  const verifyBypassed = () => { const v = Number(store.get(VERIFY_FAIL_KEY) || 0); return !!v && Date.now() - v < 864e5; };
+  const mustVerify = () => isUnverified() && !verifyBypassed();
+  /** Sends the code to the number from sign-up and checks it. True: confirmed, or the code could not be sent (go on, logged). */
+  async function runVerify(reason) {
+    verifySendFailed = false;
+    let ph = null;
+    try { ph = await ownLogin(true, store.get("friends.phone") || null, null, true); } catch (e) { verifySendFailed = true; }
+    if (ph) { atrack("signup", "verify-done"); trackFlush(); entCache = null; claimTrial().catch(() => undefined); return true; }
+    if (verifySendFailed) {
+      store.set(VERIFY_FAIL_KEY, String(Date.now()));
+      atrack("signup", "verify-fail-open"); trackFlush();
+      status(t("verify.failOpen"));
+      claimTrial().catch(() => undefined);
+      return true;
+    }
+    atrack("signup", "verify-cancel-" + reason);
+    return false;
+  }
+  /** Before a valuable step: resolves true when it may go on. */
+  async function needVerify(reason) {
+    if (!mustVerify()) return true;
+    atrack("signup", "verify-ask-" + reason);
+    const go = await new Promise(resolve => {
+      const dlg = authDialog("<h3>" + esc(t("verify.needTitle")) + '</h3><p class="muted">' + esc(t("verify.need")) + '</p><div class="auth-actions auth-actions-col"><button type="button" class="primary-button" data-ok>' + esc(t("verify.btn")) + '</button><button type="button" class="text-button" data-x>' + esc(t("auth.cancel")) + "</button></div>");
+      dlg.q("[data-ok]").addEventListener("click", () => { dlg.close(); resolve(true); });
+      dlg.q("[data-x]").addEventListener("click", () => { dlg.close(); resolve(false); });
+    });
+    return go ? runVerify(reason) : false;
+  }
+  /** Right after a quick sign-up: a gentle card (can be put off once); later a small banner on the home screen. */
+  function verifyNudge(fresh) {
+    if (!mustVerify() || APP !== "resident" || document.querySelector(".verify-card")) return;
+    const skipped = store.get(VERIFY_SKIP_KEY) === "1";
+    const go = async el => { if (await runVerify("nudge")) { el.remove(); render(active); } };
+    if (!skipped || fresh) {
+      // after the welcome card and any open dialog, never on top of them
+      if (document.querySelector(".auth-overlay, .wl-wrap, .lead-sheet-wrap")) { if ((verifyNudge.tries = (verifyNudge.tries || 0) + 1) < 120) setTimeout(() => verifyNudge(fresh), 1500); return; }
+      atrack("signup", "verify-nudge");
+      const wrap = document.createElement("div");
+      wrap.className = "lead-sheet-wrap verify-card";
+      wrap.innerHTML = '<div class="lead-sheet" role="dialog" aria-modal="false" aria-labelledby="verify-card-title"><h3 id="verify-card-title">' + esc(t("verify.keepTitle")) + '</h3><p class="muted">' + esc(t("verify.keepText")) + '</p><button type="button" class="primary-button lead-go" data-ok>' + esc(t("verify.btn")) + "</button>" +
+        (skipped ? "" : '<button type="button" class="text-button" data-x>' + esc(t("verify.later")) + "</button>") + "</div>";
+      document.body.appendChild(wrap);
+      wrap.querySelector("[data-ok]").addEventListener("click", () => go(wrap));
+      wrap.querySelector("[data-x]")?.addEventListener("click", () => { store.set(VERIFY_SKIP_KEY, "1"); atrack("signup", "verify-later"); wrap.remove(); });
+      return;
+    }
+    if (active !== "overview" || content.querySelector(".verify-banner")) return;
+    const b = document.createElement("div");
+    b.className = "card-cta verify-banner";
+    b.innerHTML = "<div><strong>" + esc(t("verify.keepTitle")) + "</strong><p>" + esc(t("verify.keepText")) + '</p></div><button type="button" class="primary-button">' + esc(t("verify.btn")) + "</button>";
+    content.prepend(b);
+    b.querySelector("button").addEventListener("click", () => go(b));
+  }
   let verifyOpen = false;
   async function askVerify() {
     if (verifyOpen || !ownAuth) return;
@@ -658,12 +742,14 @@
       if (go && await ownLogin(true)) location.reload();
     } finally { verifyOpen = false; }
   }
-  async function ownLogin(verify) {
+  /** pre: a number already typed in the field on the first screen (no dialog for it); what: the name of what opens after it. */
+  async function ownLogin(verify, pre, what, gate) {
     const ch = await ownChannels();
     let phone = null, channel = "sms", quick = !verify;
     for (;;) {
-      atrack("signup", "form-open");
-      const a = await askPhone(ch, quick);
+      // A known number being confirmed: the code goes to WhatsApp first where the server can send it there, SMS otherwise.
+      const a = pre ? { phone: pre, channel: verify && ch.whatsapp ? "whatsapp" : "sms" } : (atrack("signup", "form-open"), await askPhone(ch, quick, what));
+      pre = null;
       if (!a) { atrack("signup", "form-cancel"); return null; }
       atrack("signup", "form-submit");
       phone = a.phone; channel = a.channel;
@@ -671,7 +757,7 @@
       if (quick) {
         try {
           storeSession(await ownPost("/v1/auth/phone/quick", { phone }));
-          atrack("signup", "done"); trackFlush();
+          atrack("signup", "done"); trackFlush(); justQuick = true;
           // Right after the first entry: show how to put Friends on the home screen (owner, 04.12: people must get the app).
           if (!isInstalled() && isIos()) setTimeout(showIosInstall, 1500);
           return phone;
@@ -680,6 +766,13 @@
       }
       try { const d = await ownPost("/v1/auth/sms/request", { phone, channel }); if (d && d.channel) channel = d.channel; break; }
       catch (e) {
+        // Confirmation of a valuable step: try the other channel once, then let the person go on (never locked out by a provider).
+        if (gate && e.code !== "sms_retry_later") {
+          const other = channel === "whatsapp" ? "sms" : ch.whatsapp ? "whatsapp" : null;
+          if (other) { try { const d = await ownPost("/v1/auth/sms/request", { phone, channel: other }); channel = (d && d.channel) || other; break; } catch (_) { /* both failed */ } }
+          verifySendFailed = true;
+          return null;
+        }
         if (channel === "whatsapp" && e.code === "wa_failed") { status(e.message, true); continue; }
         // a code was already sent less than a minute ago: go straight to entering it
         if (e.code === "sms_retry_later") { status(e.message); break; }
@@ -733,14 +826,23 @@
     if (pendingCourse && APP !== "admin") { learnCourse = pendingCourse; pendingCourse = null; active = "course"; }
     if (pendingQuiz && APP !== "admin") { testSlug = pendingQuiz; testResult = null; pendingQuiz = null; active = "test"; }
     if (pendingView && APP !== "admin") { active = pendingView; pendingView = null; }
+    if (pendingAnswers && APP !== "admin") {
+      testSlug = pendingAnswers.slug;
+      try { testResult = await api("/v1/tests/" + encodeURIComponent(testSlug) + "/submit", { method: "POST", body: JSON.stringify({ answers: pendingAnswers.answers, locale: I18N.getLocale() }) }); } catch { testResult = null; }
+      pendingAnswers = null; active = "test";
+    }
     await render(active);
     applyWatermark();
 
     showTrialNotice();
+    const fresh = justQuick; justQuick = false;
+    setTimeout(() => verifyNudge(fresh), fresh ? 1200 : 600);
     await runClockLink();
   }
 
-  async function login() {
+  /** o.phone: the number from the field on the first screen; o.what: what opens after the number (shown in the dialog). */
+  async function login(o) {
+    const opt = o && typeof o === "object" && !(o instanceof Event) ? o : {};
     try {
       let normalized = "";
       if (!ownAuth) {
@@ -750,7 +852,7 @@
         if (!/^\+[1-9]\d{7,14}$/.test(normalized)) { status(t("auth.phoneInvalid"), true); return; }
       }
       if (ownAuth) {
-        const ph = await ownLogin();
+        const ph = await ownLogin(false, opt.phone, opt.what);
         if (!ph) return;
         user = await api("/v1/auth/me");
       } else {
@@ -807,6 +909,8 @@
   }
 
   async function api(path, options = {}, retry = true) {
+    // A guest reads previews from the public endpoints (course page, its first lesson, test questions).
+    if (!token() && (!options.method || options.method === "GET")) path = path.replace(/^\/v1\/learn\/(courses|lessons)\/([\w-]+)$/, "/v1/public/learn/$1/$2").replace(/^\/v1\/tests\/([a-z0-9-]+)$/, "/v1/public/tests/$1");
     const h = new Headers(options.headers || {});
     if (token()) h.set("authorization", "Bearer " + token());
     if (options.body && !(options.body instanceof FormData) && !h.has("content-type")) h.set("content-type", "application/json");
@@ -1147,6 +1251,7 @@
   }
   async function claimTrial() {
     if (APP === "admin" || store.get(TRIAL_KEY)) return;
+    if (mustVerify()) return; // the free month starts once the number is confirmed (or the code could not be sent)
     const inv = readInvite() || {};
     try {
       const r = await api("/v1/me/trial", { method: "POST", body: JSON.stringify({ ref: inv.ref || null, utm_source: inv.utm_source || null, utm_medium: inv.utm_medium || null, utm_campaign: inv.utm_campaign || null }) });
@@ -1159,14 +1264,175 @@
     authBar();
     setHeading("overview");
     setTimeout(() => { expertInviteBanner(); inviteBanner(); }, 0);
-    content.innerHTML = '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
+    content.innerHTML = (featAccess = null, featTiles()) + leadHero() + '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
       '</p><div class="login-actions"><button class="primary-button" id="login-main">' + esc(t("login.sms")) + '</button>' +
-      '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + (featAccess = null, featTiles()) + installCard();
-    document.querySelector("#login-main").addEventListener("click", () => { atrack("click", "reg-open"); login(); });
+      '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard() + leadBar();
+    document.querySelector("#login-main").addEventListener("click", () => { atrack("click", "reg-open"); login({ what: t("lead.whatAll") }); });
     atrack("view", "guest");
+    bindLeadForm(content.querySelector(".lead-hero"), "hero");
+    // the bar hides while the offer with the field is on the screen
+    const bar = content.querySelector(".lead-bar"), heroEl = content.querySelector(".lead-hero");
+    if (bar && heroEl && "IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(x => bar.classList.toggle("off", x.isIntersecting))).observe(heroEl);
+    content.querySelector(".lead-bar-go")?.addEventListener("click", () => { atrack("click", "lead-bar"); const i = content.querySelector(".lead-hero .lead-input"); i?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => i?.focus(), 350); });
+    leadSheetArm();
     showcase();
     return libraryPreview();
   }
+  // ---------- The number on the first screen (owner, 06.12: of 18 devices only 5 registered, most left the first screen) ----------
+  // One field with the +7 mask and the free offer as the reason. The number goes through the same quick sign-up as the
+  // dialog (no SMS), so the link source (s / utm_source / ref) is recorded as before. A small bottom sheet asks once per
+  // device after ~25 s on the first screen or when the person leaves the tab.
+  const LEAD_SHEET_KEY = "friends.leadSheet", LEAD_SHEET_MS = 25000;
+  const leadWaUrl = () => "https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("lead.waMsg"));
+  function leadFormHtml(src) {
+    const id = "lead-phone-" + src;
+    return '<form class="lead-form" novalidate data-lead="' + src + '"><label class="lead-label" for="' + id + '">' + esc(t("lead.label")) + "</label>" +
+      '<input class="auth-input lead-input" id="' + id + '" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 000 00 00" value="+7 ">' +
+      '<p class="auth-error" hidden></p><button type="submit" class="primary-button lead-go">' + esc(t("lead.btn")) + "</button>" +
+      '<p class="lead-consent">' + esc(t("lead.consent")) + "</p></form>";
+  }
+  // Only real Kazakhstan mobile numbers on these fields: operator codes, no 7777777777 / 1234567 (coordinator, 06.12).
+  const KZ_MOBILE = ["700", "701", "702", "705", "706", "707", "708", "747", "771", "775", "776", "777", "778"];
+  function leadPhoneOk(v) {
+    const m = /^\+7(\d{10})$/.exec(v);
+    if (!m || !KZ_MOBILE.includes(m[1].slice(0, 3))) return false;
+    const d = m[1];
+    if (/^(\d)\1+$/.test(d) || /^(\d)\1+$/.test(d.slice(3))) return false;
+    // seven or more digits in a row going up or down by one (1234567, 9876543)
+    let up = 1, down = 1;
+    for (let i = 1; i < d.length; i++) {
+      up = +d[i] === +d[i - 1] + 1 ? up + 1 : 1;
+      down = +d[i] === +d[i - 1] - 1 ? down + 1 : 1;
+      if (up >= 7 || down >= 7) return false;
+    }
+    return true;
+  }
+  function leadHero() {
+    return '<section class="lead-hero" id="lead-hero" aria-labelledby="lead-title"><p class="eyebrow">' + esc(t("lead.eyebrow")) + '</p><h2 id="lead-title">' + esc(t("lead.title")) + "</h2>" + leadFormHtml("hero") + "</section>";
+  }
+  /** A small sticky bar at the bottom of the first screen: never covers the content, one tap goes to the number field. */
+  const leadBar = () => '<div class="lead-bar"><span>' + esc(t("lead.barText")) + '</span><button type="button" class="primary-button lead-bar-go">' + esc(t("lead.barBtn")) + "</button></div>";
+  /** Wires the mask and the submit of one lead form; before() runs once the number is valid (the sheet closes itself). */
+  function bindLeadForm(root, src, before, what) {
+    const form = root && root.querySelector(".lead-form");
+    if (!form) return;
+    const input = form.querySelector("input"), err = form.querySelector(".auth-error");
+    phoneInput(input, () => { err.hidden = true; });
+    let opened = false;
+    input.addEventListener("focus", () => {
+      if (!opened) { opened = true; atrack("signup", "form-open"); }
+      // the caret goes after «+7 », so the digits are typed after the prefix
+      const end = () => { try { const n = input.value.length; input.setSelectionRange(n, n); } catch { /* not a text field */ } };
+      end(); setTimeout(end, 0);
+    });
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = phoneValue(input.value);
+      if (!leadPhoneOk(v)) { err.textContent = t("lead.phoneCheck"); err.hidden = false; atrack("signup", "lead-invalid"); input.focus(); return; }
+      atrack("signup", src + "-submit");
+      leadSheetDone();
+      if (before) before();
+      login({ phone: v, what: what || t("lead.whatAll") });
+    });
+  }
+  let leadTimer = null, leadArmed = false;
+  const leadSheetSeen = () => { try { return localStorage.getItem(LEAD_SHEET_KEY) === "1"; } catch { return true; } };
+  function leadSheetDone() { clearTimeout(leadTimer); try { localStorage.setItem(LEAD_SHEET_KEY, "1"); } catch { /* storage off */ } }
+  /** The sheet may show only to a guest on the first screen, with no other dialog open and not while typing the number. */
+  function leadSheetCan() {
+    return APP === "resident" && !token() && !leadSheetSeen() && !!document.querySelector(".lead-hero") && !document.querySelector(".auth-overlay, .lead-sheet") &&
+      !document.body.classList.contains("candidate-mode") && !(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("lead-input"));
+  }
+  function leadSheetArm() {
+    clearTimeout(leadTimer);
+    if (APP !== "resident" || leadSheetSeen()) return;
+    const ms = Number(window.FRIENDS_LEAD_SHEET_MS) || LEAD_SHEET_MS;
+    leadTimer = setTimeout(() => leadSheet("timer"), ms);
+    if (leadArmed) return;
+    leadArmed = true;
+    // Leaving: switching to another tab or app (shown when they come back), or the pointer leaving the top of the window.
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leadSheet("leave"); });
+    addEventListener("pagehide", () => leadSheet("leave"));
+    document.addEventListener("mouseout", e => { if (!e.relatedTarget && e.clientY <= 0) leadSheet("leave"); });
+  }
+  function leadSheet(why) {
+    if (!leadSheetCan()) return;
+    leadSheetDone();
+    atrack("signup", "sheet-shown");
+    if (why === "leave") trackFlush();
+    const wrap = document.createElement("div");
+    wrap.className = "lead-sheet-wrap";
+    wrap.innerHTML = '<div class="lead-sheet" role="dialog" aria-modal="false" aria-labelledby="lead-sheet-title"><button type="button" class="lead-x" aria-label="' + esc(t("lead.close")) + '">' + ic("lead-x") + "</button>" +
+      '<h3 id="lead-sheet-title">' + esc(t("lead.sheetTitle")) + "</h3>" + leadFormHtml("sheet") +
+      '<a class="outline-button lead-wa" target="_blank" rel="noopener noreferrer" href="' + esc(leadWaUrl()) + '">' + esc(t("lead.waBtn")) + "</a></div>";
+    document.body.appendChild(wrap);
+    const close = () => wrap.remove();
+    wrap.querySelector(".lead-x").addEventListener("click", () => { atrack("signup", "sheet-close"); close(); });
+    wrap.addEventListener("click", e => { if (e.target === wrap) { atrack("signup", "sheet-close"); close(); } });
+    wrap.querySelector(".lead-wa").addEventListener("click", () => { atrack("click", "sheet-wa"); trackFlush(); });
+    bindLeadForm(wrap, "sheet", close);
+  }
+  // ---------- Guest preview (owner, 06.12): everything is visible without a number; the gift offer comes at the end of a preview ----------
+  /** «Register and get for free: <what>» with the phone field. pending() remembers what to open right after the number. */
+  function giftOffer(what, pending) {
+    if (document.querySelector(".gift-card")) return;
+    atrack("signup", "gift-shown");
+    const dlg = authDialog('<div class="gift-card"><p class="eyebrow">' + esc(t("gift.eyebrow")) + "</p><h3>" + esc(t("gift.title", { what })) + "</h3>" + leadFormHtml("gift") +
+      '<button type="button" class="text-button" data-x>' + esc(t("gift.later")) + "</button></div>");
+    dlg.q("[data-x]").addEventListener("click", () => { atrack("signup", "gift-close"); dlg.close(); });
+    bindLeadForm(dlg.root, "gift", () => { if (pending) pending(); dlg.close(); }, what);
+    setTimeout(() => dlg.q(".lead-input")?.focus(), 60);
+  }
+  /** A guest preview screen: course, lesson or test, read from the public endpoints. */
+  async function guestPreview(view) {
+    authBar();
+    setHeading(view === "lesson" ? "course" : view);
+    status("");
+    clearTimeout(leadTimer);
+    document.querySelector(".lead-sheet-wrap")?.remove();
+    content.innerHTML = '<div class="loading-panel">' + esc(t("common.loading")) + "</div>";
+    atrack("view", "preview-" + view);
+    try {
+      await RENDERERS[view]();
+      content.insertAdjacentHTML("afterbegin", '<button type="button" class="text-button guest-back">' + esc(t("gift.back")) + "</button>");
+      content.querySelector(".guest-back").addEventListener("click", () => { learnCourse = null; learnLesson = null; testSlug = null; guestProf = null; render("overview"); });
+      window.scrollTo(0, 0);
+    } catch (e) {
+      if (e.code === "signup_required") { giftFor(); return; }
+      await signedOut();
+      status(e.message, true);
+    }
+  }
+  const isGuestPreview = view => !token() && APP === "resident" && ((view === "course" && !!learnCourse) || (view === "lesson" && !!learnLesson) || (view === "test" && !!testSlug));
+  const courseGift = title => /^mini-mba/.test(String(learnCourse || "")) ? t("gift.mba") : t(/^book-/.test(String(learnCourse || "")) ? "gift.book" : "gift.course", { title });
+  /** The gift at the end of a course preview: after the number the same course opens. */
+  var guestProf = null; // { id, what }: the guest came to this course from a profession route (Mini-MBA and others)
+  function giftFor(title) {
+    const slug = learnCourse, gp = guestProf;
+    if (gp) { giftOffer(gp.what, () => { profOpen = gp.id; pendingView = "professions"; }); return; }
+    giftOffer(courseGift(title || t("lead.whatCourse")), () => { pendingCourse = slug; });
+  }
+  /** Profession route (Mini-MBA and others) for a guest, from professions.json: modules are visible, the first one opens as a preview. */
+  async function profPreview(id) {
+    const p = await featProf(id);
+    if (!p) { login({ what: t("lead.whatProf") }); return; }
+    const L = x => (x && (x[I18N.getLocale()] || x.ru)) || "";
+    const mods = Array.isArray(p.modules) ? p.modules : [];
+    const free = (p.offer && p.offer.free_modules) || 1;
+    const what = id === "entrepreneur" ? t("gift.mba") : t("gift.prof", { title: L(p.title) });
+    authBar(); setHeading("professions"); status(""); clearTimeout(leadTimer);
+    atrack("view", "preview-prof");
+    content.innerHTML = '<button type="button" class="text-button guest-back">' + esc(t("gift.back")) + "</button>" +
+      panel(L(p.title), L(p.desc), '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + mods.map((m, mi) => {
+        const slug = (m.courses || [])[0], open = mi === 0 && slug;
+        return '<li class="lesson-row' + (open ? "" : " locked") + '"><button type="button" class="lesson-link" ' + (open ? 'data-pv-course="' + esc(slug) + '"' : "data-pv-gift") + '><span class="lesson-num" aria-hidden="true">' + (open ? mi + 1 : ic("lock")) + "</span><span><strong>" + esc(L(m.title) || t("prof.modTest", { n: mi + 1 })) + "</strong><small>" + esc(open ? t("gift.previewFree") : mi < free ? t("gift.afterNumber") : t("prof.payLocked")) + "</small></span></button></li>";
+      }).join("") + "</ol>" + '<div class="card-cta gift-cta"><div><strong>' + esc(t("gift.title", { what })) + '</strong></div><button type="button" class="primary-button" data-pv-gift>' + esc(t("gift.cta")) + "</button></div>");
+    content.querySelector(".guest-back").addEventListener("click", () => { guestProf = null; render("overview"); });
+    content.querySelectorAll("[data-pv-course]").forEach(b => b.addEventListener("click", () => { guestProf = { id, what }; learnCourse = b.dataset.pvCourse; learnLesson = null; render("course"); }));
+    content.querySelectorAll("[data-pv-gift]").forEach(b => b.addEventListener("click", () => giftOffer(what, () => { profOpen = id; pendingView = "professions"; })));
+    window.scrollTo(0, 0);
+  }
+  var pendingAnswers = null; // a guest's test answers: the result is computed right after the number
   // Guests see the library before signing in (owner, 05.12): covers are tappable, a tap asks for the phone and opens that book right after.
   var pendingQuiz = null; // var: set in boot() before this line runs
   var pendingCourse = null; // var: afterSignIn may run before this line during start-up
@@ -1185,7 +1451,7 @@
     const L = o => (o && (o[lang] || o.ru)) || "";
     const pick = (arr, n) => arr.slice().sort(() => Math.random() - 0.5).slice(0, n);
     const card = ([slug, src]) => '<button type="button" class="guest-lib-card" aria-label="' + esc(t("guestLib.open")) + '" data-guest-course="' + esc(slug) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>';
-    const prof = p => '<button type="button" class="guest-lib-card" aria-label="' + esc(L(p.title)) + '" data-guest-view="professions"><img src="covers-prof/' + esc(p.id) + '.jpg" alt="" loading="lazy" decoding="async"></button>';
+    const prof = p => '<button type="button" class="guest-lib-card" aria-label="' + esc(L(p.title)) + '" data-guest-prof="' + esc(p.id) + '"><img src="covers-prof/' + esc(p.id) + '.jpg" alt="" loading="lazy" decoding="async"></button>';
     const quiz = q => '<button type="button" class="guest-quiz" data-guest-quiz="' + esc(q) + '">' + esc(t("guestLib.quiz." + q)) + "</button>";
     const box = document.createElement("section");
     box.className = "guest-lib";
@@ -1198,10 +1464,10 @@
       COLLECTIONS.slice(0, 5).map(col => { const list = col.books.map(x => ["book-" + x, books["book-" + x]]).filter(x => x[1]); return list.length >= 3 ? "<h4>" + esc(t("lib.col." + col.key)) + '</h4><div class="guest-lib-row">' + list.map(card).join("") + "</div>" : ""; }).join("") +
       '<button type="button" class="primary-button" id="guest-lib-open">' + esc(t("guestLib.cta")) + "</button>";
     (document.querySelector(".feat-all") || panel).after(box);
-    box.querySelectorAll("[data-guest-course]").forEach(x => x.addEventListener("click", () => { pendingCourse = x.dataset.guestCourse; atrack("click", /^book-/.test(pendingCourse) ? "lib-book" : "lib-course"); login(); }));
-    box.querySelectorAll("[data-guest-quiz]").forEach(x => x.addEventListener("click", () => { pendingQuiz = x.dataset.guestQuiz; atrack("click", "lib-quiz"); login(); }));
-    box.querySelectorAll("[data-guest-view]").forEach(x => x.addEventListener("click", () => { pendingView = x.dataset.guestView; atrack("click", "lib-prof"); login(); }));
-    box.querySelector("#guest-lib-open").addEventListener("click", () => { pendingCourse = null; atrack("click", "lib-open"); login(); });
+    box.querySelectorAll("[data-guest-course]").forEach(x => x.addEventListener("click", () => { const slug = x.dataset.guestCourse; atrack("click", /^book-/.test(slug) ? "lib-book" : "lib-course"); guestProf = null; learnCourse = slug; learnLesson = null; render("course"); }));
+    box.querySelectorAll("[data-guest-quiz]").forEach(x => x.addEventListener("click", () => { atrack("click", "lib-quiz"); testSlug = x.dataset.guestQuiz; testResult = null; render("test"); }));
+    box.querySelectorAll("[data-guest-prof]").forEach(x => x.addEventListener("click", () => { atrack("click", "lib-prof"); profPreview(x.dataset.guestProf); }));
+    box.querySelector("#guest-lib-open").addEventListener("click", () => { pendingCourse = null; atrack("click", "lib-open"); login({ what: t("lead.whatLib") }); });
   }
   // «Лица Friends»: members who agreed to be shown, visible to guests before sign-in.
   function socialHref(v) {
@@ -2135,6 +2401,7 @@
 
   // ---------- Learning ----------
   let learnCourse = null, learnLesson = null;
+  const freeCourses = new Set(); // courses of the first module of a profession route (not the Mini-MBA): open with quick entry
 
   // Minimal, safe Markdown: escape first, then ## headings, -/1. lists, **bold**.
   function md(text) {
@@ -2238,6 +2505,7 @@
         // Residents (paid membership, staff, employer seat) or a bought pass get the whole route; a trial does not (access.resident from the API).
         const fullAccess = access.resident === true || (access.tracks || []).some(x => x === "all" || x === "mini-mba" || (p.track && x === p.track));
         const payLock = mi => p.offer && !fullAccess && mi >= (p.offer.free_modules || 2);
+        if (p.id !== "entrepreneur" && p.track !== "mini-mba" && Array.isArray(p.modules) && p.modules[0]) (p.modules[0].courses || []).forEach(x => freeCourses.add(x));
         const modLock = mi => payLock(mi) ? "pay" : mi > 0 && exams[mi - 1] && !exams[mi - 1].completed ? mi : 0;
         const lockText = n => n === "pay" ? t("prof.payLocked") : t("prof.modLocked", { n });
         const stepRow = (c, i, lockN) => '<li class="lesson-row' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-course="' + esc(c.slug) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (c.lesson_count && c.completed_count >= c.lesson_count ? " done" : "") + '" aria-hidden="true">' + (c.lesson_count && c.completed_count >= c.lesson_count ? "✓" : lockN ? ic("lock") : i + 1) + "</span><span><strong>" + esc(c.title) + "</strong><small>" + (lockN ? esc(lockText(lockN)) : esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + (c.locked ? " · " + esc(t("prof.locked")) : "")) + "</small></span></button></li>";
@@ -2268,9 +2536,10 @@
             (books ? "<h3>" + esc(t("prof.books")) + '</h3><div class="chip-tabs">' + books + "</div>" : "") + (tpls ? "<h3>" + esc(t("prof.templates")) + '</h3><div class="chip-tabs">' + tpls + "</div>" : ""));
         content.querySelector("#prof-back").addEventListener("click", () => { profOpen = null; render("professions"); });
         content.querySelectorAll("[data-prof-chapter]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.profChapter; render("professions"); window.scrollTo(0, 0); }));
-        content.querySelectorAll("[data-prof-course],[data-prof-exam]").forEach(b => b.addEventListener("click", () => {
+        content.querySelectorAll("[data-prof-course],[data-prof-exam]").forEach(b => b.addEventListener("click", async () => {
           if (b.dataset.profLock === "pay") return mbaSheet(p);
           if (b.dataset.profLock) return status(t("prof.modLocked", { n: b.dataset.profLock }), true);
+          if (mustVerify() && !(b.dataset.profCourse && freeCourses.has(b.dataset.profCourse)) && !(await needVerify("prof"))) return;
           if (b.dataset.profExam) { learnLesson = b.dataset.profExam; render("lesson"); window.scrollTo(0, 0); return; }
           learnCourse = b.dataset.profCourse; render("course");
         }));
@@ -2596,6 +2865,7 @@
   async function course() {
     if (!learnCourse) { active = "learn"; setHeading("learn"); return learn(); }
     const c = await api("/v1/learn/courses/" + encodeURIComponent(learnCourse));
+    if (token() && c.category === "ai" && mustVerify() && !(await needVerify("ai"))) { learnCourse = null; active = "learn"; setHeading("learn"); return learn(); }
     const items = c.lessons.map((l, i) => '<li class="lesson-row' + (l.locked ? " locked" : "") + '"><button type="button" class="lesson-link" data-lesson="' + esc(l.id) + '"' + (l.locked ? ' data-locked="' + esc(l.locked) + '"' : "") + '><span class="lesson-num' + (l.completed ? " done" : "") + '" aria-hidden="true">' + (l.completed ? "✓" : l.locked ? ic("lock") : i + 1) + '</span><span><strong>' + esc(l.title) + "</strong><small>" +
       esc(t("learn.minutes", { minutes: l.duration_min })) + (l.completed ? " · " + esc(t("learn.done")) : "") + (l.locked ? " · " + esc(t("learn.locked." + l.locked)) : "") + "</small></span></button></li>").join("");
     content.innerHTML =
@@ -2609,11 +2879,16 @@
     content.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.locked === "exam") return status(t("learn.locked.examHint"), true);
       if (b.dataset.locked === "paid") return paidSheet(c.title);
+      if (b.dataset.locked === "signup") return giftFor(c.title);
       atrack("click", "course-start");
       learnLesson = b.dataset.lesson; render("lesson");
     }));
     if (/^book-/.test(String(c.slug))) { await loadCovers(); const cv = coverManifest[c.slug]; if (cv) { const box = document.createElement("div"); box.className = "book-cover big"; box.innerHTML = '<img src="' + esc(cv) + '" alt="' + esc(c.title) + '">'; content.insertBefore(box, content.firstChild); } }
     addBookAudio(c);
+    if (!token()) {
+      content.insertAdjacentHTML("beforeend", '<div class="card-cta gift-cta"><div><strong>' + esc(t("gift.title", { what: courseGift(c.title) })) + '</strong></div><button type="button" class="primary-button" data-gift-go>' + esc(t("gift.cta")) + "</button></div>");
+      content.querySelector("[data-gift-go]").addEventListener("click", () => giftFor(c.title));
+    }
   }
 
   // ---------- Templates: ready-made tables and contract samples for residents ----------
@@ -2848,8 +3123,11 @@
     catch (x) {
       if (x.code === "lesson_locked_exam") { status(t("learn.locked.examHint"), true); return course(); }
       if (x.code === "learning_access_required") { paidSheet(); return course(); }
+      if (x.code === "signup_required") { giftFor(); return course(); }
       throw x;
     }
+    // Beyond the first lesson of a course (books and the first module of a profession route stay open with quick entry).
+    if (token() && l.prev_lesson_id && !/^book-/.test(String(l.course_slug)) && !freeCourses.has(l.course_slug) && mustVerify() && !(await needVerify("lesson"))) { learnLesson = null; return course(); }
     const la = (await loadAudioManifest())[l.course_slug + "/" + l.slug];
     const lessonFile = la ? la.file : null;
     learnCourse = l.course_slug;
@@ -2865,6 +3143,12 @@
       (l.completed ? '<span class="pill">' + esc(t("learn.done")) + "</span>" : '<button type="button" class="primary-button" id="complete-lesson" data-complete-slot>' + esc(t("learn.complete")) + "</button>") +
       (l.next_lesson_id ? '<button type="button" class="outline-button" data-go-lesson="' + esc(l.next_lesson_id) + '">' + esc(t("learn.next")) + "</button>" : "<span></span>") + "</div></article>";
     wireListen(() => l.title + ". " + plain(l.body) + ". " + (l.takeaways || []).join(". "), lessonFile, l.title);
+    if (!token()) {
+      // Guest: the first lesson is the preview; «complete» and «next» lead to the gift with the number field.
+      content.querySelector(".lesson-nav").innerHTML = '<span></span><button type="button" class="primary-button" data-gift-go>' + esc(t("gift.continue")) + "</button>";
+      content.querySelector("[data-gift-go]").addEventListener("click", () => giftFor(l.course_title));
+      return;
+    }
     content.querySelectorAll("[data-go-lesson]").forEach(b => b.addEventListener("click", () => { learnLesson = b.dataset.goLesson; render("lesson"); window.scrollTo(0, 0); }));
     let extras = { figure: null, quiz: null };
     try { extras = await api("/v1/learn/lessons/" + encodeURIComponent(l.id) + "/extras"); } catch { /* lesson still readable */ }
@@ -3494,6 +3778,9 @@
     const line = (name, val) => '<div class="list-row ch-line"><div><strong>' + esc(name) + "</strong></div><span class=\"ch-lv\">" + esc(val) + "</span></div>";
     const fu = rCur.funnel || {};
     const exits = (fu.exits || []).length ? block("ch-exits", t("ch.exits"), null, fu.exits.map(x => line(scrName(x.screen), chFmt(x.sessions) + " " + t("ch.sessions"))).join("")) : "";
+    const LEAD_STEPS = ["hero-submit", "gift-shown", "gift-submit", "sheet-shown", "sheet-submit", "sheet-wa", "sheet-close", "lead-invalid", "verify-done", "verify-fail-open"];
+    const leadRows = LEAD_STEPS.map(n => [n, ((fu.lead || []).find(x => x.name === n) || {}).devices || 0]).filter(x => x[1] > 0);
+    const leadBlock = leadRows.length ? block("ch-lead", t("ch.lead"), null, leadRows.map(([n, v]) => line(scrName(n), chFmt(v) + " " + t("ch.people"))).join("")) : "";
     const views = (rCur.views || []).length ? block("ch-sections", t("ch.sections"), null, rCur.views.map(x => line(scrName(x.view), chFmt(x.people) + " " + t("ch.people") + " · " + chFmt(x.minutes) + " " + t("ch.minShort"))).join("")) : "";
     const LIMIT = 15;
     const list = (id, kind, h) => {
@@ -3505,7 +3792,7 @@
     const people = list("ch-new", "signups", t("ch.newPeople")) + list("ch-visitors", "active", t("ch.visitors")) + (paidKnown ? list("ch-paid", "paid", t("ch.paidList")) : "");
 
     const upd = chMetrics && chMetrics.updated_at ? '<p class="muted ch-upd">' + esc(t("ch.updated")) + ": " + esc(date(chMetrics.updated_at)) + "</p>" : "";
-    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + cards + tiles + exits + views + people + more + upd + "</section>";
+    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + cards + tiles + exits + leadBlock + views + people + more + upd + "</section>";
     content.querySelectorAll("[data-ch-period]").forEach(b => b.addEventListener("click", () => { chPeriod = b.dataset.chPeriod; adminStats().catch(x => status(x.message, true)); }));
     content.querySelectorAll("[data-ch-kind]").forEach(b => b.addEventListener("click", () => chShowPeople(pp, b.dataset.chKind, b.dataset.chCh, b.dataset.chDay ? [b.dataset.chDay] : w.cur)));
   }
@@ -4817,6 +5104,7 @@
     dlg.q("[data-cert-start]").addEventListener("click", () => { atrack("click", "cert-start"); dlg.close(); if (token()) render("learn"); });
   }
   async function certificate() {
+    if (mustVerify() && !(await needVerify("cert"))) { active = "learn"; setHeading("learn"); return learn(); }
     if (!learnCourse) { active = "learn"; setHeading("learn"); return learn(); }
     let c;
     try { c = await api("/v1/learn/courses/" + encodeURIComponent(learnCourse) + "/certificate"); }
@@ -5605,6 +5893,7 @@
     const tdef = await api("/v1/tests/" + encodeURIComponent(testSlug));
     content.innerHTML = back + runnerHtml(tdef);
     wireRunner(tdef, async answers => {
+      if (!token()) { const slug = testSlug; giftOffer(t("gift.test", { title: tx(tdef.title) }), () => { pendingAnswers = { slug, answers }; }); return; }
       testResult = await api("/v1/tests/" + encodeURIComponent(testSlug) + "/submit", { method: "POST", body: JSON.stringify({ answers, locale: I18N.getLocale() }) });
       await render("test");
       window.scrollTo(0, 0);
@@ -6195,6 +6484,7 @@
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     active = allowed(view) ? view : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? "admin-stats" : "overview");
     I18N.applyStatic();
+    if (isGuestPreview(view)) { active = view; return guestPreview(view); }
     if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) document.querySelector(".guest-lib")?.scrollIntoView({ behavior: "smooth" }); return; }
     authBar();
     viewAsChip();

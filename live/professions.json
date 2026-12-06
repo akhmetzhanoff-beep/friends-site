@@ -937,6 +937,171 @@
    "next": 74700,
    "pay_url": "https://pay.kaspi.kz/pay/ua1nzukp",
    "free_modules": 2
+  },
+  "chapters": [
+   {
+    "prof": "restaurateur",
+    "title": {
+     "ru": "Ресторанный бизнес",
+     "kk": "Мейрамхана бизнесі",
+     "en": "Restaurant business"
+    }
+   }
+  ]
+ },
+ {
+  "id": "restaurateur",
+  "icon": "star",
+  "title": {
+   "ru": "Ресторатор: опыт 20+ ресторанов",
+   "kk": "Мейрамхана иесі: 20+ мейрамхана тәжірибесі",
+   "en": "Restaurateur: experience of 20+ restaurants"
+  },
+  "desc": {
+   "ru": "Отдельная профессия на опыте Досбола: больше 20 ресторанов и лаунжей с 2000-х. 9 модулей от концепции и аренды до экономики, команды, бара, учёта, кризиса и сети. В каждом модуле урок, чек-лист, задание и тест.",
+   "kk": "Досболдың тәжірибесіне негізделген жеке мамандық: 2000-жылдардан бері 20-дан астам мейрамхана мен лаунж. Тұжырымдама мен жалдаудан бастап экономика, команда, бар, есеп, дағдарыс және желіге дейінгі 9 модуль. Әр модульде сабақ, тексеру парағы, тапсырма және тест бар.",
+   "en": "A standalone profession built on Dosbol's experience: more than 20 restaurants and lounges since the 2000s. 9 modules from concept and lease to economics, team, bar, control, crisis and scaling. Each module has a lesson, a checklist, an assignment and a test."
+  },
+  "courses": [
+   "resto-concept-location",
+   "resto-lease-entry",
+   "resto-economics",
+   "resto-team-chef",
+   "resto-bar-lounge",
+   "resto-marketing-guests",
+   "resto-control-theft",
+   "resto-crisis-exit",
+   "resto-scale-network"
+  ],
+  "books": [
+   "book-setting-the-table",
+   "book-grinding-it-out-kroc",
+   "book-e-myth-revisited"
+  ],
+  "templates": [
+   "breakeven",
+   "dds"
+  ],
+  "modules": [
+   {
+    "n": 1,
+    "title": {
+     "ru": "Концепция и локация",
+     "kk": "Тұжырымдама және орналасу",
+     "en": "Concept and location"
+    },
+    "courses": [
+     "resto-concept-location"
+    ]
+   },
+   {
+    "n": 2,
+    "title": {
+     "ru": "Аренда и вход без лишних денег",
+     "kk": "Жалдау және артық ақшасыз кіру",
+     "en": "Lease and entry without extra money"
+    },
+    "courses": [
+     "resto-lease-entry"
+    ]
+   },
+   {
+    "n": 3,
+    "title": {
+     "ru": "Экономика: фудкост, ФОТ, аренда, безубыточность",
+     "kk": "Экономика: фудкост, ЕАҚ, жалдау, шығынсыздық нүктесі",
+     "en": "Economics: food cost, payroll, rent, break-even"
+    },
+    "courses": [
+     "resto-economics"
+    ]
+   },
+   {
+    "n": 4,
+    "title": {
+     "ru": "Команда и шеф",
+     "kk": "Команда және бас аспаз",
+     "en": "Team and chef"
+    },
+    "courses": [
+     "resto-team-chef"
+    ]
+   },
+   {
+    "n": 5,
+    "title": {
+     "ru": "Бар и кальян-лаунж",
+     "kk": "Бар және лаунж",
+     "en": "Bar and lounge"
+    },
+    "courses": [
+     "resto-bar-lounge"
+    ]
+   },
+   {
+    "n": 6,
+    "title": {
+     "ru": "Маркетинг и возврат гостей",
+     "kk": "Маркетинг және қонақтарды қайтару",
+     "en": "Marketing and returning guests"
+    },
+    "courses": [
+     "resto-marketing-guests"
+    ]
+   },
+   {
+    "n": 7,
+    "title": {
+     "ru": "Учёт и воровство",
+     "kk": "Есеп және ұрлық",
+     "en": "Control and theft"
+    },
+    "courses": [
+     "resto-control-theft"
+    ]
+   },
+   {
+    "n": 8,
+    "title": {
+     "ru": "Кризис и когда закрывать",
+     "kk": "Дағдарыс және қашан жабу керек",
+     "en": "Crisis and when to close"
+    },
+    "courses": [
+     "resto-crisis-exit"
+    ]
+   },
+   {
+    "n": 9,
+    "title": {
+     "ru": "Масштаб и сеть",
+     "kk": "Ауқым және желі",
+     "en": "Scale and chain"
+    },
+    "courses": [
+     "resto-scale-network"
+    ]
+   }
+  ],
+  "moduleExams": "resto-module-exams",
+  "track": "restaurateur",
+  "offer": {
+   "old": 49900,
+   "price": 19900,
+   "pay_url": "https://pay.kaspi.kz/pay/ua1nzukp",
+   "free_modules": 2
+  },
+  "consult": {
+   "old": 200000,
+   "price": 49900,
+   "bundle_old": 249900,
+   "bundle_price": 69800,
+   "wa": "77001470000"
+  },
+  "card": {
+   "ru": "Ресторатор: опыт 20+ ресторанов Досбола",
+   "kk": "Мейрамхана иесі: Досболдың 20+ мейрамхана тәжірибесі",
+   "en": "Restaurateur: Dosbol's experience of 20+ restaurants"
   }
  },
  {

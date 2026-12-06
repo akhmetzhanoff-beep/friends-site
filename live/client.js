@@ -278,7 +278,10 @@
     const vb = e.target.closest && e.target.closest("[data-viewas]");
     if (vb) { setViewAs(vb.dataset.viewas || null); return; }
     const lp = e.target.closest && e.target.closest("a.learn-pay");
-    if (lp) { trackSend({ view: "pay-click-learn", hit: true }); atrack("click", "pay-learn"); payNote(t("price.note", { item: lp.dataset.item || "" }), "friends.payNoteLearn"); return; }
+    if (lp) { trackSend({ view: "pay-click-learn", hit: true }); atrack("click", "pay-learn"); payNote(t("price.note", { item: lp.dataset.item || "" }), "friends.payNoteLearn");
+      if (lp.dataset.trackBuy && token()) api("/v1/learn/products/" + encodeURIComponent(lp.dataset.trackBuy) + "/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {});
+      return; }
+    if (e.target.closest && e.target.closest("a.consult-go")) { trackSend({ view: "consult-click", hit: true }); atrack("click", "consult"); return; }
     if (e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]")) { trackSend({ view: "pay-click", hit: true }); atrack("click", "pay"); payNote(); }
   });
   // ---------- One price block for everything paid (old price, discount, Kaspi 12-month installments, pay button) ----------
@@ -289,7 +292,7 @@
   /** Kaspi 12-month installments are shown only from this price up. */
   const KASPI_MIN = 30000;
   /** Regular (old) price of a learning product by slug; anything else falls back to oldFor(). */
-  const PRODUCT_OLD = { "ai-academy": PRICES.ai.old, "all-access": PRICES.all.old };
+  const PRODUCT_OLD = { "ai-academy": PRICES.ai.old, "all-access": PRICES.all.old, restaurateur: PRICES.course.old };
   /** Regular price for a launch discount of pct% (40–70% by the owner's rules), rounded to 1 000 ₸. */
   const oldFor = (price, pct = 60) => Math.round(price / (1 - pct / 100) / 1000) * 1000;
   // ---------- Offer before payment (owner, 06.12): a required checkbox in front of every pay button ----------
@@ -351,13 +354,13 @@
     offerScan(document.body);
     new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) offerScan(n); }))).observe(document.body, { childList: true, subtree: true });
   }).catch(() => { /* flag unknown: the page stays as it was */ });
-  function priceBox({ title = "", old = 0, price, badge = "", note = "", item = "", url = LEARN_PAY_URL, resident = false, buy = "", cta = "", extra = "", pct = 0 }) {
+  function priceBox({ title = "", old = 0, price, badge = "", note = "", item = "", url = LEARN_PAY_URL, resident = false, buy = "", cta = "", extra = "", pct = 0, kind = "" }) {
     const off = pct || (old > price ? Math.round((1 - price / old) * 100) : 0);
     return '<div class="price-box">' + (badge ? '<p class="price-flag">' + esc(badge) + "</p>" : "") + (title ? '<p class="price-title">' + esc(title) + "</p>" : "") +
       (off ? '<p class="price-line"><s>' + esc(money(old)) + '</s> <span class="price-off">−' + off + "%</span></p>" : "") +
-      '<p class="price-new">' + esc(money(price)) + "</p>" + (price >= KASPI_MIN ? '<p class="price-kaspi">' + esc(t("price.kaspi", { monthly: money(Math.round(price / 12)) })) + "</p>" : "") +
+      '<p class="price-new">' + esc(money(price)) + "</p>" + (price >= KASPI_MIN && !kind ? '<p class="price-kaspi">' + esc(t("price.kaspi", { monthly: money(Math.round(price / 12)) })) + "</p>" : "") +
       (note ? '<p class="muted price-note">' + esc(note) + "</p>" : "") + extra +
-      '<a class="primary-button ' + (resident ? "pay-btn" : "learn-pay") + '"' + (buy ? ' data-buy="' + esc(buy) + '"' : "") + ' data-item="' + esc(item || title) + '" data-amount="' + esc(price) + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta || t("price.pay")) + "</a></div>";
+      '<a class="primary-button ' + (kind || (resident ? "pay-btn" : "learn-pay")) + '"' + (buy ? ' data-buy="' + esc(buy) + '"' : "") + ' data-item="' + esc(item || title) + '" data-amount="' + esc(price) + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta || t("price.pay")) + "</a></div>";
   }
   /** December offer for women inside the residency price (hidden after 31.12.2026 23:59 Almaty, same as the banner). */
   const promoBadge = () => Date.now() >= PROMO_END ? "" : '<div class="price-promo"><p class="price-promo-flag">' + esc(t("price.womenDec")) + '</p><a class="outline-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
@@ -402,14 +405,24 @@
     dlg.q("a.learn-pay[data-all]").addEventListener("click", () => { api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {}); });
   }
   /** Stepped launch price: "first N participants, then X ₸". */
-  const mbaNote = o => o.next ? t("prof.offerFirstNext", { n: o.first, next: money(o.next) }) : t("prof.offerFirst", { n: o.first });
+  const mbaNote = o => !o.first ? "" : o.next ? t("prof.offerFirstNext", { n: o.first, next: money(o.next) }) : t("prof.offerFirst", { n: o.first });
+  /** Dosbol's consultation upsell of a profession (owner, 06.12): booked in WhatsApp, the team confirms by hand; with the course as a bundle for those who have not bought it. */
+  function consultBlock(p, owned) {
+    const c = p.consult;
+    if (!c) return "";
+    const wa = msg => "https://wa.me/" + c.wa + "?text=" + encodeURIComponent(msg);
+    return '<section class="consult-box"><h3>' + esc(t("consult.title")) + "</h3><p>" + esc(t("consult.text")) + "</p>" +
+      priceBox({ title: t("consult.single"), old: c.old, price: c.price, url: wa(t("consult.msg")), cta: t("consult.cta"), kind: "consult-go" }) +
+      (owned ? "" : priceBox({ title: t("consult.bundle"), old: c.bundle_old, price: c.bundle_price, url: wa(t("consult.msgBundle")), cta: t("consult.cta"), kind: "consult-go" })) +
+      '<p class="muted price-note">' + esc(t("consult.note")) + "</p></section>";
+  }
   /** Mini-MBA paid modules: the course price, or residency with everything included. */
   function mbaSheet(p) {
     if (document.querySelector(".paywall")) return;
     trackSend({ view: "paywall-mba", hit: true });
     const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru", o = p.offer;
-    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("prof.payTitle")) + "</h3><p>" + esc(t("prof.payText", { n: o.free_modules || 2 })) + "</p>" +
-      priceBox({ title: (p.title && (p.title[lang] || p.title.ru)) || "", old: o.old, price: o.price, note: mbaNote(o), url: o.pay_url }) + residentBox() +
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("prof.payTitle")) + "</h3><p>" + esc(t(p.track ? "prof.payTextTrack" : "prof.payText", { n: o.free_modules || 2 })) + "</p>" +
+      priceBox({ title: (p.title && (p.title[lang] || p.title.ru)) || "", old: o.old, price: o.price, note: mbaNote(o), url: o.pay_url }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay"' + (p.track ? ' data-track-buy="' + esc(p.track) + '"' : "")) + residentBox() + consultBlock(p, false) +
       '<div class="auth-actions auth-actions-col"><button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-lp-x]").addEventListener("click", dlg.close);
     dlg.q(".paywall").querySelectorAll("a").forEach(a => a.addEventListener("click", () => dlg.close()));
@@ -2087,7 +2100,7 @@
         if (p.moduleExams) { try { exams = (await api("/v1/learn/courses/" + encodeURIComponent(p.moduleExams))).lessons || []; } catch { exams = []; } }
         // Paid route (Mini-MBA): the first free_modules modules are open to every registered person, the rest need payment; residents get everything.
         // Residents (paid membership, staff, employer seat) or a bought pass get the whole route; a trial does not (access.resident from the API).
-        const fullAccess = access.resident === true || (access.tracks || []).some(x => x === "all" || x === "mini-mba");
+        const fullAccess = access.resident === true || (access.tracks || []).some(x => x === "all" || x === "mini-mba" || (p.track && x === p.track));
         const payLock = mi => p.offer && !fullAccess && mi >= (p.offer.free_modules || 2);
         const modLock = mi => payLock(mi) ? "pay" : mi > 0 && exams[mi - 1] && !exams[mi - 1].completed ? mi : 0;
         const lockText = n => n === "pay" ? t("prof.payLocked") : t("prof.modLocked", { n });
@@ -2095,6 +2108,7 @@
         const examRow = (x, n, lockN) => '<li class="lesson-row prof-exam' + (lockN ? " locked" : "") + '"><button type="button" class="lesson-link" data-prof-exam="' + esc(x.id) + '"' + (lockN ? ' data-prof-lock="' + lockN + '"' : "") + '><span class="lesson-num' + (x.completed ? " done" : "") + '" aria-hidden="true">' + (x.completed ? "✓" : ic(lockN ? "lock" : "test")) + "</span><span><strong>" + esc(t("prof.modTest", { n })) + "</strong><small>" + esc(x.completed ? t("prof.modTestPassed") : lockN ? lockText(lockN) : t("prof.modTestMeta")) + "</small></span></button></li>";
         const doneC = c => !!(c.lesson_count && c.completed_count >= c.lesson_count);
         let modDone = 0, num = 0;
+        const o0 = p.offer || {};
         const steps = Array.isArray(p.modules) && p.modules.length ? p.modules.map((m, mi) => {
           const cs = (m.courses || []).map(slug => bySlug[slug]).filter(Boolean);
           if (!cs.length) return "";
@@ -2102,17 +2116,22 @@
           if (ex ? ex.completed : cs.every(doneC)) modDone++;
           const cases = (m.cases || []).map(k => '<details class="prof-case"><summary><small>' + esc(t(k.type === "company" ? "prof.caseCompany" : "prof.caseOwner")) + "</small><strong>" + esc(L(k.title)) + "</strong></summary><p>" + esc(L(k.text)) + "</p>" +
             (k.source ? '<p class="muted">' + esc(t("prof.caseSource")) + ': <a href="' + esc(safeUrl(k.source.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(k.source.title) + "</a></p>" : "") + "</details>").join("");
-          return '<li class="prof-mod' + (lockN ? " locked" : "") + '"><h4>' + (lockN ? ic("lock", "ic-inline") + " " : "") + esc(t("prof.module", { n: m.n })) + ". " + esc(typeof m.title === "object" ? L(m.title) : m.title) + "</h4>" + cases + "</li>" + cs.map(c => stepRow(c, num++, lockN)).join("") + (ex ? examRow(ex, m.n, lockN) : "");
+          const upsell = p.consult && mi === (o0.free_modules || 2) - 1 ? '<li class="prof-upsell">' + consultBlock(p, fullAccess) + "</li>" : "";
+          return '<li class="prof-mod' + (lockN ? " locked" : "") + '"><h4>' + (lockN ? ic("lock", "ic-inline") + " " : "") + esc(t("prof.module", { n: m.n })) + ". " + esc(typeof m.title === "object" ? L(m.title) : m.title) + "</h4>" + cases + "</li>" + cs.map(c => stepRow(c, num++, lockN)).join("") + (ex ? examRow(ex, m.n, lockN) : "") + upsell;
         }).join("") : st.cs.map((c, i) => stepRow(c, i, 0)).join("");
         const o = p.offer;
-        const offerBox = o ? (fullAccess ? '<p class="demo-note">' + esc(t("prof.offerIncluded")) + "</p>" : priceBox({ title: L(p.title), old: o.old, price: o.price, badge: t("prof.offerFree"), note: mbaNote(o) + ". " + t("prof.offerFreeMods", { n: o.free_modules || 2 }), url: o.pay_url })) : fullAccess ? "" : courseBox(L(p.title)) + allYearBox();
+        const offerBox = (o ? (fullAccess ? '<p class="demo-note">' + esc(t("prof.offerIncluded")) + "</p>" : priceBox({ title: L(p.title), old: o.old, price: o.price, badge: t("prof.offerFree"), note: [mbaNote(o), t("prof.offerFreeMods", { n: o.free_modules || 2 })].filter(Boolean).join(". "), url: o.pay_url }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay"' + (p.track ? ' data-track-buy="' + esc(p.track) + '"' : ""))) : fullAccess ? "" : courseBox(L(p.title)) + allYearBox()) + consultBlock(p, fullAccess);
+        // Industry chapters of a route (Mini-MBA → «Ресторанный бизнес»): each opens its own profession.
+        const chapters = (p.chapters || []).map(ch => { const q = list.find(x => x.id === ch.prof); return q ? '<li class="lesson-row"><button type="button" class="lesson-link" data-prof-chapter="' + esc(q.id) + '"><span class="lesson-num" aria-hidden="true">' + ic("star") + "</span><span><strong>" + esc(L(ch.title)) + ": " + esc(L(q.card || q.title)) + "</strong><small>" + esc(t("prof.chapterHint", { n: (q.modules || []).length || q.courses.length })) + "</small></span></button></li>" : ""; }).join("");
         const modLine = Array.isArray(p.modules) && p.modules.length ? '<p class="prof-modline">' + esc(t("prof.modProgress", { done: modDone, total: p.modules.length })) + "</p>" : "";
         const books = p.books.map(b => bySlug[b]).filter(Boolean).map(c => '<button type="button" class="chip-tab" data-prof-course="' + esc(c.slug) + '">' + esc(c.title.split(" — ")[0]) + "</button>").join("");
         const tpls = p.templates.map(f => tpl.find(x => x.file === "templates/" + f + ".xlsx" || x.file === "templates/" + f + ".docx")).filter(Boolean).map(x => '<a class="chip-tab" href="' + esc(x.file) + '" download>' + esc(x.title) + "</a>").join("");
         content.innerHTML = '<button type="button" class="text-button" id="prof-back">← ' + esc(t("prof.all")) + "</button>" +
           panel(L(p.title), L(p.desc), offerBox + progressBar(st.done, st.total) + modLine + (st.finished ? '<p class="demo-note">' + esc(t("prof.finished")) + "</p>" : "") + '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + steps + "</ol>" +
+            (p.consult ? consultBlock(p, fullAccess) : "") + (chapters ? "<h3>" + esc(t("prof.chapters")) + '</h3><ol class="lesson-list">' + chapters + "</ol>" : "") +
             (books ? "<h3>" + esc(t("prof.books")) + '</h3><div class="chip-tabs">' + books + "</div>" : "") + (tpls ? "<h3>" + esc(t("prof.templates")) + '</h3><div class="chip-tabs">' + tpls + "</div>" : ""));
         content.querySelector("#prof-back").addEventListener("click", () => { profOpen = null; render("professions"); });
+        content.querySelectorAll("[data-prof-chapter]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.profChapter; render("professions"); window.scrollTo(0, 0); }));
         content.querySelectorAll("[data-prof-course],[data-prof-exam]").forEach(b => b.addEventListener("click", () => {
           if (b.dataset.profLock === "pay") return mbaSheet(p);
           if (b.dataset.profLock) return status(t("prof.modLocked", { n: b.dataset.profLock }), true);
@@ -2122,10 +2141,10 @@
         return;
       }
     }
-    const PROF_ORDER = ["entrepreneur", "ai", "ai-operator", "ai-content-maker", "ai-assistant-exec", "marketer", "sales-manager", "head-of-sales", "finance", "manager", "cfo", "ops-director", "hr", "owner-restaurant", "owner-beauty", "owner-dentistry", "owner-retail", "seller-kaspi", "owner-construction", "owner-education", "owner-manufacturing", "importer-china", "owner-franchise", "b2b-tenders", "smm", "targetologist"];
+    const PROF_ORDER = ["entrepreneur", "restaurateur", "ai", "ai-operator", "ai-content-maker", "ai-assistant-exec", "marketer", "sales-manager", "head-of-sales", "finance", "manager", "cfo", "ops-director", "hr", "owner-restaurant", "owner-beauty", "owner-dentistry", "owner-retail", "seller-kaspi", "owner-construction", "owner-education", "owner-manufacturing", "importer-china", "owner-franchise", "b2b-tenders", "smm", "targetologist"];
     const rank = id => { const i = PROF_ORDER.indexOf(id); return i < 0 ? 900 : i; };
     list = list.slice().sort((a, b) => rank(a.id) - rank(b.id));
-    const cards = list.map(p => { const st = stats(p); return '<button type="button" class="pcard' + (st.done ? " started" : "") + '" data-prof="' + esc(p.id) + '"><b>' + esc(L(p.title)) + "</b><small>" + esc(t("prof.cert", { courses: st.cs.length || p.courses.length })) + "</small>" + (st.done ? '<i class="pbar"><i style="width:' + st.pct + '%"></i></i>' : "") + "<em>" + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</em></button>"; }).join("");
+    const cards = list.map(p => { const st = stats(p); return '<button type="button" class="pcard' + (st.done ? " started" : "") + '" data-prof="' + esc(p.id) + '"><b>' + esc(L(p.card || p.title)) + "</b><small>" + esc(t("prof.cert", { courses: st.cs.length || p.courses.length })) + "</small>" + (st.done ? '<i class="pbar"><i style="width:' + st.pct + '%"></i></i>' : "") + "<em>" + esc(t(st.done ? (st.finished ? "learn.review" : "learn.continue") : "learn.start")) + "</em></button>"; }).join("");
     content.innerHTML = '<section class="pdark"><h2>' + esc(t("prof.title")) + "</h2><p>" + esc(t("prof.text")) + '</p><div class="pgrid">' + (cards || '<p class="muted">' + esc(t("learn.empty")) + "</p>") + "</div></section>";
     content.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.prof; render("professions"); }));
   }
@@ -2289,16 +2308,18 @@
       coverCard('data-lib-test="kz-business-readiness"', "covers-doc/reloc-test.jpg", t("lib.relocTest")),
       coverCard('href="templates/dogovor-arendy-kvartiry.docx" download', "covers-doc/dogovor-arendy-kvartiry.jpg", t("lib.relocLease"))].filter(Boolean);
     const relocRow = relocCards.length > 2 ? shelf(t("lib.reloc"), relocCards) : "";
-    const TOP_PROF = ["entrepreneur", "ai-operator", "ai", "ai-content-maker", "marketer", "sales-manager", "ai-assistant-exec"];
+    const TOP_PROF = ["restaurateur", "entrepreneur", "ai-operator", "ai", "ai-content-maker", "marketer", "sales-manager", "ai-assistant-exec"];
     const profRow = shelf(t("lib.topProf"), TOP_PROF.map(p => '<button type="button" class="row-card" data-prof-go="' + p + '"><img src="covers-prof/' + p + '.jpg" alt="" loading="lazy" decoding="async"><small>' + esc(t("lib.prof." + p)) + "</small></button>"), "lib-profs");
     const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];
     const docsRow = shelf(t("lib.topDocs"), DOCS.map(([f, ext, k]) => coverCard('href="templates/' + f + "." + ext + '" download', "covers-doc/" + f + ".jpg", t(k))));
     const tiles = "";
-    return '<div class="lib-home">' + installCard() + stopCard + (opts.noTalent ? "" : talentFeature()) + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + relocRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + installCard() + stopCard + (opts.noTalent ? "" : restoFeature() + talentFeature()) + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + relocRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
   }
+  /** «Ресторатор: опыт 20+ ресторанов Досбола» as a large card on the first screen of the library (owner, 06.12). */
+  const restoFeature = () => '<button type="button" class="resto-feature" data-prof-go="restaurateur"><img src="covers-prof/restaurateur.jpg" alt="" decoding="async"><span><small>' + esc(t("resto.eyebrow")) + "</small><b>" + esc(t("lib.prof.restaurateur")) + "</b><em>" + esc(t("resto.tagline")) + '</em><i class="resto-go">' + esc(t("resto.cta")) + " ›</i></span></button>";
   /** «Код талантов KZ» as a large card on top of the library (owner, 06.12); data-lib-test opens the test. */
   const talentFeature = () => '<button type="button" class="talent-feature" data-lib-test="strengths"><img src="covers-test/strengths.jpg" alt="" decoding="async"><span><small>' + esc(t("talent.eyebrow")) + "</small><b>" + esc(t("testShort.strengths")) + "</b><em>" + esc(t("talent.tagline")) + '</em><i class="talent-go">' + esc(t("talent.cta")) + " ›</i></span></button>";
   // Clicks inside the library home that are not «open this course»: save heart, goal, survey, collection.
@@ -2395,7 +2416,7 @@
   }
   let learnFilter = "all", learnQuery = "", catalogScope = "courses";
   // Mini-MBA module tests live inside the Mini-MBA route, not in the catalogue.
-  const scoped = items => items.filter(c => c.slug !== "mini-mba-module-exams" && (catalogScope === "books" ? c.category === "books" : c.category !== "books"));
+  const scoped = items => items.filter(c => c.slug !== "mini-mba-module-exams" && c.slug !== "resto-module-exams" && (catalogScope === "books" ? c.category === "books" : c.category !== "books"));
   const switchCatalog = scope => { if (catalogScope !== scope) { catalogScope = scope; learnFilter = "all"; learnQuery = ""; } };
   const testsTeaser = () => typeof RENDERERS !== "undefined" && RENDERERS.tests ? '<div class="card-cta tests-cta"><div><strong>' + esc(t("tests.teaserTitle")) + "</strong><p>" + esc(t("tests.teaserText")) + '</p></div><button type="button" class="primary-button" data-view="tests">' + esc(t("tests.open")) + "</button></div>" : "";
   const quickQueries = () => t(catalogScope === "books" ? "lib.qBooks" : "lib.qCourses").split("|");
@@ -4218,7 +4239,7 @@
       (c.locked && c.preview ? '<p class="muted">' + esc(t("learn.previewNote", { n: d.free_lessons || 2 })) + '</p><div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t("learn.previewStart")) + "</button></div>"
       : c.locked ? '<p class="muted">' + esc(t(c.track ? "academy.lockedTrack" : "academy.lockedMembers")) + "</p>" : progressBar(c.completed_count, c.lesson_count) + '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? "learn.continue" : "learn.start")) + "</button></div>") + "</article>").join("");
     // Without paid access the academy offer opens the page; the talent test card goes above it so it stays visible (owner, 06.12).
-    content.innerHTML = (catalogScope === "books" ? "" : talentFeature()) + offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
+    content.innerHTML = (catalogScope === "books" ? "" : restoFeature() + talentFeature()) + offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
       (catalogScope === "books" ? bookShelf(d.items) : libraryHome(allItems, { noTalent: true }) + testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
       panel(t("learn.noAccessTitle"), t("learn.noAccessText"), joinForm());
     wireJoin(learn);

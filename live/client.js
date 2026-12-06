@@ -4443,6 +4443,34 @@
   }
 
   // ---------- Course certificate ----------
+  // The certificate's QR opens /live/?cert=<code>.<course>&ref=<code>: anyone can check it, and a visit or sign-up
+  // from it counts for the learner (the «fr-stu-…» code, T255).
+  const certLink = (code, slug) => SITE_URL + "/live/?cert=" + encodeURIComponent(code + "." + slug) + "&ref=" + encodeURIComponent(code);
+  function certQr(url, x, y, size) {
+    if (!url || !window.qrcode) return "";
+    try {
+      const q = window.qrcode(0, "M"); q.addData(url); q.make();
+      const n = q.getModuleCount(), m = size / (n + 2);
+      let d = "";
+      for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col)) d += "M" + ((col + 1) * m).toFixed(2) + " " + ((r + 1) * m).toFixed(2) + "h" + m.toFixed(2) + "v" + m.toFixed(2) + "h-" + m.toFixed(2) + "z";
+      return '<g transform="translate(' + x + " " + y + ')"><rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#050505"/></g>';
+    } catch { return ""; }
+  }
+  /** Public check of a certificate opened from its QR, signed in or not. */
+  async function openPublicCert(code, slug) {
+    let c = null;
+    try { c = await api("/v1/public/certificates/" + encodeURIComponent(code) + "/" + encodeURIComponent(slug)); } catch { c = null; }
+    atrack("open", c ? "cert-public" : "cert-missing");
+    const day = c ? new Date(c.completed_at || Date.now()).toLocaleDateString(I18N.getLocale() === "en" ? "en-GB" : (I18N.getLocale() === "kk" ? "kk-KZ" : "ru-RU"), { day: "numeric", month: "long", year: "numeric" }) : "";
+    const body = c
+      ? '<p class="eyebrow cert-ok">' + esc(t("certPub.eyebrow")) + "</p><h3>" + esc(c.name || t("certPub.noName")) + '</h3><p>' + esc(t("certPub.completed", { course: c.course_title })) + "</p>" +
+        '<ul class="cert-pub-facts"><li>' + esc(t("certPub.date", { date: day })) + "</li>" + (c.score_pct != null ? "<li>" + esc(t("cert.score", { pct: c.score_pct })) + "</li>" : "") + "<li>№ " + esc(c.certificate_no) + "</li></ul>" +
+        '<p class="muted">' + esc(t("certPub.offer")) + "</p>"
+      : "<h3>" + esc(t("certPub.missingTitle")) + '</h3><p class="muted">' + esc(t("certPub.missing")) + "</p>";
+    const dlg = authDialog('<div class="cert-pub">' + body + '<div class="auth-actions auth-actions-col"><button type="button" class="primary-button" data-cert-start>' + esc(t("certPub.start")) + '</button><button type="button" class="text-button" data-cert-x>' + esc(t("certPub.close")) + "</button></div></div>");
+    dlg.q("[data-cert-x]").addEventListener("click", dlg.close);
+    dlg.q("[data-cert-start]").addEventListener("click", () => { atrack("click", "cert-start"); dlg.close(); if (token()) render("learn"); });
+  }
   async function certificate() {
     if (!learnCourse) { active = "learn"; setHeading("learn"); return learn(); }
     let c;
@@ -4459,8 +4487,16 @@
       (c.score_pct != null ? '<text x="400" y="384" text-anchor="middle" font-family="system-ui,Segoe UI,Arial" font-size="18" fill="#050505">' + esc(t("cert.score", { pct: c.score_pct })) + "</text>" : "") +
       '<line x1="120" y1="456" x2="330" y2="456" stroke="#ced0d4"/><text x="225" y="482" text-anchor="middle" font-family="system-ui,Segoe UI,Arial" font-size="16" fill="#65676b">' + esc(day) + "</text>" +
       '<line x1="470" y1="456" x2="680" y2="456" stroke="#ced0d4"/><text x="575" y="482" text-anchor="middle" font-family="system-ui,Segoe UI,Arial" font-size="16" fill="#65676b">№ ' + esc(c.certificate_no) + "</text>" +
+      certQr(c.student_code ? certLink(c.student_code, learnCourse) : "", 680, 122, 96) +
       '<text x="400" y="526" text-anchor="middle" font-family="system-ui,Segoe UI,Arial" font-size="13" fill="#65676b">' + esc(t("cert.footer")) + "</text></svg>";
-    content.innerHTML = '<div class="cert-wrap">' + svg + '</div><div class="receipt-actions"><button type="button" class="primary-button" id="cert-download">' + esc(t("cert.download")) + "</button></div>";
+    const link = c.student_code ? certLink(c.student_code, learnCourse) : "";
+    content.innerHTML = '<div class="cert-wrap">' + svg + '</div>' + (link ? '<p class="muted cert-qr-note">' + esc(t("cert.qrNote")) + "</p>" : "") +
+      '<div class="receipt-actions"><button type="button" class="primary-button" id="cert-download">' + esc(t("cert.download")) + "</button>" +
+      (link ? '<button type="button" class="outline-button" id="cert-copy">' + esc(t("cert.copyLink")) + "</button>" : "") + "</div>";
+    document.querySelector("#cert-copy")?.addEventListener("click", async () => {
+      try { if (navigator.share) await navigator.share({ url: link, title: t("certPub.eyebrow") }); else { await navigator.clipboard.writeText(link); status(t("tests.copied")); } }
+      catch (e) { if (!e || e.name !== "AbortError") status(link); }
+    });
     document.querySelector("#cert-download").addEventListener("click", async () => {
       const filename = "friends-certificate-" + c.certificate_no + ".svg";
       // Inside the Claude viewer files are saved through its downloads permission.
@@ -5818,6 +5854,10 @@
     // ?book=<id>: a free full-text book opens in the reader, signed in or not.
     const bookParam = (new URLSearchParams(location.search).get("book") || "").trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(bookParam)) setTimeout(() => openFreeBook(bookParam), 700);
+    // ?cert=<fr-stu-code>.<course>: the QR of a course certificate; the check opens over the app.
+    const certParam = (new URLSearchParams(location.search).get("cert") || "").trim().toLowerCase();
+    const certM = /^(fr-stu-[0-9a-f]{10})\.([a-z0-9-]{2,80})$/.exec(certParam);
+    if (certM) setTimeout(() => openPublicCert(certM[1], certM[2]), 700);
     candidateToken = new URLSearchParams(location.search).get("test");
     if (candidateToken) { document.body.classList.add("candidate-mode"); return candidateTest(candidateToken); }
     trackFirstVisit();

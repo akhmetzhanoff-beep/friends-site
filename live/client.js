@@ -14,7 +14,7 @@
   // in the resident app; the API enforces roles either way.
   // "pilot" (owner-only artifact build) shows both menus without a role check.
   const APP = ["admin", "pilot"].includes(document.body.dataset.app) ? document.body.dataset.app : "resident";
-  const ADMIN_VIEWS = ["events-admin", "admin", "admin-experts", "admin-learn", "admin-announcements", "admin-discounts", "admin-stats", "admin-feedback", "admin-referrals", "admin-staff", "admin-loans", "admin-pulse", "admin-polls", "admin-learning-orders", "admin-chats", "admin-trust", "admin-deals", "admin-partners", "admin-proposals", "admin-signups", "admin-bans", "admin-activity", "admin-subscriptions"];
+  const ADMIN_VIEWS = ["admin-channels", "events-admin", "admin", "admin-experts", "admin-learn", "admin-announcements", "admin-discounts", "admin-stats", "admin-feedback", "admin-referrals", "admin-staff", "admin-loans", "admin-pulse", "admin-polls", "admin-learning-orders", "admin-chats", "admin-trust", "admin-deals", "admin-partners", "admin-proposals", "admin-signups", "admin-bans", "admin-activity", "admin-subscriptions"];
   const RESIDENT_ONLY = ["books", "reads", "blogger", "overview", "membership", "companies", "notifications", "profile", "my-card", "experts", "learn", "course", "lesson", "team", "announcements", "discounts", "card", "partner", "feedback", "business", "certificate", "checkin", "polls", "services", "me", "messages", "support", "together", "journal", "thanks", "chat", "tests", "test", "settings", "member", "trust", "deals", "deal", "host", "recordings", "templates", "professions", "partner-apply"];
   // Own phone sign-in (SMS code against our API) replaces Supabase when authMode is "phone".
   const ownAuth = cfg.authMode === "phone" && !!apiBase;
@@ -52,7 +52,7 @@
     membership: "membership", notifications: "notifications", profile: "profile", admin: "admin",
     experts: "experts", "admin-experts": "adminExperts", learn: "learn", reads: "reads", course: "learn", lesson: "learn", team: "team", "admin-learn": "adminLearn",
     announcements: "announcements", "admin-announcements": "adminAnnouncements",
-    discounts: "discounts", card: "card", "my-card": "myCard", partner: "partner", "admin-discounts": "adminDiscounts", feedback: "feedback", "admin-stats": "adminStats", "admin-feedback": "adminFeedback", "admin-referrals": "adminReferrals", "admin-staff": "adminStaff", business: "business", "admin-loans": "adminLoans", certificate: "certificate", checkin: "checkin", polls: "polls", "admin-pulse": "adminPulse", "admin-polls": "adminPolls", "admin-learning-orders": "adminLearningOrders", services: "services", messages: "messages", chat: "chat", "admin-chats": "adminChats", tests: "tests", test: "test", settings: "settings", member: "member", trust: "trust", "admin-trust": "adminTrust", deals: "deals", deal: "deal", "admin-deals": "adminDeals", "admin-partners": "adminPartners", blogger: "blogger", "admin-signups": "adminSignups", "admin-bans": "adminBans", "admin-activity": "adminActivity", "admin-subscriptions": "adminSubscriptions", "admin-proposals": "adminProposals", host: "host", recordings: "recordings", books: "books", templates: "templates", professions: "professions", "partner-apply": "partnerApply", me: "me"
+    discounts: "discounts", card: "card", "my-card": "myCard", partner: "partner", "admin-discounts": "adminDiscounts", feedback: "feedback", "admin-stats": "adminStats", "admin-channels": "adminChannels", "admin-feedback": "adminFeedback", "admin-referrals": "adminReferrals", "admin-staff": "adminStaff", business: "business", "admin-loans": "adminLoans", certificate: "certificate", checkin: "checkin", polls: "polls", "admin-pulse": "adminPulse", "admin-polls": "adminPolls", "admin-learning-orders": "adminLearningOrders", services: "services", messages: "messages", chat: "chat", "admin-chats": "adminChats", tests: "tests", test: "test", settings: "settings", member: "member", trust: "trust", "admin-trust": "adminTrust", deals: "deals", deal: "deal", "admin-deals": "adminDeals", "admin-partners": "adminPartners", blogger: "blogger", "admin-signups": "adminSignups", "admin-bans": "adminBans", "admin-activity": "adminActivity", "admin-subscriptions": "adminSubscriptions", "admin-proposals": "adminProposals", host: "host", recordings: "recordings", books: "books", templates: "templates", professions: "professions", "partner-apply": "partnerApply", me: "me"
   };
   let user = null, profile = null, roles = null, active = APP === "admin" ? "admin-stats" : "overview";
   const token = () => sessionStorage.getItem(KEY);
@@ -3356,6 +3356,160 @@
     if (s.whatsapp) html += '<p class="muted">' + esc(s.whatsapp.configured ? t("stats.waConfigured", { pending: s.whatsapp.pending, sent: s.whatsapp.sent_30d }) : t("stats.waNotConfigured", { pending: s.whatsapp.pending })) + "</p>";
     content.innerHTML = html;
     try { content.prepend(await ownerReport()); } catch { /* report is optional */ }
+    const go = document.createElement("div"); go.className = "receipt-actions ch-entry";
+    go.innerHTML = '<button type="button" class="primary-button" data-view="admin-channels">' + esc(t("nav.adminChannels")) + "</button>";
+    content.prepend(go);
+  }
+
+  // ---------- Sales channels: every channel in one chain (reach or sent -> views -> visits -> sign-ups -> wrote -> paid), numbers only ----------
+  // Channel tags live in channels.js (easy to extend); outside numbers (Metricool, WhatsApp log) in channel-metrics.json, published with the web.
+  let chPeriod = "d7", chCache = {}, chMetrics = null;
+  const CH_PERIODS = { today: [0, 0], yesterday: [1, 1], d7: [0, 6], d30: [0, 29] };
+  const chDayOf = ts => new Date(new Date(ts).getTime() + 5 * 3600000).toISOString().slice(0, 10);
+  const chShift = n => new Date(Date.now() + 5 * 3600000 - n * 86400000).toISOString().slice(0, 10);
+  async function chLib() {
+    if (window.FriendsChannels) return window.FriendsChannels;
+    await new Promise(res => { const s = document.createElement("script"); s.src = "channels.js"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    return window.FriendsChannels || { CHANNELS: ["direct", "other"], channelOf: v => v ? "other" : "direct" };
+  }
+  async function chReport(days) {
+    const hit = chCache[days];
+    if (hit && Date.now() - hit.at < 60000) return hit.data;
+    const data = await api("/v1/admin/report?days=" + days);
+    chCache[days] = { at: Date.now(), data };
+    return data;
+  }
+  async function chLoadMetrics() {
+    try { const r = await fetch("channel-metrics.json", { cache: "no-cache" }); chMetrics = r.ok ? await r.json() : { days: {} }; } catch { chMetrics = { days: {} }; }
+    return chMetrics;
+  }
+  // Windows: [from, to] as days back from today (Asia/Almaty); the previous window has the same length right before it.
+  function chWindows(p) {
+    const [a, b] = CH_PERIODS[p], len = b - a + 1;
+    const days = (x, y) => { const out = []; for (let i = y; i >= x; i--) out.push(chShift(i)); return out; };
+    return { cur: days(a, b), prev: days(b + 1, b + len), need: b + len + 1 };
+  }
+  const chNum = v => v == null ? null : Number(v) || 0;
+  const chSum = (xs) => xs.some(x => x != null) ? xs.reduce((s, x) => s + (x || 0), 0) : null;
+  const chPct = (a, b) => a == null || b == null || !a ? "" : Math.round(b * 100 / a) + "%";
+  const chDelta = (cur, prev) => {
+    if (cur == null || prev == null || !prev) return "";
+    const d = Math.round((cur - prev) * 100 / prev);
+    return '<small class="ch-delta ' + (d > 0 ? "up" : d < 0 ? "down" : "") + '">' + (d > 0 ? "+" : "") + d + "%</small>";
+  };
+  const chVal = v => v == null ? '<span class="muted">' + esc(t("ch.noData")) + "</span>" : esc(String(v));
+  // Tappable number: opens the people behind it.
+  const chTap = (v, kind, ch, d) => v == null ? chVal(v) : '<button type="button" class="ch-tap" data-ch-kind="' + kind + '" data-ch-ch="' + esc(ch || "") + '" data-ch-day="' + esc(d || "") + '">' + esc(String(v)) + "</button>";
+
+  // People lists by window, mapped to channels (registrations by sign-up day; active by days in the app; paid by payment day).
+  function chPeople(r, lib) {
+    const signups = (r.signups || []).map(x => ({ ...x, at: x.created_at, d: chDayOf(x.created_at), ch: lib.channelOf(x.source) }));
+    const visitors = (r.visitors || []).map(x => ({ ...x, at: x.last_seen, ch: lib.channelOf(x.source), days: x.active_days ? String(x.active_days).split(",") : [chDayOf(x.last_seen)] }));
+    const paid = Array.isArray(r.paid) ? r.paid.map(x => ({ ...x, at: x.paid_at, d: chDayOf(x.paid_at), ch: lib.channelOf(x.source) })) : null;
+    return { signups, visitors, paid };
+  }
+  function chPick(pp, kind, days, ch) {
+    const inDays = d => days.includes(d);
+    const byCh = x => !ch || x.ch === ch;
+    if (kind === "signups") return pp.signups.filter(x => inDays(x.d) && byCh(x));
+    if (kind === "active") return pp.visitors.filter(x => x.days.some(inDays) && byCh(x));
+    if (kind === "paid") return pp.paid ? pp.paid.filter(x => inDays(x.d) && byCh(x)) : null;
+    return [];
+  }
+  function chMetricSum(days, ch, field) {
+    const m = (chMetrics && chMetrics.days) || {};
+    return chSum(days.map(d => { const c = m[d] && (ch ? m[d][ch] : null); if (ch) return c ? chNum(c[field]) : null; const all = m[d] ? Object.values(m[d]).map(x => chNum(x[field])) : []; return chSum(all); }));
+  }
+
+  async function adminChannels() {
+    const lib = await chLib();
+    const w = chWindows(chPeriod);
+    // Reports ending today: the long one holds both windows; the shorter ones give visits by tag for the current window.
+    const curEnd = CH_PERIODS[chPeriod][0], curLen = w.cur.length;
+    const [rAll, rCur, rCurOff] = await Promise.all([chReport(Math.min(90, w.need)), chReport(curEnd + curLen), curEnd ? chReport(curEnd) : Promise.resolve(null), chLoadMetrics()]);
+    const pp = chPeople(rAll, lib);
+    const byDay = {}; (rAll.by_day || []).forEach(x => { byDay[String(x.day).slice(0, 10)] = x; });
+    const daySum = (days, f) => chSum(days.map(d => byDay[d] ? chNum(byDay[d][f]) : null));
+    // Visits (devices) by tag for the current window; the previous window = longer report minus current (rounded at 0).
+    const devBy = (r) => { const o = {}; ((r && r.funnel && r.funnel.sources) || []).forEach(x => { const c = lib.channelOf(x.source); o[c] = (o[c] || 0) + (x.devices || 0); }); return o; };
+    const dCur = devBy(rCur), dOff = rCurOff ? devBy(rCurOff) : {}, dAll = devBy(rAll);
+    const visitsCur = {}, visitsPrev = {};
+    lib.CHANNELS.forEach(c => { visitsCur[c] = Math.max(0, (dCur[c] || 0) - (dOff[c] || 0)); visitsPrev[c] = Math.max(0, (dAll[c] || 0) - (dCur[c] || 0)); });
+    const paidKnown = !!pp.paid;
+    const kpiPaid = (r) => r ? { n: r.kpi.paid_count || 0, s: r.kpi.paid_sum || 0 } : { n: 0, s: 0 };
+    const pAll = kpiPaid(rAll), pCur = kpiPaid(rCur), pOff = kpiPaid(rCurOff);
+    const paidCur = { n: pCur.n - pOff.n, s: pCur.s - pOff.s }, paidPrev = { n: Math.max(0, pAll.n - pCur.n), s: Math.max(0, pAll.s - pCur.s) };
+
+    const row = (ch, days) => {
+      const reach = chMetricSum(days, ch, "reach"), sent = chMetricSum(days, ch, "sent");
+      return { top: reach != null ? reach : sent, isSent: reach == null && sent != null, views: chMetricSum(days, ch, "views"), clicks: chMetricSum(days, ch, "clicks"), replies: chMetricSum(days, ch, "replies"),
+        signups: chPick(pp, "signups", days, ch).length, paid: paidKnown ? chPick(pp, "paid", days, ch).length : null };
+    };
+    const rows = lib.CHANNELS.map(ch => {
+      const c = row(ch, w.cur), p = row(ch, w.prev);
+      c.visits = visitsCur[ch]; p.visits = visitsPrev[ch];
+      if (c.clicks == null) c.clicks = c.visits || null; if (p.clicks == null) p.clicks = p.visits || null;
+      return { ch, c, p };
+    });
+    const tot = (f, which) => chSum(rows.map(r => r[which][f]));
+    const chips = '<div class="chip-row tpl-chips">' + Object.keys(CH_PERIODS).map(k => '<button type="button" class="chip' + (k === chPeriod ? " active" : "") + '" data-ch-period="' + k + '">' + esc(t("ch." + k)) + "</button>").join("") + "</div>";
+    const tile = (label, cur, prev, tap) => '<article class="kpi-card"><p>' + esc(label) + "</p><strong>" + (tap || chVal(cur)) + "</strong>" + chDelta(cur, prev) + "</article>";
+    const sCur = w.cur.length === 1 ? w.cur[0] : "", signCur = chPick(pp, "signups", w.cur).length, signPrev = chPick(pp, "signups", w.prev).length;
+    const actCur = daySum(w.cur, "active"), actPrev = daySum(w.prev, "active");
+    const paidN = paidKnown ? chPick(pp, "paid", w.cur).length : paidCur.n, paidNP = paidKnown ? chPick(pp, "paid", w.prev).length : paidPrev.n;
+    const summary = '<div class="kpi-grid" id="ch-summary">' +
+      tile(t("ch.reach"), tot("top", "c"), tot("top", "p")) + tile(t("ch.views"), tot("views", "c"), tot("views", "p")) +
+      tile(t("ch.devices"), daySum(w.cur, "devices"), daySum(w.prev, "devices")) + tile(t("ch.clicks"), tot("clicks", "c"), tot("clicks", "p")) +
+      tile(t("ch.signups"), signCur, signPrev, chTap(signCur, "signups", "", sCur)) + tile(t("ch.active"), actCur, actPrev, chTap(actCur, "active", "", sCur)) +
+      tile(t("ch.replies"), tot("replies", "c"), tot("replies", "p")) + tile(t("ch.paid"), paidN, paidNP, chTap(paidN, "paid", "", sCur)) + tile(t("ch.sum"), money(paidCur.s), null) + "</div>";
+    const best = rows.filter(r => r.c.signups > 0).sort((a, b) => b.c.signups - a.c.signups || (b.c.visits || 0) - (a.c.visits || 0))[0];
+    const bestHtml = best ? '<p class="ch-best" id="ch-best"><span class="muted">' + esc(t("ch.best")) + ":</span> <strong>" + esc(t("ch.name." + best.ch)) + "</strong> " + best.c.signups + "</p>" : "";
+    // One card per channel: the chain of steps with the conversion between neighbours.
+    const step = (label, cur, prev, tap) => '<div class="ch-step"><span>' + esc(label) + "</span><strong>" + (tap || chVal(cur)) + "</strong>" + chDelta(cur, prev) + "</div>";
+    const arrow = (a, b) => '<div class="ch-arrow" aria-hidden="true">' + (chPct(a, b) ? esc(chPct(a, b)) : "\u2192") + "</div>";
+    const card = r => '<article class="ch-card" data-ch-row="' + r.ch + '"><h3>' + esc(t("ch.name." + r.ch)) + '</h3><div class="ch-chain">' +
+      step(t(r.c.isSent || /^(wa|tg)_/.test(r.ch) ? "ch.sent" : "ch.reachOnly"), r.c.top, r.p.top) + arrow(null, null) + step(t("ch.views"), r.c.views, r.p.views) + arrow(r.c.views, r.c.clicks) +
+      step(t("ch.clicks"), r.c.clicks, r.p.clicks) + arrow(r.c.clicks, r.c.signups) + step(t("ch.signups"), r.c.signups, r.p.signups, chTap(r.c.signups, "signups", r.ch, sCur)) +
+      arrow(r.c.signups, r.c.paid) + step(t("ch.paid"), r.c.paid, r.p.paid, chTap(r.c.paid, "paid", r.ch, sCur)) + step(t("ch.replies"), r.c.replies, r.p.replies) + "</div></article>";
+    const hasData = r => r.c.top != null || r.c.views != null || r.c.visits || r.c.signups || r.c.replies != null || r.c.paid || r.p.signups || r.p.top != null || r.p.views != null;
+    const shown = rows.filter(hasData).sort((a, b) => b.c.signups - a.c.signups || (b.c.clicks || 0) - (a.c.clicks || 0) || (b.c.views || 0) - (a.c.views || 0));
+    const empty = rows.filter(r => !hasData(r));
+    const table = '<div class="ch-cards" id="ch-table">' + shown.map(card).join("") + "</div>" +
+      (empty.length ? '<details class="ch-empty"><summary>' + esc(t("ch.noData")) + ": " + empty.length + '</summary><div class="ch-cards">' + empty.map(card).join("") + "</div></details>" : "");
+    // By day: every number from the app (by_day, people lists) plus the outside numbers.
+    const dayHead = "<tr><th>" + esc(t("ch.day")) + '</th><th class="num">' + esc(t("ch.reach")) + '</th><th class="num">' + esc(t("ch.views")) + '</th><th class="num">' + esc(t("ch.sent")) + '</th><th class="num">' + esc(t("ch.devices")) +
+      '</th><th class="num">' + esc(t("ch.signups")) + '</th><th class="num">%</th><th class="num">' + esc(t("ch.active")) + '</th><th class="num">' + esc(t("ch.replies")) + '</th><th class="num">' + esc(t("ch.paid")) + "</th></tr>";
+    const dayRows = w.cur.map(d => {
+      const reach = chMetricSum([d], null, "reach"), views = chMetricSum([d], null, "views"), sent = chMetricSum([d], null, "sent"), replies = chMetricSum([d], null, "replies");
+      const dev = byDay[d] ? chNum(byDay[d].devices) : null, s = chPick(pp, "signups", [d]).length, a = byDay[d] ? chNum(byDay[d].active) : null, pd = paidKnown ? chPick(pp, "paid", [d]).length : null;
+      return '<tr data-ch-date="' + d + '"><th scope="row">' + esc(day(d + "T12:00:00+05:00")) + '</th><td class="num">' + chVal(reach) + '</td><td class="num">' + chVal(views) + '</td><td class="num">' + chVal(sent) + '</td><td class="num">' + chVal(dev) +
+        '</td><td class="num">' + chTap(s, "signups", "", d) + '</td><td class="num ch-conv">' + esc(chPct(dev, s)) + '</td><td class="num">' + chTap(a, "active", "", d) + '</td><td class="num">' + chVal(replies) + '</td><td class="num">' + chTap(pd, "paid", "", d) + "</td></tr>";
+    }).join("");
+    const daysTable = "<h3>" + esc(t("ch.byDay")) + '</h3><div class="table-scroll"><table class="data-table ch-days" id="ch-days"><thead>' + dayHead + "</thead><tbody>" + dayRows + "</tbody></table></div>";
+    const upd = chMetrics && chMetrics.updated_at ? '<p class="muted ch-upd">' + esc(t("ch.updated")) + ": " + esc(date(chMetrics.updated_at)) + "</p>" : "";
+    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + bestHtml + table + daysTable + upd + "</section>";
+    content.querySelectorAll("[data-ch-period]").forEach(b => b.addEventListener("click", () => { chPeriod = b.dataset.chPeriod; adminChannels().catch(x => status(x.message, true)); }));
+    content.querySelectorAll("[data-ch-kind]").forEach(b => b.addEventListener("click", () => chShowPeople(pp, b.dataset.chKind, b.dataset.chCh, b.dataset.chDay ? [b.dataset.chDay] : w.cur)));
+  }
+
+  // The people behind a number: time, name, phone, source and channel, city, path before sign-up, minutes, top screens, gender, age.
+  function chShowPeople(pp, kind, ch, days) {
+    const list = chPick(pp, kind, days, ch || "");
+    const nd = '<span class="muted">' + esc(t("ch.noData")) + "</span>";
+    const f = (label, v) => '<div class="ch-f"><span class="muted">' + esc(label) + "</span> " + (v == null || v === "" ? nd : v) + "</div>";
+    const has = (x, k) => Object.prototype.hasOwnProperty.call(x, k);
+    const tel = ph => ph ? '<a href="https://wa.me/' + esc(String(ph).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(ph) + "</a>" : "";
+    const gender = x => has(x, "gender") && x.gender ? esc(t("ch.g." + x.gender)) : null;
+    const cards = (list || []).map(x => '<article class="invoice-card ch-person"><div class="invoice-top"><div><h3>' + esc(x.name || t("rep.noName")) + "</h3><small>" + esc(x.at ? date(x.at) : "") + "</small></div>" +
+      (kind === "paid" && x.amount != null ? '<span class="pill">' + esc(money(x.amount)) + "</span>" : "") + "</div>" +
+      f(t("ch.p.phone"), tel(x.phone)) + f(t("ch.p.source"), (x.source ? esc(x.source) + " · " : "") + esc(t("ch.name." + x.ch))) + f(t("ch.p.city"), has(x, "city") && x.city ? esc(x.city) : null) +
+      f(t("ch.p.gender"), gender(x)) + f(t("ch.p.age"), has(x, "age") && x.age != null ? esc(String(x.age)) : null) + (kind === "signups" ? f(t("ch.p.signup"), x.verified ? "✓" : "") : f(t("ch.p.signup"), x.created_at ? esc(date(x.created_at)) : null)) +
+      f(t("ch.p.path"), x.path ? esc(x.path) : null) + f(t("ch.p.minutes"), x.minutes != null ? esc(String(x.minutes)) : null) + f(t("ch.p.top"), x.top_views ? esc(x.top_views) : null) + "</article>").join("");
+    const titleBits = [t("ch." + kind), ch ? t("ch.name." + ch) : "", days.length === 1 ? day(days[0] + "T12:00:00+05:00") : t("ch." + chPeriod)].filter(Boolean).join(" · ");
+    content.innerHTML = '<button type="button" class="text-button" id="ch-back">← ' + esc(t("nav.adminChannels")) + "</button>" +
+      panel(titleBits, String(list ? list.length : 0), list == null ? nd : (cards || '<p class="muted">0</p>'));
+    content.querySelector("#ch-back").addEventListener("click", () => adminChannels().catch(x => status(x.message, true)));
+    window.scrollTo(0, 0);
   }
 
   async function adminFeedback(eventId) {
@@ -5982,7 +6136,7 @@
     content.querySelectorAll("[data-deal]").forEach(b => b.addEventListener("click", () => { dealId = b.dataset.deal; render("deal"); }));
   }
 
-  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return learn(); }, books: () => { switchCatalog("books"); return learn(); }, reads, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
+  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return learn(); }, books: () => { switchCatalog("books"); return learn(); }, reads, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-channels": adminChannels, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
 
   function allowed(view) {
     if (!RENDERERS[view]) return false;

@@ -1438,3 +1438,6 @@ html[data-palette="sunset"] .pill,html[data-palette="sunset"] .primary-button,ht
 html[data-palette="mintfresh"] .pill{background:#ffffff;color:#235347}
 html[data-palette="sunset"] .pill{background:color-mix(in srgb,#FFA586 22%,#161E2F);color:#FFA586}
 html[data-palette="espresso"] .pill{background:color-mix(in srgb,#C48A5A 22%,#2B1D17);color:#E7D6C1}
+html[data-theme="dark"][data-palette="sunset"] .card-cta{background:linear-gradient(120deg,#B51A2B,#d9534a);color:#F5F1EE}
+html[data-theme="dark"][data-palette="espresso"] .card-cta{background:color-mix(in srgb,#C48A5A 45%,#2B1D17);color:#FAF6F0}
+html[data-palette="mintfresh"] .card-cta{background:#235347;color:#DAF1DE}

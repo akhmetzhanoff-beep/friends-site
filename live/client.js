@@ -3792,6 +3792,14 @@
     const block = chBlock;
     const line = (name, val) => '<div class="list-row ch-line"><div><strong>' + esc(name) + "</strong></div><span class=\"ch-lv\">" + esc(val) + "</span></div>";
     const fu = rCur.funnel || {};
+    // Main path by steps (07.12): how many reached each step and the share from the previous one.
+    const stepsArr = Array.isArray(rCur.steps) ? rCur.steps : [];
+    const stepsBlock = stepsArr.length ? block("ch-steps", t("ch.steps"), null, stepsArr.map((x, i) => {
+      const prev = i > 0 ? stepsArr[i - 1].value : 0;
+      const pct = i > 0 && prev ? " · " + Math.round(x.value / prev * 100) + "%" : "";
+      const extra = (x.sum ? " · " + money(x.sum) : "") + (x.pending ? " · " + t("ch.stepPending", { n: chFmt(x.pending) }) : "");
+      return line((i + 1) + ". " + t("ch.step." + x.key), chFmt(x.value) + pct + extra);
+    }).join("")) : "";
     const exits = (fu.exits || []).length ? block("ch-exits", t("ch.exits"), null, fu.exits.map(x => line(scrName(x.screen), chFmt(x.sessions) + " " + t("ch.sessions"))).join("")) : "";
     const LEAD_STEPS = ["hero-submit", "gift-shown", "gift-submit", "sheet-shown", "sheet-submit", "sheet-wa", "sheet-close", "lead-invalid", "verify-done", "verify-fail-open"];
     const leadRows = LEAD_STEPS.map(n => [n, ((fu.lead || []).find(x => x.name === n) || {}).devices || 0]).filter(x => x[1] > 0);
@@ -3807,7 +3815,7 @@
     const people = list("ch-new", "signups", t("ch.newPeople")) + list("ch-visitors", "active", t("ch.visitors")) + (paidKnown ? list("ch-paid", "paid", t("ch.paidList")) : "");
 
     const upd = chMetrics && chMetrics.updated_at ? '<p class="muted ch-upd">' + esc(t("ch.updated")) + ": " + esc(date(chMetrics.updated_at)) + "</p>" : "";
-    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + summary + cards + tiles + exits + leadBlock + views + people + more + upd + "</section>";
+    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + stepsBlock + summary + cards + tiles + exits + leadBlock + views + people + more + upd + "</section>";
     content.querySelectorAll("[data-ch-period]").forEach(b => b.addEventListener("click", () => { chPeriod = b.dataset.chPeriod; adminStats().catch(x => status(x.message, true)); }));
     content.querySelectorAll("[data-ch-kind]").forEach(b => b.addEventListener("click", () => chShowPeople(pp, b.dataset.chKind, b.dataset.chCh, b.dataset.chDay ? [b.dataset.chDay] : w.cur)));
   }
@@ -5937,10 +5945,14 @@
   let nudgeChecked = false;
   const MOODS = ["face1", "face2", "face3", "face4", "face5"];
   const NUDGE_GO = { event_soon: "events", missed_events: "events", poll_open: "polls", crm_sales: "business", jobs_new: "announcements", course_continue: "course", test_try: "test",
-    crm_start: "business", crm_team: "business", learn_start: "learn", ai_try: "learn", chats_join: "messages", discounts_try: "discounts", whatsapp_connect: "profile" };
+    crm_start: "business", crm_team: "business", learn_start: "learn", ai_try: "learn", chats_join: "messages", discounts_try: "discounts", whatsapp_connect: "profile",
+    newbie1: "profile", newbie2: "learn", newbie3: "events", newbie4: "professions", newbie5: "messages", newbie7: "membership" };
   // The «карточка дня» never greets a person at the door: it waits until they have spent
   // NUDGE_AFTER_MS of visible time in the app, and until they are not typing or in another dialog.
-  const NUDGE_AFTER_MS = typeof window.FRIENDS_NUDGE_AFTER_MS === "number" ? window.FRIENDS_NUDGE_AFTER_MS : 7 * 60 * 1000;
+  // A newcomer (first seen on this device less than 8 days ago) gets the first-week card after 90 seconds, not 7 minutes.
+  const FIRST_SEEN = (() => { try { const k = "friends.firstSeen"; let v = Number(localStorage.getItem(k)); if (!v) { v = Date.now(); localStorage.setItem(k, String(v)); } return v; } catch { return Date.now(); } })();
+  const NEWCOMER = Date.now() - FIRST_SEEN < 8 * 86400000;
+  const NUDGE_AFTER_MS = typeof window.FRIENDS_NUDGE_AFTER_MS === "number" ? window.FRIENDS_NUDGE_AFTER_MS : (NEWCOMER ? 90 * 1000 : 7 * 60 * 1000);
   function waitActiveTime(ms) {
     return new Promise(res => {
       let spent = 0, last = Date.now();
@@ -5965,7 +5977,8 @@
     if (!n) return;
     const d = n.data || {};
     const when = d.starts_at ? date(d.starts_at) : "";
-    const icon = ic({ event_soon: "calendar", missed_events: "wave", poll_open: "help", crm_sales: "business", course_continue: "learn", test_try: "test", jobs_new: "briefcase", mood: d.winter ? "coffee" : "sun", crm_start: "trend", crm_team: "users", learn_start: "learn", ai_try: "spark", chats_join: "chat", discounts_try: "percent", whatsapp_connect: "phone" }[n.kind]);
+    const icon = ic({ event_soon: "calendar", missed_events: "wave", poll_open: "help", crm_sales: "business", course_continue: "learn", test_try: "test", jobs_new: "briefcase", mood: d.winter ? "coffee" : "sun", crm_start: "trend", crm_team: "users", learn_start: "learn", ai_try: "spark", chats_join: "chat", discounts_try: "percent", whatsapp_connect: "phone",
+      newbie1: "users", newbie2: "learn", newbie3: "calendar", newbie4: "trend", newbie5: "chat", newbie6: "phone", newbie7: "spark" }[n.kind]);
     const title = t("nudge." + n.kind + ".title" + (n.kind === "mood" && d.winter ? "Winter" : ""), { title: d.title || "", when, name: d.name || "", count: d.count || 0 });
     const text = t("nudge." + n.kind + ".text" + (n.kind === "mood" && d.winter ? "Winter" : ""), { title: d.title || d.question || "", when, name: d.name || "", count: d.count || 0, done: d.done || 0, total: d.total || 0 });
     const dlg = document.createElement("dialog");
@@ -5992,6 +6005,7 @@
       if (n.kind === "course_continue") learnCourse = n.ref;
       if (n.kind === "test_try") { testSlug = n.ref; testResult = null; }
       if (n.kind === "ai_try") learnFilter = "ai";
+      if (n.kind === "newbie6") { window.open("https://wa.me/77010999592?text=" + encodeURIComponent(t("nudge.newbie6.wa")), "_blank", "noopener"); return; }
       render(NUDGE_GO[n.kind]);
     });
     dlg.querySelectorAll("[data-mood]").forEach(b => b.addEventListener("click", async () => {

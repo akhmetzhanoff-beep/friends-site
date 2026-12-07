@@ -25,7 +25,7 @@ function sec(title,v){if(v==null)return "";if(Array.isArray(v))return "<h2>"+tit
 if(typeof v==="object"){var flat=Object.keys(v).every(function(k){return typeof v[k]!=="object"||v[k]===null});
 if(flat)return "<h2>"+title+'</h2><div class="k">'+Object.keys(v).map(function(k){return "<div><b>"+esc(v[k])+"</b><small>"+esc(L[k]||k)+"</small></div>"}).join("")+"</div>";
 return "<h2>"+title+"</h2>"+Object.keys(v).map(function(k){return sec(k,v[k])}).join("")}return ""}
-var N={kpi:"Главное",funnel:"Воронка",sources:"Источники",by_day:"По дням",views:"Что смотрят",signups:"Новые регистрации (без номеров)",visitors:"Кто заходил (без номеров)",paid:"Оплаты (без номеров)"};
+var N={steps:"Путь по шагам (came: зашли, number: оставили номер, verified: подтвердили код, trial: бесплатный месяц, learn_paid: оплатили обучение, member_paid: оплатили резидентство)",kpi:"Главное",funnel:"Воронка",sources:"Источники",by_day:"По дням",views:"Что смотрят",signups:"Новые регистрации (без номеров)",visitors:"Кто заходил (без номеров)",paid:"Оплаты (без номеров)"};
 function load(){document.getElementById("p").innerHTML=[1,7,30,90].map(function(d){return '<button class="'+(d===days?"on":"")+'" data-d="'+d+'">'+(d===1?"Сегодня":d+" дней")+"</button>"}).join("");
 Array.prototype.forEach.call(document.querySelectorAll("[data-d]"),function(b){b.onclick=function(){days=+b.dataset.d;load()}});
 fetch(API+"/v1/reports/stats?days="+days+"&t="+encodeURIComponent(t)).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){

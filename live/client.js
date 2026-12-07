@@ -1227,8 +1227,21 @@
     const ref = (q.get("ref") || q.get("b") || "").trim().toLowerCase() || null;
     const inv = { ref, utm_source: q.get("utm_source"), utm_medium: q.get("utm_medium"), utm_campaign: q.get("utm_campaign") };
     if (!inv.ref && !inv.utm_source) return;
+    // A link with only utm tags keeps an earlier blogger code (and its free-month banner); the utm tags are updated.
+    if (!inv.ref) { const old = readInvite(); if (old && old.ref) inv.ref = old.ref; }
     // an explicit newer link replaces an older stored one (the person opened this blogger's link last)
     store.set(INVITE_KEY, JSON.stringify(inv));
+    if (ref) countRefVisit(ref);
+  }
+  // T309: /live/?ref=CODE links count a visit like the short link page does. The same per-day key as the landing
+  // (fr_v_<code>_<YYYY-MM-DD>, same origin) so a person who came through the short link is not counted twice.
+  function countRefVisit(raw) {
+    const code = String(raw || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!code || APP === "admin") return;
+    const key = "fr_v_" + code + "_" + new Date().toISOString().slice(0, 10);
+    if (store.get(key)) return;
+    store.set(key, "1");
+    try { fetch(apiBase + "/v1/public/partners/" + encodeURIComponent(code) + "/visit", { method: "POST", keepalive: true }).catch(() => undefined); } catch { /* never blocks the app */ }
   }
   async function inviteBanner() {
     const inv = readInvite();

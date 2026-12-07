@@ -24,6 +24,7 @@ THEMES = {
 }
 
 def page(slug, th, title, desc, eb, h1, lead, pills, scenes, nums, cards_h, cards, cta2=None):
+    art = ART[slug]
     t = THEMES[th]
     pay = f"https://friendscommunity.kz/?s=lp_{slug}#pay"
     w = cta2 or ("Задать вопрос", wa(f"Здравствуйте! Я со страницы Friends «{title}». Хочу узнать подробнее."))
@@ -55,6 +56,7 @@ nav .w{{display:flex;align-items:center;justify-content:space-between;height:62p
 .hgrid p{{font-size:19px;color:var(--mut);max-width:540px;margin:24px 0 32px}}
 .ctas{{display:flex;gap:12px;flex-wrap:wrap}}
 .stack{{position:relative;height:520px}}
+.art{{position:relative;height:540px;display:flex;align-items:center;justify-content:center}}.art svg{{width:100%;height:100%;overflow:visible}}
 .pill{{position:absolute;left:8%;right:8%;height:120px;border-radius:999px;display:flex;flex-direction:column;justify-content:flex-start;padding:12px 46px 0;box-shadow:0 26px 50px rgba(0,0,0,.28);
  top:calc(var(--i) * 66px);transform:translateY(40px) scale(.96);opacity:0;animation:in .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * .14s)}}
 .pill span{{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}}.pill b{{font-family:'{t['head']}';font-size:22px;line-height:1.15;font-weight:{t['hw']};text-transform:{t['up']}}}
@@ -85,7 +87,7 @@ ul.ck{{list-style:none;display:grid;gap:8px;margin:6px 0 16px}}ul.ck li:before{{
 .offer{{margin-top:22px;border:1px solid var(--acc);border-radius:20px;padding:18px 22px}}
 footer{{padding:36px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}}footer a{{color:var(--acc)}}
 .stick{{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line);display:none;gap:10px;z-index:40}}.stick .btn{{flex:1;padding:13px 10px;font-size:15px}}
-@media(max-width:820px){{.hgrid{{grid-template-columns:1fr;min-height:auto}}.stack{{height:470px}}.pill{{height:104px;padding:10px 30px 0;top:calc(var(--i) * 60px)}}.nums{{grid-template-columns:1fr 1fr}}.stick{{display:flex}}body{{padding-bottom:70px}}}}
+@media(max-width:820px){{.art{{height:400px}}.hgrid{{grid-template-columns:1fr;min-height:auto}}.stack{{height:470px}}.pill{{height:104px;padding:10px 30px 0;top:calc(var(--i) * 60px)}}.nums{{grid-template-columns:1fr 1fr}}.stick{{display:flex}}body{{padding-bottom:70px}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}.pill,.card{{opacity:1;transform:none}}}}
 </style>
 <script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1106102117865663');fbq('init','194551026765792');fbq('track','PageView');
@@ -95,7 +97,7 @@ document.addEventListener('click',function(e){{var a=e.target.closest('a');if(!a
 <header class="hero"><div class="w hgrid">
 <div><span class="eb">{eb}</span><h1>{h1}</h1><p>{lead}</p>
 <div class="ctas"><a class="btn p" href="{pay}">Вступить в Friends</a><a class="btn o" href="{w[1]}">{w[0]}</a></div></div>
-<div class="stack">{pill_html}</div>
+<div class="art">{art}</div>
 </div></header>
 
 <section class="reel" id="reel" style="height:{len(scenes)*100+60}vh;padding:0"><div class="pin">
@@ -140,6 +142,58 @@ document.querySelectorAll('.card,[data-n]').forEach((el,i)=>{{if(el.classList.co
 
 V = lambda n: f'<video src="/lp/media/{n}.mp4" poster="/lp/media/{n}.jpg" muted loop playsinline preload="none"></video>'
 BIG = lambda w: f'<div class="big">{w}</div>'
+
+ART = {}
+# 1. START (mint): city grows, windows light up, entrepreneur walks in, sun rises
+ART["start"] = """<svg viewBox="0 0 520 520" aria-hidden="true"><style>
+.sun{animation:sun 6s ease-in-out infinite alternate}@keyframes sun{from{transform:translateY(30px)}to{transform:translateY(-10px)}}
+.bd{transform-box:fill-box;transform-origin:bottom;animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scaleY(0)}}
+.wn{animation:win 3s steps(1) infinite}@keyframes win{0%,40%{opacity:.15}41%,100%{opacity:1}}
+.wk{animation:walk 8s linear infinite}@keyframes walk{from{transform:translateX(-60px)}to{transform:translateX(560px)}}
+.lg{transform-origin:0 -16px;animation:lg .45s ease-in-out infinite alternate}@keyframes lg{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+.cl{animation:cl 14s linear infinite}@keyframes cl{from{transform:translateX(-120px)}to{transform:translateX(600px)}}
+</style>
+<circle class="sun" cx="380" cy="150" r="70" fill="#F4FBF5"/>
+<g class="cl" opacity=".8"><ellipse cx="80" cy="110" rx="46" ry="16" fill="#fff"/><ellipse cx="110" cy="100" rx="30" ry="14" fill="#fff"/></g>
+<g fill="#163832"><rect class="bd" x="40" y="250" width="70" height="230" style="animation-delay:.1s"/><rect class="bd" x="120" y="180" width="80" height="300" style="animation-delay:.25s"/><rect class="bd" x="210" y="120" width="90" height="360" style="animation-delay:.4s" fill="#0B2B26"/><rect class="bd" x="310" y="210" width="76" height="270" style="animation-delay:.55s"/><rect class="bd" x="396" y="270" width="84" height="210" style="animation-delay:.7s" fill="#235347"/></g>
+<g fill="#DAF1DE">""" + "".join(f'<rect class="wn" x="{x}" y="{y}" width="12" height="16" rx="2" style="animation-delay:{(i*0.37)%3:.2f}s"/>' for i,(x,y) in enumerate([(x,y) for x in (226,250,274) for y in range(140,460,34)]+[(x,y) for x in (136,166) for y in range(200,460,40)]+[(x,y) for x in (326,356) for y in range(230,460,40)])) + """</g>
+<text x="255" y="108" text-anchor="middle" fill="#235347" font-family="Manrope" font-weight="800" font-size="22">FRIENDS</text>
+<rect x="0" y="480" width="520" height="40" fill="#051F20"/>
+<g class="wk"><g transform="translate(0,480)"><circle cx="0" cy="-58" r="10" fill="#051F20"/><line x1="0" y1="-48" x2="0" y2="-18" stroke="#051F20" stroke-width="7" stroke-linecap="round"/><line class="lg" x1="0" y1="-18" x2="0" y2="0" stroke="#051F20" stroke-width="7" stroke-linecap="round"/><line class="lg" style="animation-direction:alternate-reverse" x1="0" y1="-18" x2="0" y2="0" stroke="#051F20" stroke-width="7" stroke-linecap="round"/><rect x="6" y="-38" width="16" height="12" rx="2" fill="#8EB69B"/></g></g>
+</svg>"""
+# 2. ONLINE (coral): Kazakhstan network, cities light up and connect to Astana
+CITIES=[("Астана",300,170),("Алматы",400,360),("Шымкент",250,400),("Караганда",320,230),("Актобе",120,190),("Атырау",60,260),("Павлодар",380,130),("Өскемен",455,200),("Костанай",200,110),("Кызылорда",190,330),("Тараз",320,390),("Актау",40,350)]
+ART["online"] = """<svg viewBox="0 0 520 480" aria-hidden="true"><style>
+.ln{stroke:#FFA586;stroke-width:2;stroke-dasharray:6 8;animation:dash 2.4s linear infinite;opacity:.8}@keyframes dash{to{stroke-dashoffset:-56}}
+.pt{animation:pt 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pt{0%{transform:scale(.6);opacity:1}100%{transform:scale(3.2);opacity:0}}
+.ct{font-family:Oswald;font-size:15px;fill:#F5F1EE;text-transform:uppercase;letter-spacing:.04em}
+.msg{animation:msg 6s ease-in-out infinite}@keyframes msg{0%,10%{opacity:0;transform:translateY(10px)}20%,80%{opacity:1;transform:none}90%,100%{opacity:0}}
+</style>
+<path d="M30 230 L110 150 L210 90 L330 95 L420 110 L500 170 L490 260 L450 330 L420 390 L300 420 L220 420 L170 360 L90 360 L30 330 Z" fill="#242F49" stroke="#384358" stroke-width="2"/>
+""" + "".join(f'<line class="ln" x1="300" y1="170" x2="{x}" y2="{y}" style="animation-delay:{i*0.2:.1f}s"/>' for i,(n,x,y) in enumerate(CITIES[1:])) + \
+"".join(f'<circle class="pt" cx="{x}" cy="{y}" r="7" fill="#FFA586" style="animation-delay:{i*0.2:.1f}s"/><circle cx="{x}" cy="{y}" r="{8 if i==0 else 5}" fill="{"#B51A2B" if i==0 else "#FFA586"}"/><text class="ct" x="{x+10}" y="{y-8}">{n}</text>' for i,(n,x,y) in enumerate(CITIES)) + """
+<g class="msg"><rect x="300" y="20" width="200" height="54" rx="27" fill="#FFA586"/><text x="400" y="53" text-anchor="middle" font-family="Inter" font-weight="600" font-size="14" fill="#161E2F">+1 партнёр из Шымкента</text></g>
+<g class="msg" style="animation-delay:3s"><rect x="20" y="410" width="220" height="54" rx="27" fill="#B51A2B"/><text x="130" y="443" text-anchor="middle" font-family="Inter" font-weight="600" font-size="14" fill="#F5F1EE">Эфир: разбор бизнеса</text></g>
+</svg>"""
+# 3. OBUCHENIE (espresso): coins fall into a growing chart, books + graduation cap, success
+ART["obuchenie"] = """<svg viewBox="0 0 520 520" aria-hidden="true"><style>
+.cn{animation:fall 3s cubic-bezier(.5,0,.8,.6) infinite}@keyframes fall{0%{transform:translateY(-80px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(300px);opacity:0}}
+.br{transform-box:fill-box;transform-origin:bottom;animation:br 4s ease-in-out infinite}@keyframes br{0%{transform:scaleY(.2)}60%,100%{transform:scaleY(1)}}
+.cap{animation:cap 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes cap{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(4deg)}}
+.ar{stroke-dasharray:500;stroke-dashoffset:500;animation:ar 4s ease-in-out infinite}@keyframes ar{0%{stroke-dashoffset:500}60%,100%{stroke-dashoffset:0}}
+.sp{animation:sp 2s ease-in-out infinite}@keyframes sp{0%,100%{opacity:.2}50%{opacity:1}}
+</style>
+<circle cx="300" cy="230" r="200" fill="#3A2820"/>
+""" + "".join(f'<g class="cn" style="animation-delay:{d}s"><circle cx="{x}" cy="60" r="16" fill="#C48A5A"/><circle cx="{x}" cy="60" r="11" fill="none" stroke="#E7D6C1" stroke-width="2"/><text x="{x}" y="66" text-anchor="middle" font-family="Inter" font-weight="700" font-size="14" fill="#2B1D17">₸</text></g>' for x,d in [(260,0),(330,.7),(400,1.4),(300,2.1),(370,2.6)]) + """
+<g><rect class="br" x="230" y="300" width="44" height="120" rx="6" fill="#6B4A3A"/><rect class="br" x="290" y="250" width="44" height="170" rx="6" fill="#C48A5A" style="animation-delay:.3s"/><rect class="br" x="350" y="190" width="44" height="230" rx="6" fill="#E7D6C1" style="animation-delay:.6s"/><rect class="br" x="410" y="130" width="44" height="290" rx="6" fill="#FAF6F0" style="animation-delay:.9s"/></g>
+<path class="ar" d="M230 300 L300 250 L360 200 L440 120" fill="none" stroke="#C48A5A" stroke-width="5" stroke-linecap="round"/><path d="M440 120 l-22 2 m22 -2 l-4 22" stroke="#C48A5A" stroke-width="5" stroke-linecap="round"/>
+<g><rect x="60" y="390" width="150" height="30" rx="4" fill="#6B4A3A"/><rect x="72" y="360" width="130" height="30" rx="4" fill="#C48A5A"/><rect x="66" y="330" width="140" height="30" rx="4" fill="#E7D6C1"/>
+<text x="136" y="351" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="17" fill="#2B1D17">мини-MBA</text></g>
+<g class="cap"><polygon points="136,250 206,280 136,310 66,280" fill="#FAF6F0"/><rect x="106" y="290" width="60" height="26" rx="4" fill="#FAF6F0"/><line x1="200" y1="282" x2="200" y2="318" stroke="#C48A5A" stroke-width="3"/><circle cx="200" cy="320" r="5" fill="#C48A5A"/></g>
+<g fill="#E7D6C1"><circle class="sp" cx="470" cy="90" r="4"/><circle class="sp" cx="200" cy="200" r="3" style="animation-delay:.6s"/><circle class="sp" cx="480" cy="250" r="3" style="animation-delay:1.2s"/></g>
+<rect x="40" y="420" width="440" height="6" rx="3" fill="#6B4A3A"/>
+</svg>"""
+
 PAGES = {
  "start": ("mint", "Открыть бизнес с поддержкой", "Как открыть бизнес в Казахстане и не ошибиться: 500+ предпринимателей рядом, разбор идеи, рассрочка Kaspi.",
    "Для тех, кто открывает бизнес", 'Свой бизнес — <span class="ac">не в одиночку</span>',

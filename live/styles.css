@@ -1423,3 +1423,18 @@ html[data-theme="dark"] .ch-card{background:var(--fb-card,#242526)}
 .ch-compact .kpi-card p{margin:0;font-size:12px;line-height:1.2}
 .ch-compact .kpi-card strong{font-size:16px}
 .ch-compact .data-table th,.ch-compact .data-table td{padding:4px 6px}
+
+/* Styles from the ad landings (/lp/start, /lp/online, /lp/obuchenie): colours, heading fonts, pill shapes */
+html[data-palette="mintfresh"]{--fb-bg:#DAF1DE;--fb-card:#ffffff;--fb-line:color-mix(in srgb,#ffffff 82%,#051F20 18%);--fb-hover:color-mix(in srgb,#DAF1DE 80%,#051F20 20%);--fb-divider:color-mix(in srgb,#ffffff 70%,#051F20 30%);--fb-text:#051F20;--fb-text-2:#3E5C52;--fb-blue:#235347;--fb-blue-brand:#235347;--fb-blue-hover:#163832;--fb-blue-soft:color-mix(in srgb,#DAF1DE 70%,#235347 30%);--btn-bg:#235347;--btn-hover:#163832;--deep:#163832;--on-accent:#DAF1DE}
+html[data-theme="dark"][data-palette="sunset"]{--fb-bg:#161E2F;--fb-card:#242F49;--fb-line:color-mix(in srgb,#242F49 80%,#F5F1EE 20%);--fb-hover:color-mix(in srgb,#242F49 85%,#F5F1EE 15%);--fb-divider:color-mix(in srgb,#242F49 70%,#F5F1EE 30%);--fb-text:#F5F1EE;--fb-text-2:#A9B1C3;--fb-blue:#FFA586;--fb-blue-brand:#FFA586;--fb-blue-hover:color-mix(in srgb,#FFA586 85%,#fff 15%);--fb-blue-soft:color-mix(in srgb,#242F49 70%,#B51A2B 30%);--btn-bg:#FFA586;--btn-hover:color-mix(in srgb,#FFA586 85%,#000 15%);--deep:#B51A2B;--on-accent:#161E2F}
+html[data-theme="dark"][data-palette="sunset"],html[data-theme="dark"][data-palette="sunset"] body{background:linear-gradient(180deg,#161E2F 0%,#242F49 55%,#3a2238 100%) fixed}
+html[data-theme="dark"][data-palette="espresso"]{--fb-bg:#2B1D17;--fb-card:#3A2820;--fb-line:color-mix(in srgb,#3A2820 80%,#E7D6C1 20%);--fb-hover:color-mix(in srgb,#3A2820 85%,#E7D6C1 15%);--fb-divider:color-mix(in srgb,#3A2820 70%,#E7D6C1 30%);--fb-text:#FAF6F0;--fb-text-2:#C9B8A6;--fb-blue:#C48A5A;--fb-blue-brand:#C48A5A;--fb-blue-hover:color-mix(in srgb,#C48A5A 85%,#fff 15%);--fb-blue-soft:color-mix(in srgb,#3A2820 75%,#C48A5A 25%);--btn-bg:#C48A5A;--btn-hover:color-mix(in srgb,#C48A5A 85%,#000 15%);--deep:#1f140f;--on-accent:#2B1D17}
+html[data-palette="mintfresh"] .primary-button,html[data-palette="sunset"] .primary-button,html[data-palette="espresso"] .primary-button{background:var(--btn-bg);color:var(--on-accent)}
+html[data-palette="mintfresh"] h1,html[data-palette="mintfresh"] h2,html[data-palette="mintfresh"] h3{font-family:Manrope,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+html[data-palette="sunset"] h1,html[data-palette="sunset"] h2,html[data-palette="sunset"] h3{font-family:Oswald,system-ui,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+html[data-palette="espresso"] h1,html[data-palette="espresso"] h2,html[data-palette="espresso"] h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}
+html[data-palette="mintfresh"] .pill,html[data-palette="mintfresh"] .primary-button,html[data-palette="mintfresh"] .outline-button{border-radius:28px}
+html[data-palette="sunset"] .pill,html[data-palette="sunset"] .primary-button,html[data-palette="sunset"] .outline-button,html[data-palette="espresso"] .pill,html[data-palette="espresso"] .primary-button,html[data-palette="espresso"] .outline-button{border-radius:999px}
+html[data-palette="mintfresh"] .pill{background:#ffffff;color:#235347}
+html[data-palette="sunset"] .pill{background:color-mix(in srgb,#FFA586 22%,#161E2F);color:#FFA586}
+html[data-palette="espresso"] .pill{background:color-mix(in srgb,#C48A5A 22%,#2B1D17);color:#E7D6C1}

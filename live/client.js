@@ -127,13 +127,18 @@
     } catch { /* statistics only */ }
   }
   // Palettes: id -> [base mode, theme-color]. Navy is the default.
-  const PALETTES = {"olive": ["light", "#f3ead6"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"], "light": ["light", "#ffffff"]};
+  const PALETTES = {"mintfresh": ["light", "#DAF1DE"], "sunset": ["dark", "#161E2F"], "espresso": ["dark", "#2B1D17"], "olive": ["light", "#f3ead6"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"], "light": ["light", "#ffffff"]};
   function applyTheme(mode) {
     const id = PALETTES[mode] ? mode : "olive";
     const m = PALETTES[id][0];
     const root = document.documentElement;
     root.dataset.theme = m;
     root.dataset.palette = id;
+    const font = { mintfresh: "Manrope:wght@600;800", sunset: "Oswald:wght@500;700", espresso: "Cormorant+Garamond:wght@600;700" }[id];
+    if (font && !document.getElementById("pal-font-" + id)) {
+      const l = document.createElement("link"); l.id = "pal-font-" + id; l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=" + font + "&display=swap"; document.head.appendChild(l);
+    }
     const accent = store.get("friends.accent");
     delete root.dataset.accent; void accent;
     const bg = getComputedStyle(root).getPropertyValue("--fb-bg").trim() || PALETTES[id][1];
@@ -141,7 +146,7 @@
   }
   const themeChoice = () => document.documentElement.dataset.palette || "olive";
   try { applyTheme(localStorage.getItem(THEME_KEY)); } catch { applyTheme("olive"); }
-  const PAL_SW = {"olive": "conic-gradient(#6b6b3a 0 33%,#e3d3b0 0 66%,#b4532a 0)", "olivecream": "conic-gradient(#707a3c 0 33%,#f4ecdc 0 66%,#4a3020 0)", "olivesage": "conic-gradient(#5c6532 0 33%,#b7c4a1 0 66%,#faf6ee 0)", "mocha": "conic-gradient(#a47864 0 33%,#e8c4bb 0 66%,#f8f3ea 0)", "cloud": "conic-gradient(#f0eee9 0 33%,#3a3a3a 0 66%,#7a7d4a 0)", "sage": "conic-gradient(#a3b18a 0 33%,#f3ead8 0 66%,#c4673f 0)", "camel": "conic-gradient(#1f2a44 0 33%,#c19a6b 0 66%,#ffffff 0)", "butter": "conic-gradient(#f6e7a1 0 33%,#9caf88 0 66%,#ffffff 0)", "cherry": "conic-gradient(#9b1b30 0 33%,#e6d5c3 0 66%,#111111 0)", "lavender": "conic-gradient(#b8a6e0 0 33%,#d9c8f0 0 66%,#fbf7f0 0)", "emerald": "conic-gradient(#0f4d3c 0 33%,#d4af37 0 66%,#0d0d0d 0)", "skysand": "conic-gradient(#a7c7e7 0 33%,#e6d6bd 0 66%,#36393d 0)", "burgundy": "conic-gradient(#6d1a2a 0 33%,#e7a1a8 0 66%,#e9dccb 0)", "mint": "conic-gradient(#b8e2cf 0 33%,#f7b89a 0 66%,#ffffff 0)", "mustard": "conic-gradient(#d4a72c 0 33%,#1f7a7a 0 66%,#f5ecd7 0)", "choco": "conic-gradient(#4a2c1d 0 33%,#c08552 0 66%,#e6d2b5 0)", "rose": "conic-gradient(#c9a0a0 0 33%,#9a9a9a 0 66%,#ffffff 0)", "forest": "conic-gradient(#2d4a32 0 33%,#7d8a4f 0 66%,#ece4d4 0)", "cobalt": "conic-gradient(#1f4fbf 0 33%,#f2792b 0 66%,#ffffff 0)", "redblack": "conic-gradient(#111111 0 33%,#ffffff 0 66%,#d62828 0)", "navy": "conic-gradient(#0b1220 0 33%,#131c2e 0 66%,#4599ff 0)", "light": "conic-gradient(#f0f2f5 0 33%,#ffffff 0 66%,#1468d8 0)", "dark": "conic-gradient(#18191a 0 33%,#242526 0 66%,#4599ff 0)"};
+  const PAL_SW = {"mintfresh": "conic-gradient(#051F20 0 33%,#235347 0 66%,#DAF1DE 0)", "sunset": "conic-gradient(#161E2F 0 33%,#FFA586 0 66%,#B51A2B 0)", "espresso": "conic-gradient(#2B1D17 0 33%,#C48A5A 0 66%,#E7D6C1 0)", "olive": "conic-gradient(#6b6b3a 0 33%,#e3d3b0 0 66%,#b4532a 0)", "olivecream": "conic-gradient(#707a3c 0 33%,#f4ecdc 0 66%,#4a3020 0)", "olivesage": "conic-gradient(#5c6532 0 33%,#b7c4a1 0 66%,#faf6ee 0)", "mocha": "conic-gradient(#a47864 0 33%,#e8c4bb 0 66%,#f8f3ea 0)", "cloud": "conic-gradient(#f0eee9 0 33%,#3a3a3a 0 66%,#7a7d4a 0)", "sage": "conic-gradient(#a3b18a 0 33%,#f3ead8 0 66%,#c4673f 0)", "camel": "conic-gradient(#1f2a44 0 33%,#c19a6b 0 66%,#ffffff 0)", "butter": "conic-gradient(#f6e7a1 0 33%,#9caf88 0 66%,#ffffff 0)", "cherry": "conic-gradient(#9b1b30 0 33%,#e6d5c3 0 66%,#111111 0)", "lavender": "conic-gradient(#b8a6e0 0 33%,#d9c8f0 0 66%,#fbf7f0 0)", "emerald": "conic-gradient(#0f4d3c 0 33%,#d4af37 0 66%,#0d0d0d 0)", "skysand": "conic-gradient(#a7c7e7 0 33%,#e6d6bd 0 66%,#36393d 0)", "burgundy": "conic-gradient(#6d1a2a 0 33%,#e7a1a8 0 66%,#e9dccb 0)", "mint": "conic-gradient(#b8e2cf 0 33%,#f7b89a 0 66%,#ffffff 0)", "mustard": "conic-gradient(#d4a72c 0 33%,#1f7a7a 0 66%,#f5ecd7 0)", "choco": "conic-gradient(#4a2c1d 0 33%,#c08552 0 66%,#e6d2b5 0)", "rose": "conic-gradient(#c9a0a0 0 33%,#9a9a9a 0 66%,#ffffff 0)", "forest": "conic-gradient(#2d4a32 0 33%,#7d8a4f 0 66%,#ece4d4 0)", "cobalt": "conic-gradient(#1f4fbf 0 33%,#f2792b 0 66%,#ffffff 0)", "redblack": "conic-gradient(#111111 0 33%,#ffffff 0 66%,#d62828 0)", "navy": "conic-gradient(#0b1220 0 33%,#131c2e 0 66%,#4599ff 0)", "light": "conic-gradient(#f0f2f5 0 33%,#ffffff 0 66%,#1468d8 0)", "dark": "conic-gradient(#18191a 0 33%,#242526 0 66%,#4599ff 0)"};
   const themeButton = () => '<button type="button" class="theme-toggle palette-btn" data-theme-toggle aria-haspopup="true" aria-label="' + esc(t("theme.pick")) + '" title="' + esc(t("theme.pick")) + '"><span class="pal-dot" style="background:' + PAL_SW[themeChoice()] + '"></span></button>';
   const palName = id => t(["light", "navy", "dark"].includes(id) ? "settings.theme." + id : "theme.p." + id);
   function closePalette() { document.querySelector(".palette-pop")?.remove(); }

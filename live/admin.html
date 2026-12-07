@@ -16,7 +16,7 @@
   <title>Friends Admin</title>
   <script>/* In-app browsers (Instagram, Threads) and some private modes block storage: an in-memory copy keeps the app from stopping on the loading screen. */(function(){function mem(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}}["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n];s.setItem("friends.t","1");s.removeItem("friends.t")}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true,writable:true})}catch(_){}}})})();</script>
   <script>try{var t=localStorage.getItem("friends.theme"),a=localStorage.getItem("friends.accent"),r=document.documentElement;r.dataset.theme=t==="light"?"light":"dark";if(t==="navy")r.dataset.palette="navy";if(a&&a!=="blue"&&["teal","violet","green"].indexOf(a)>=0)r.dataset.accent=a}catch(e){document.documentElement.dataset.theme="dark"}</script>
-  <link rel="stylesheet" href="./styles.css?v=202612072029">
+  <link rel="stylesheet" href="./styles.css?v=202612072118">
 </head>
 <body data-app="admin">
   <div class="app-shell">
@@ -67,9 +67,9 @@
     </main>
   </div>
   <dialog class="menu-sheet" id="menu-sheet" aria-labelledby="menu-sheet-title"></dialog>
-  <script src="./config.js?v=202612072029"></script>
-  <script src="./i18n.js?v=202612072029"></script>
-  <script src="./channels.js?v=202612072029"></script>
-  <script src="./client.js?v=202612072029"></script>
+  <script src="./config.js?v=202612072118"></script>
+  <script src="./i18n.js?v=202612072118"></script>
+  <script src="./channels.js?v=202612072118"></script>
+  <script src="./client.js?v=202612072118"></script>
   </body>
 </html>

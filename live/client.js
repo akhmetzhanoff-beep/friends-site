@@ -3777,14 +3777,23 @@
     all.c.paid = paidKnown ? chPick(pp, "paid", w.cur).length : paidCur.n; all.p.paid = paidKnown ? chPick(pp, "paid", w.prev).length : paidPrev.n;
     all.c.sum = paidCur.s;
     const chips = '<div class="chip-row tpl-chips" id="ch-periods">' + Object.keys(CH_PERIODS).map(k => '<button type="button" class="chip' + (k === chPeriod ? " active" : "") + '" data-ch-period="' + k + '">' + esc(t("ch." + k)) + "</button>").join("") + "</div>";
-    const summary = '<article class="ch-card ch-total" id="ch-summary"><h3>' + esc(t("ch.all")) + "</h3>" + chFunnel(all, { topLabel: "ch.reach", day: sCur }) + "</article>";
-    const topLabel = r => r.c.isSent || /^(wa|tg)_/.test(r.ch) ? "ch.sent" : "ch.reachOnly";
-    const card = r => '<article class="ch-card" data-ch-row="' + r.ch + '"><h3>' + esc(t("ch.name." + r.ch)) + "</h3>" + chFunnel(r, { topLabel: topLabel(r), ch: r.ch, day: sCur }) + "</article>";
+    // Compact (07.12): all channels in one table instead of a tall card per channel.
     const hasData = r => r.c.top != null || r.c.views != null || r.c.clicks || r.c.signups || r.c.replies != null || r.c.paid || r.p.signups || r.p.top != null || r.p.views != null;
     const shown = rows.filter(hasData).sort((a, b) => b.c.signups - a.c.signups || (b.c.paid || 0) - (a.c.paid || 0) || (b.c.clicks || 0) - (a.c.clicks || 0) || (b.c.views || 0) - (a.c.views || 0));
-    const empty = rows.filter(r => !hasData(r));
-    const cards = '<h3 class="ch-h">' + esc(t("ch.byChannel")) + '</h3><div class="ch-cards" id="ch-table">' + shown.map(card).join("") + "</div>" +
-      (empty.length ? '<details class="ch-empty"><summary>' + esc(t("ch.emptyN", { n: empty.length })) + '</summary><div class="ch-cards">' + empty.map(card).join("") + "</div></details>" : "");
+    const cell = (r, k, ch, lab) => {
+      const v = r.c[k], sr = lab ? '<span class="ch-sr">' + esc(k === "top" ? t("ch.reachOnly") : t("ch." + k)) + " </span>" : "";
+      const open = '<td class="ch-fstep" data-step="' + k + '">' + sr;
+      if (v == null) return open.replace('class="ch-fstep"', 'class="ch-fstep ch-nodata"') + '<span class="ch-nd">·</span></td>';
+      const n = '<span class="ch-n">' + esc(chFmt(v)) + "</span>" + (k === "paid" && r.c.sum ? " <small>" + esc(money(r.c.sum)) + "</small>" : "");
+      return open + ((k === "signups" || k === "paid") && v > 0
+        ? '<button type="button" class="ch-tcell ch-tap" data-ch-kind="' + k + '" data-ch-ch="' + esc(ch) + '" data-ch-day="' + esc(sCur) + '">' + n + "</button>"
+        : n) + "</td>";
+    };
+    const trow = (name, r, ch, total) => "<tr" + (total ? ' class="ch-trow-all"' : ' class="ch-card" data-ch-row="' + esc(ch) + '"') + '><th scope="row">' + esc(name) + "</th>" + CH_STEPS.map(k => cell(r, k, ch, total)).join("") + "</tr>";
+    const hrow = "<tr><th>" + esc(t("ch.channel")) + "</th>" + CH_STEPS.map(k => "<th>" + esc(k === "top" ? t("ch.reachOnly") : t("ch." + k)) + "</th>").join("") + "</tr>";
+    const summary = "";
+    const cards = '<div class="table-scroll ch-tablewrap"><table class="data-table ch-table"><thead id="ch-summary">' + hrow + trow(t("ch.all"), all, "", true) + '</thead><tbody id="ch-table">' +
+      shown.map(r => trow(t("ch.name." + r.ch), r, r.ch, false)).join("") + "</tbody></table></div>";
 
     // The rest of the report for the same period.
     const k = rCur.kpi || {};
@@ -3794,28 +3803,28 @@
     const fu = rCur.funnel || {};
     // Main path by steps (07.12): how many reached each step and the share from the previous one.
     const stepsArr = Array.isArray(rCur.steps) ? rCur.steps : [];
-    const stepsBlock = stepsArr.length ? block("ch-steps", t("ch.steps"), null, stepsArr.map((x, i) => {
+    const stepsBlock = stepsArr.length ? block("ch-steps", t("ch.steps"), null, '<div class="ch-steps-row">' + stepsArr.map((x, i) => {
       const prev = i > 0 ? stepsArr[i - 1].value : 0;
-      const pct = i > 0 && prev ? " · " + Math.round(x.value / prev * 100) + "%" : "";
-      const extra = (x.sum ? " · " + money(x.sum) : "") + (x.pending ? " · " + t("ch.stepPending", { n: chFmt(x.pending) }) : "");
-      return line((i + 1) + ". " + t("ch.step." + x.key), chFmt(x.value) + pct + extra);
-    }).join("")) : "";
-    const exits = (fu.exits || []).length ? block("ch-exits", t("ch.exits"), null, fu.exits.map(x => line(scrName(x.screen), chFmt(x.sessions) + " " + t("ch.sessions"))).join("")) : "";
+      const pct = i > 0 && prev ? Math.round(x.value / prev * 100) + "%" : "";
+      const extra = [pct, x.sum ? money(x.sum) : "", x.pending ? t("ch.stepPending", { n: chFmt(x.pending) }) : ""].filter(Boolean).join(" · ");
+      return '<div class="ch-step"><small>' + esc(t("ch.step." + x.key)) + "</small><strong>" + esc(chFmt(x.value)) + "</strong>" + (extra ? "<small>" + esc(extra) + "</small>" : "") + "</div>";
+    }).join("") + "</div>") : "";
+    const exits = (fu.exits || []).length ? block("ch-exits", t("ch.exits"), null, fu.exits.slice(0, 8).map(x => line(scrName(x.screen), chFmt(x.sessions) + " " + t("ch.sessions"))).join("")) : "";
     const LEAD_STEPS = ["hero-submit", "gift-shown", "gift-submit", "sheet-shown", "sheet-submit", "sheet-wa", "sheet-close", "lead-invalid", "verify-done", "verify-fail-open"];
     const leadRows = LEAD_STEPS.map(n => [n, ((fu.lead || []).find(x => x.name === n) || {}).devices || 0]).filter(x => x[1] > 0);
     const leadBlock = leadRows.length ? block("ch-lead", t("ch.lead"), null, leadRows.map(([n, v]) => line(scrName(n), chFmt(v) + " " + t("ch.people"))).join("")) : "";
-    const views = (rCur.views || []).length ? block("ch-sections", t("ch.sections"), null, rCur.views.map(x => line(scrName(x.view), chFmt(x.people) + " " + t("ch.people") + " · " + chFmt(x.minutes) + " " + t("ch.minShort"))).join("")) : "";
+    const views = (rCur.views || []).length ? block("ch-sections", t("ch.sections"), null, rCur.views.slice(0, 8).map(x => line(scrName(x.view), chFmt(x.people) + " " + t("ch.people") + " · " + chFmt(x.minutes) + " " + t("ch.minShort"))).join("")) : "";
     const LIMIT = 15;
     const list = (id, kind, h) => {
       const xs = chPick(pp, kind, w.cur) || [];
       if (!xs.length) return "";
       const more = xs.length > LIMIT ? '<button type="button" class="outline-button ch-more" data-ch-kind="' + kind + '" data-ch-ch="" data-ch-day="">' + esc(t("ch.allN", { n: xs.length })) + " ›</button>" : "";
-      return block(id, h, xs.length, '<div class="ch-minis">' + xs.slice(0, LIMIT).map(x => chMini(x, kind)).join("") + "</div>" + more);
+      return '<details class="ch-fold" id="' + id + '"' + (kind === "signups" ? " open" : "") + "><summary>" + esc(h) + ' <span class="pill">' + esc(chFmt(xs.length)) + '</span></summary><div class="ch-minis">' + xs.slice(0, LIMIT).map(x => chMini(x, kind)).join("") + "</div>" + more + "</details>";
     };
     const people = list("ch-new", "signups", t("ch.newPeople")) + list("ch-visitors", "active", t("ch.visitors")) + (paidKnown ? list("ch-paid", "paid", t("ch.paidList")) : "");
 
     const upd = chMetrics && chMetrics.updated_at ? '<p class="muted ch-upd">' + esc(t("ch.updated")) + ": " + esc(date(chMetrics.updated_at)) + "</p>" : "";
-    content.innerHTML = '<section class="ch-view" id="ch-view">' + chips + stepsBlock + summary + cards + tiles + exits + leadBlock + views + people + more + upd + "</section>";
+    content.innerHTML = '<section class="ch-view ch-compact" id="ch-view">' + chips + stepsBlock + summary + cards + tiles + '<div class="ch-cols">' + exits + leadBlock + views + "</div>" + people + more + upd + "</section>";
     content.querySelectorAll("[data-ch-period]").forEach(b => b.addEventListener("click", () => { chPeriod = b.dataset.chPeriod; adminStats().catch(x => status(x.message, true)); }));
     content.querySelectorAll("[data-ch-kind]").forEach(b => b.addEventListener("click", () => chShowPeople(pp, b.dataset.chKind, b.dataset.chCh, b.dataset.chDay ? [b.dataset.chDay] : w.cur)));
   }

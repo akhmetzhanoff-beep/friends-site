@@ -127,7 +127,7 @@
     } catch { /* statistics only */ }
   }
   // Palettes: id -> [base mode, theme-color]. Navy is the default.
-  const PALETTES = {"mintfresh": ["light", "#DAF1DE"], "sunset": ["dark", "#161E2F"], "espresso": ["dark", "#2B1D17"], "olive": ["light", "#f3ead6"], "cherry": ["light", "#f5ece2"], "choco": ["light", "#f3e8d8"], "forest": ["light", "#ece4d4"], "navy": ["dark", "#0b1220"], "light": ["light", "#ffffff"]};
+  const PALETTES = {"mintfresh": ["light", "#DAF1DE"], "sunset": ["dark", "#161E2F"], "espresso": ["dark", "#2B1D17"], "olive": ["light", "#f3ead6"], "cherry": ["light", "#f5ece2"], "navy": ["dark", "#0b1220"], "light": ["light", "#ffffff"]};
   function applyTheme(mode) {
     const id = PALETTES[mode] ? mode : "olive";
     const m = PALETTES[id][0];

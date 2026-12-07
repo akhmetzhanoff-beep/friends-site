@@ -1264,11 +1264,13 @@
   }
   async function claimTrial() {
     if (APP === "admin" || store.get(TRIAL_KEY)) return;
-    if (mustVerify()) return; // the free month starts once the number is confirmed (or the code could not be sent)
+    // Founder + analyst, 07.12: the free month opens right at quick entry (before, an unconfirmed number got no trial and hit the
+    // «Доступ закончился» pay wall at once: 9 sign-ups in 7 days, 0 confirmations). The code is still asked before messages,
+    // deals, contacts and payment (server hook on uv tokens + needVerify).
     const inv = readInvite() || {};
     try {
       const r = await api("/v1/me/trial", { method: "POST", body: JSON.stringify({ ref: inv.ref || null, utm_source: inv.utm_source || null, utm_medium: inv.utm_medium || null, utm_campaign: inv.utm_campaign || null }) });
-      store.set(TRIAL_KEY, "1"); store.set(INVITE_KEY, "");
+      store.set(TRIAL_KEY, "1"); store.set(INVITE_KEY, ""); entCache = null;
       if (r.trial_until) { status(t("trial.started", { date: day(r.trial_until) })); trialNotice = r; }
     } catch (x) { if (x.status === 409) { store.set(TRIAL_KEY, "1"); store.set(INVITE_KEY, ""); } }
   }

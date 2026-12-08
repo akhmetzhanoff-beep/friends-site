@@ -2895,7 +2895,7 @@
       box.innerHTML = '<div class="card-cta"><div><strong>' + esc(t("cert.ctaTitle")) + "</strong><p>" + esc(t("cert.ctaText")) + '</p></div><button type="button" class="primary-button" data-view="certificate">' + esc(t("cert.open")) + "</button></div>";
       content.insertBefore(box.firstChild, content.children[1] || null);
     }
-    if (c.preview) content.insertAdjacentHTML("afterbegin", '<p class="app-status dev-note" role="note">' + esc(t("learn.previewBanner", { n: c.free_lessons || 2 })) + "</p>");
+    if (c.preview) content.insertAdjacentHTML("afterbegin", '<p class="app-status dev-note" role="note">' + esc(t("learn.previewBanner", { n: c.free_lessons || 2 })) + (c.bonus_lesson ? " " + esc(t("learn.bonusLesson")) : "") + "</p>");
     content.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.locked === "exam") return status(t("learn.locked.examHint"), true);
       if (b.dataset.locked === "paid") return paidSheet(c.title);
@@ -5108,6 +5108,8 @@
       const r = await api("/v1/me/learning/referral");
       const el = dlg.q("[data-stu-stats]");
       if (el && (r.visits || r.signups)) el.textContent = t("stuShare.stats", { visits: r.visits, signups: r.signups });
+      // T255 reward: the first visit by the personal link opens the 3rd lesson of every course (non-members only)
+      if (el && r.bonus_applies) el.insertAdjacentHTML("afterend", '<p class="stu-bonus" data-stu-bonus>' + esc(t(r.bonus_lesson ? "stuShare.bonusOpen" : "stuShare.bonus")) + "</p>");
     } catch { /* counter is optional */ }
   }
 

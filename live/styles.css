@@ -1204,6 +1204,7 @@ body.fb-open{overflow:hidden}
 .stu-share h3 { margin: 0; }
 .stu-canvas { display: block; width: auto; max-width: 100%; height: min(52vh, 460px); aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
 .stu-stats:empty { display: none; }
+.stu-bonus { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(46,125,50,.10); color: inherit; font-size: 14px; line-height: 1.4; }
 .auth-overlay{overflow-y:auto;overscroll-behavior:contain}
 .auth-overlay:has(.stu-share){padding-top:max(16px,env(safe-area-inset-top))}
 /* iOS: crisp opaque top bar under status bar, compact hero */

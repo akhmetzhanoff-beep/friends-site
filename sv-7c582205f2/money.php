@@ -46,9 +46,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['mk'])) {
     $d['spend'] = money_num($_POST['spend']??0); $d['spend_at'] = date('d.m.Y');
   }
   money_save($d);
+  $back = (string)($_POST['back'] ?? '');
+  if (preg_match('~^https://q-ala\.kz/[a-z0-9-]+/[^\s"<>]*$~', $back)) { header('Location: '.$back, true, 303); exit; }
   header('Location: '.strtok($_SERVER['REQUEST_URI'],'#').'#money', true, 303); exit;
 }
 
+function money_summary(){ global $MONEY_ST,$MONEY_K;
+  $d = money_load(); $rate = money_rate(); $r = (float)$rate['r'];
+  $paidKey = array_keys($MONEY_ST)[count($MONEY_ST)-2];
+  $isPaid = function($x) use($paidKey){ return $x['st']===$paidKey; };
+  $g = array_values(array_filter($d['deals'], function($x){ return $x['src']==='Реклама Google'; }));
+  $gp = array_filter($g,$isPaid); $ap = array_filter($d['deals'],$isPaid);
+  $sp=(float)$d['spend'];
+  return ['spend'=>$sp,'spend_at'=>$d['spend_at'],'rate'=>$r,'rate_d'=>$rate['d'],'spend_kzt'=>$sp*$r,
+    'g_leads'=>count($g),'g_clients'=>count($gp),'g_rev'=>array_sum(array_column($gp,'sum')),
+    'all_leads'=>count($d['deals']),'all_clients'=>count($ap),'all_rev'=>array_sum(array_column($ap,'sum')),
+    'deals'=>$d['deals'],'st'=>$MONEY_ST,'paid'=>$paidKey,'mk'=>$MONEY_K];
+}
 function money_fmt($v,$cur='₸'){ return $v ? number_format($v,0,',',' ').' '.$cur : '—'; }
 function money_block(){ global $MONEY_ST,$MONEY_SRC,$MONEY_K,$MONEY_F;
   $d = money_load(); $rate = money_rate(); $r = $rate['r'];

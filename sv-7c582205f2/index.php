@@ -87,6 +87,14 @@ function bars($arr,$tot=null,$lim=12,$conv=null){ if(!$arr){echo '<p class="mu">
   foreach($arr as $k=>$v){ if($i++>=$lim)break; $w=$mx?max(2,round($v*100/$mx)):0;
     echo '<div class="row"><div class="rl">'.h($k).'</div><div class="rv"><b>'.$v.'</b> <span>'.pct($v,$tot).'</span>'.($conv!==null?' <em>обращений: '.($conv[$k]??0).'</em>':'').'</div><div class="bar"><i style="width:'.$w.'%"></i></div></div>'; } }
 $names=[1=>'Сегодня',7=>'7 дней',30=>'30 дней',0=>'Всё время'];
+if (hash_equals('290f36a685f35c7b', (string)($_GET['hub'] ?? ''))) {
+  header('Content-Type: application/json; charset=utf-8');
+  $top=function($a,$n=8){ arsort($a); return array_slice($a,0,$n,true); }; krsort($agg['day']);
+  echo json_encode(['n'=>$n,'uniq'=>count($vis),'conv'=>$conv,'wa'=>$waS,'tel'=>$telS,'pay'=>$zamS,'med'=>$med,'bounce'=>$bounce,'tech'=>$tech,
+    'src'=>$top($agg['src']),'srcConv'=>$srcConv,'term'=>$top($agg['term'],10),'btn'=>$top($agg['btn'],6),'dev'=>$top($agg['dev'],4),
+    'day'=>array_slice($agg['day'],0,14,true),'url'=>'https://'.$_SERVER['HTTP_HOST'].strtok($_SERVER['REQUEST_URI'],'?'),'money'=>money_summary()], JSON_UNESCAPED_UNICODE);
+  exit;
+}
 $self = strtok($_SERVER['REQUEST_URI'],'?');
 ?><!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Friends · статистика</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">

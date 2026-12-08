@@ -958,9 +958,9 @@
    "en": "Restaurateur: experience of 20+ restaurants"
   },
   "desc": {
-   "ru": "Профессия от Досбола Ахметжанова, одного из топ-5 рестораторов Астаны, собственника 20+ ресторанов и лаунжей: Бао-Бао, Мэншн, Сова, Инкогнито, Куин, Зима, Виноград, Нефть, сеть Мята Лаунж. 9 модулей от концепции и аренды до экономики, команды, бара, учёта, кризиса и сети. В каждом модуле урок, чек-лист, задание и тест.",
-   "kk": "Астананың үздік 5 мейрамхана иесінің бірі, 20-дан астам мейрамхана мен лаунж иесі Досбол Ахметжановтың мамандығы: Бао-Бао, Мэншн, Сова, Инкогнито, Куин, Зима, Виноград, Нефть, Мята Лаунж желісі. Тұжырымдама мен жалдаудан бастап экономика, команда, бар, есеп, дағдарыс және желіге дейінгі 9 модуль. Әр модульде сабақ, тексеру парағы, тапсырма және тест бар.",
-   "en": "A profession by Dosbol Akhmetzhanov, one of the top 5 restaurateurs in Astana, owner of 20+ restaurants and lounges: Bao-Bao, Mansion, Sova, Incognito, Queen, Zima, Vinograd, Neft and the Myata Lounge chain. 9 modules from concept and lease to economics, team, bar, control, crisis and scaling. Each module has a lesson, a checklist, an assignment and a test."
+   "ru": "Профессия от одного из топ-5 рестораторов Астаны, собственника 20+ ресторанов и лаунжей: Бао-Бао, Мэншн, Сова, Инкогнито, Куин, Зима, Виноград, Нефть, сеть Мята Лаунж. 9 модулей от концепции и аренды до экономики, команды, бара, учёта, кризиса и сети. В каждом модуле урок, чек-лист, задание и тест.",
+   "kk": "Астананың үздік 5 мейрамхана иесінің бірі, 20-дан астам мейрамхана мен лаунж иесінің мамандығы: Бао-Бао, Мэншн, Сова, Инкогнито, Куин, Зима, Виноград, Нефть, Мята Лаунж желісі. Тұжырымдама мен жалдаудан бастап экономика, команда, бар, есеп, дағдарыс және желіге дейінгі 9 модуль. Әр модульде сабақ, тексеру парағы, тапсырма және тест бар.",
+   "en": "A profession by one of the top 5 restaurateurs in Astana, owner of 20+ restaurants and lounges: Bao-Bao, Mansion, Sova, Incognito, Queen, Zima, Vinograd, Neft and the Myata Lounge chain. 9 modules from concept and lease to economics, team, bar, control, crisis and scaling. Each module has a lesson, a checklist, an assignment and a test."
   },
   "courses": [
    "resto-concept-location",
@@ -1099,9 +1099,9 @@
    "wa": "77001470000"
   },
   "card": {
-   "ru": "Ресторатор: опыт 20+ ресторанов Досбола",
-   "kk": "Мейрамхана иесі: Досболдың 20+ мейрамхана тәжірибесі",
-   "en": "Restaurateur: Dosbol's experience of 20+ restaurants"
+   "ru": "Ресторатор: опыт 20+ ресторанов",
+   "kk": "Мейрамхана иесі: 20+ мейрамхана тәжірибесі",
+   "en": "Restaurateur: experience of 20+ restaurants"
   }
  },
  {

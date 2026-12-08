@@ -1,6 +1,9 @@
 <?php
 require dirname(__DIR__).'/fr_inc.php';
 header('Cache-Control: no-store'); header('X-Robots-Tag: noindex, nofollow');
+$MONEY_DIR=fr_dir(); $MONEY_NAME='friends'; $MONEY_ST=['new'=>'Заявка','work'=>'Общаемся','paid'=>'Оплатил','lost'=>'Отказ'];
+$MONEY_SEED=['spend'=>12.49,'spend_at'=>'09.12.2026','deals'=>[]];
+require __DIR__.'/money.php';
 function h($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
 $days = isset($_GET['d']) ? max(0,min(365,(int)$_GET['d'])) : 1;
 $page = $_GET['p'] ?? 'all';
@@ -105,6 +108,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .ok{color:var(--ok);font-weight:600}.tg{display:inline-block;background:#F1EBE5;border-radius:99px;padding:2px 8px;margin:1px 2px 1px 0;font-size:12px}.tg.c{background:#E3F0E8;color:var(--ok);border:0;padding:2px 8px}
 .sc{overflow-x:auto}.note{background:#FFF7E8;border:1px solid #F0DDB5;border-radius:14px;padding:12px 14px;font-size:13px;margin-top:12px}
 a.lk{color:var(--ac)}
+<?=money_css()?>
 </style></head><body><div class="w">
 <div class="top"><div><p class="mu">Friends · бизнес-сообщество · сайт friendscommunity.kz</p><h1>Статистика сайта</h1><p class="mu">Обновлено <?=date('d.m.Y H:i')?> · время Астаны · страница обновляется при открытии<?php if($tech): ?> · не считаем технические проверки Google и превью ссылок: <?=$tech?><?php endif; ?></p></div></div>
 <div class="tabs"><?php foreach($names as $k=>$v) echo '<a class="'.($days===$k?'on':'').'" href="'.h($self).'?d='.$k.'&p='.h(urlencode($page)).'">'.$v.'</a>'; ?></div>
@@ -146,5 +150,7 @@ foreach($S as $s){ if($i++>=60)break; $a=$s['a']??[]; $act='';
   echo '<tr><td>'.date('d.m H:i',$s['t0']).'</td><td>'.h(src($a)).(!empty($a['term'])?'<br><span class="mu">'.h($a['term']).'</span>':'').'</td><td>'.h(($a['dev']??'—').' · '.($a['os']??'')).'</td><td>'.($s['tm']?dur($s['tm']):'—').'</td><td>'.$s['sc'].' %</td><td>'.($act?:'<span class="mu">только смотрел</span>').'</td></tr>'; } ?>
 </table></div></div>
 
-<div class="note"><b>Чего здесь нет.</b> Расход на рекламу, показы и цена клика лежат в кабинете Google Ads. Видеозаписи визитов и карта кликов лежат в Clarity. Номера телефонов сайт не видит: номер появляется в WhatsApp, когда человек написал. Возраст, пол и города людей, кликнувших по рекламе, есть в Google Ads (отчёты «Демография» и «Местоположения»), сайт их не видит. Мои проверки, боты и технические проверки (страница открылась, но никто её не смотрел) в цифры не попадают.</div>
+<?php money_block(); ?>
+
+<div class="note"><b>Чего здесь нет.</b> Показы и цена клика лежат в кабинете Google Ads. Видеозаписи визитов и карта кликов лежат в Clarity. Номера телефонов сайт не видит: номер появляется в WhatsApp, когда человек написал. Возраст, пол и города людей, кликнувших по рекламе, есть в Google Ads (отчёты «Демография» и «Местоположения»), сайт их не видит. Мои проверки, боты и технические проверки (страница открылась, но никто её не смотрел) в цифры не попадают.</div>
 </div></body></html>

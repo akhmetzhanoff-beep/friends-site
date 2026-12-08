@@ -1295,11 +1295,13 @@
     authBar();
     setHeading("overview");
     setTimeout(() => { expertInviteBanner(); inviteBanner(); }, 0);
-    content.innerHTML = (featAccess = null, featTiles()) + leadHero() + '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
+    content.innerHTML = (featAccess = null, leadHero()) + featTiles() + '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
       '</p><div class="login-actions"><button class="primary-button" id="login-main">' + esc(t("login.sms")) + '</button>' +
       '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard() + leadBar();
     document.querySelector("#login-main").addEventListener("click", () => { atrack("click", "reg-open"); login({ what: t("lead.whatAll") }); });
     atrack("view", "guest");
+    content.querySelector(".lead-mba")?.addEventListener("click", () => { atrack("click", "hero-mba"); profPreview("entrepreneur"); });
+    content.querySelector(".lead-hero-wa")?.addEventListener("click", () => { atrack("click", "hero-wa"); trackFlush(); });
     bindLeadForm(content.querySelector(".lead-hero"), "hero");
     // the bar hides while the offer with the field is on the screen
     const bar = content.querySelector(".lead-bar"), heroEl = content.querySelector(".lead-hero");
@@ -1339,7 +1341,8 @@
     return true;
   }
   function leadHero() {
-    return '<section class="lead-hero" id="lead-hero" aria-labelledby="lead-title"><p class="eyebrow">' + esc(t("lead.eyebrow")) + '</p><h2 id="lead-title">' + esc(t("lead.title")) + "</h2>" + leadFormHtml("hero") + "</section>";
+    return '<section class="lead-hero" id="lead-hero" aria-labelledby="lead-title"><p class="eyebrow">' + esc(t("lead.eyebrow")) + '</p><h2 id="lead-title">' + esc(t("lead.title")) + "</h2>" + leadFormHtml("hero") +
+      '<div class="lead-more"><button type="button" class="outline-button lead-mba">' + esc(t("lead.heroMba")) + '</button><a class="outline-button lead-wa lead-hero-wa" target="_blank" rel="noopener noreferrer" href="' + esc(leadWaUrl()) + '">' + esc(t("lead.heroWa")) + "</a></div></section>";
   }
   /** A small sticky bar at the bottom of the first screen: never covers the content, one tap goes to the number field. */
   const leadBar = () => '<div class="lead-bar"><span>' + esc(t("lead.barText")) + '</span><button type="button" class="primary-button lead-bar-go">' + esc(t("lead.barBtn")) + "</button></div>";

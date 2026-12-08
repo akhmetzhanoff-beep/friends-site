@@ -1443,3 +1443,5 @@ html[data-theme="dark"][data-palette="sunset"] .card-cta{background:linear-gradi
 html[data-theme="dark"][data-palette="espresso"] .card-cta{background:color-mix(in srgb,#C48A5A 45%,#2B1D17);color:#FAF6F0}
 html[data-palette="mintfresh"] .card-cta{background:#235347;color:#DAF1DE}
 html[data-theme="dark"][data-palette="sunset"] .nav-item.active,html[data-theme="dark"][data-palette="sunset"] .nav-item.active span,html[data-theme="dark"][data-palette="espresso"] .nav-item.active,html[data-theme="dark"][data-palette="espresso"] .nav-item.active span{color:var(--fb-text)}
+
+.lead-more{display:grid;gap:8px;margin-top:12px}.lead-more .outline-button{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}

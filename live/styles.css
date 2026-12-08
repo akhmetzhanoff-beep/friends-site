@@ -954,7 +954,7 @@ html[data-theme="dark"] .brand-cover-icon .ic{color:#8bb5ff}
 .book-day em{font-style:normal;font-size:12px;color:#c9d6ee}
 /* Litres-style library: chips, goal, saved heart, badges, collections, survey, full player */
 .lib-chips{margin:0 0 12px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
-.lib-count{font-weight:400;opacity:.55;font-size:.85em}
+.lib-count{font-weight:400;opacity:.75;font-size:.85em}
 .row-card{position:relative}
 .row-badge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px}
 .row-save{position:absolute;top:4px;right:4px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.45);color:#fff}
@@ -979,7 +979,7 @@ html[data-theme="dark"] .brand-cover-icon .ic{color:#8bb5ff}
 .lib-sheet-item img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px}
 .lib-sheet-item:not(:has(img)){padding:14px;font-weight:600;border:1px solid var(--fb-line,#e4e6eb);border-radius:10px;font-size:14px}
 .lib-q{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:8px 0;scrollbar-width:none}
-.lib-q small{opacity:.6;white-space:nowrap}
+.lib-q small{opacity:.78;white-space:nowrap}
 .mp-cover,.mp-title{cursor:pointer}
 .full-player{width:100%;max-width:480px;height:100%;max-height:100%;margin:auto;border:0;background:#0d1016;color:#fff;padding:24px 20px;text-align:center}
 .full-player::backdrop{background:rgba(0,0,0,.8)}
@@ -1445,3 +1445,28 @@ html[data-palette="mintfresh"] .card-cta{background:#235347;color:#DAF1DE}
 html[data-theme="dark"][data-palette="sunset"] .nav-item.active,html[data-theme="dark"][data-palette="sunset"] .nav-item.active span,html[data-theme="dark"][data-palette="espresso"] .nav-item.active,html[data-theme="dark"][data-palette="espresso"] .nav-item.active span{color:var(--fb-text)}
 
 .lead-more{display:grid;gap:8px;margin-top:12px}.lead-more .outline-button{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+/* Library first screen: Mini-MBA, university courses, Gallup Pro (T-0912a/b) */
+.lib-top3{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 18px}
+@media (min-width:900px){.lib-top3{grid-template-columns:repeat(3,1fr)}}
+.top-tile{display:flex;gap:12px;align-items:center;width:100%;min-height:96px;border:0;cursor:pointer;text-align:left;color:#fff;border-radius:16px;padding:12px;font:inherit;box-shadow:0 4px 14px rgba(20,30,60,.14)}
+.top-tile img{width:104px;height:72px;object-fit:cover;border-radius:8px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.top-tile.tt-gallup img{width:56px;height:84px}
+.top-tile span{min-width:0}
+.top-tile b{display:block;font:800 18px var(--fb-font,Manrope),sans-serif;margin:0 0 4px}
+.top-tile em{display:block;font-style:normal;font-size:13px;line-height:1.35;opacity:.95}
+.top-tile small{display:block;margin-top:6px;font-size:11px;line-height:1.3;opacity:.8}
+.top-tile.tt-mba{background:linear-gradient(120deg,#0b3b2e,#0f766e)}
+.top-tile.tt-uni{background:linear-gradient(120deg,#1e1b4b,#4338ca)}
+.top-tile.tt-gallup{background:linear-gradient(120deg,#1e293b,#334155)}
+.top-tile:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.gallup-note{font-size:12px;color:var(--muted,#64748b);margin:10px 2px 0}
+@media (max-width:899px){
+  .lib-top3{grid-template-columns:repeat(3,1fr);gap:8px}
+  .top-tile{flex-direction:column;align-items:stretch;gap:6px;padding:8px;min-height:0;border-radius:14px}
+  .top-tile img,.top-tile.tt-gallup img{width:100%;height:64px;border-radius:8px}
+  .top-tile.tt-gallup img{object-position:center 62%}
+  .top-tile b{font-size:14px;line-height:1.2;margin:0}
+  .top-tile em{display:none}
+  .top-tile small{font-size:9.5px;margin-top:2px}
+}
+@media (max-width:899px){.top-tile.tt-gallup em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.25}}

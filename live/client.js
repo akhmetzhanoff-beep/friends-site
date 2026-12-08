@@ -2711,7 +2711,8 @@
       '<span class="row-save' + (saved.includes(c.slug) ? " on" : "") + '" data-save="' + esc(c.slug) + '" role="button" aria-label="' + esc(t("lib.save")) + '">' + ic("heart") + "</span>" +
       (showPct && p ? '<i class="row-prog" style="width:' + p + '%"></i><em class="row-pct">' + p + "%</em>" : "") + "<small>" + esc(c.title) + "</small></button>"; };
     const row = (title, list, opts = {}) => list.length ? '<section class="lib-row' + (opts.cls ? " " + opts.cls : "") + '"><h3>' + esc(title) + (opts.count ? ' <span class="lib-count">' + list.length + "</span>" : "") + '</h3><div class="lib-track">' + list.map(c => card(c, opts.pct)).join("") + "</div></section>" : "";
-    const courses = all.filter(c => c.category !== "books"), books = all.filter(c => c.category === "books" && covers[c.slug]);
+    const uni = all.filter(c => UNI_COURSES.includes(c.slug));
+    const courses = all.filter(c => c.category !== "books" && !UNI_COURSES.includes(c.slug)), books = all.filter(c => c.category === "books" && covers[c.slug]);
     const bySlug = Object.fromEntries(all.map(c => [c.slug, c]));
     const cats = ["sales", "marketing", "finance", "ai", "management", "growth", "legal"].filter(k => courses.some(c => c.category === k));
     const chips = '<div class="chip-row lib-chips" role="group" aria-label="' + esc(t("learn.categories")) + '">' + ["all", ...cats, "books"].map(k => '<button type="button" class="chip' + (k === learnFilter ? " active" : "") + '" data-learn-cat="' + k + '">' + esc(k === "all" ? t("lib.all") : k === "books" ? t("books.section") : I18N.label("courseCategory", k)) + "</button>").join("") + "</div>";
@@ -2750,15 +2751,24 @@
     const DOCS = [["trudovoy-dogovor", "docx", "lib.doc1"], ["dds", "xlsx", "lib.doc2"], ["dogovor-arendy", "docx", "lib.doc3"], ["kommercheskoe-predlozhenie", "docx", "lib.doc4"], ["akt-vypolnennyh-rabot", "docx", "lib.doc5"], ["prikaz-o-prieme", "docx", "lib.doc6"]];
     const docsRow = shelf(t("lib.topDocs"), DOCS.map(([f, ext, k]) => coverCard('href="templates/' + f + "." + ext + '" download', "covers-doc/" + f + ".jpg", t(k))));
     const tiles = "";
-    return '<div class="lib-home">' + installCard() + stopCard + (opts.noTalent ? "" : restoFeature() + talentFeature()) + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + relocRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
+    return '<div class="lib-home">' + (opts.noTalent ? "" : topTiles(uni, covers)) + installCard() + stopCard + (opts.noTalent ? "" : restoFeature()) + goalCard + row(t("lib.continue"), going, { pct: true, count: true, cls: "lib-continue" }) + row(t("lib.uniShelf"), uni, { cls: "lib-uni" }) + freeBooksRow({ more: true }) + row(t("lib.readers"), readers, { cls: "lib-books" }) + testsRow + relocRow + profRow + docsRow + dayCard + row(t("lib.saved"), saved.map(s => bySlug[s]).filter(Boolean), { count: true }) +
       (forYou.length ? row(t("lib.forYou"), forYou) : survey) + fanRow + chips +
       cats.map(k => row(I18N.label("courseCategory", k), courses.filter(c => c.category === k))).join("") +
       row(t("lib.bestsellers"), books.slice(0, 100), { cls: "lib-books", count: true }) + "</div>";
   }
   /** «Ресторатор: опыт 20+ ресторанов Досбола» as a large card on the first screen of the library (owner, 06.12). */
   const restoFeature = () => '<button type="button" class="resto-feature" data-prof-go="restaurateur"><img src="covers-prof/restaurateur.jpg" alt="" decoding="async"><span><small>' + esc(t("resto.eyebrow")) + "</small><b>" + esc(t("lib.prof.restaurateur")) + "</b><em>" + esc(t("resto.tagline")) + '</em><i class="resto-go">' + esc(t("resto.cta")) + " ›</i></span></button>";
-  /** «Код талантов KZ» as a large card on top of the library (owner, 06.12); data-lib-test opens the test. */
-  const talentFeature = () => '<button type="button" class="talent-feature" data-lib-test="strengths"><img src="covers-test/strengths.jpg" alt="" decoding="async"><span><small>' + esc(t("talent.eyebrow")) + "</small><b>" + esc(t("testShort.strengths")) + "</b><em>" + esc(t("talent.tagline")) + '</em><i class="talent-go">' + esc(t("talent.cta")) + " ›</i></span></button>";
+  // University courses live on their own shelf, not in the general category rows (owner 09.12, T-0912a).
+  const UNI_COURSES = ["stanford-cs329z-ai-agents"];
+  /** First screen of the library: Mini-MBA, university courses, Gallup Pro (owner 09.12, T-0912a/b). */
+  function topTiles(uni, covers) {
+    const tile = (attrs, img, title, sub, note, cls) => '<button type="button" class="top-tile ' + cls + '" ' + attrs + ">" + (img ? '<img src="' + esc(img) + '" alt="" decoding="async">' : "") + "<span><b>" + esc(title) + "</b><em>" + esc(sub) + "</em>" + (note ? "<small>" + esc(note) + "</small>" : "") + "</span></button>";
+    const u = uni[0];
+    return '<section class="lib-top3" aria-label="' + esc(t("lib.top.title")) + '">' +
+      tile('data-prof-go="entrepreneur"', "covers-course/mini-mba-friends.jpg", t("lib.top.mba"), t("lib.top.mbaSub"), "", "tt-mba") +
+      (u ? tile('data-course="' + esc(u.slug) + '"', covers[u.slug] || "", t("lib.top.uni"), t("lib.top.uniSub"), "", "tt-uni") : "") +
+      tile('data-lib-test="strengths"', "covers-test/strengths.jpg", t("testShort.strengths"), t("talent.tagline"), t("gallup.disclaimer"), "tt-gallup") + "</section>";
+  }
   // Clicks inside the library home that are not «open this course»: save heart, goal, survey, collection.
   let libCtx = null, libWired = false;
   function wireLibraryHome(rerender, all) {
@@ -4899,7 +4909,7 @@
       (c.locked && c.preview ? '<p class="muted">' + esc(t("learn.previewNote", { n: d.free_lessons || 2 })) + '</p><div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t("learn.previewStart")) + "</button></div>"
       : c.locked ? '<p class="muted">' + esc(t(c.track ? "academy.lockedTrack" : "academy.lockedMembers")) + "</p>" : progressBar(c.completed_count, c.lesson_count) + '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? "learn.continue" : "learn.start")) + "</button></div>") + "</article>").join("");
     // Without paid access the academy offer opens the page; the talent test card goes above it so it stays visible (owner, 06.12).
-    content.innerHTML = (catalogScope === "books" ? "" : restoFeature() + talentFeature()) + offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
+    content.innerHTML = (catalogScope === "books" ? "" : topTiles(allItems.filter(c => UNI_COURSES.includes(c.slug)), coverManifest || {}) + restoFeature()) + offer + '<div class="card-cta"><div><strong>' + esc(t("academy.membersTitle")) + "</strong><p>" + esc(t("academy.membersText")) + '</p></div><button type="button" class="primary-button" data-view="membership">' + esc(t("academy.membersCta")) + "</button></div>" +
       (catalogScope === "books" ? bookShelf(d.items) : libraryHome(allItems, { noTalent: true }) + testsTeaser()) + panel(t(catalogScope === "books" ? "books.section" : "learn.section"), t(catalogScope === "books" ? "books.sectionText" : "academy.catalogText"), catalogTools(d.items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t(d.items.length ? "learn.nothingFound" : "learn.empty")) + "</p>") + "</div>") +
       panel(t("learn.noAccessTitle"), t("learn.noAccessText"), joinForm());
     wireJoin(learn);
@@ -5892,7 +5902,7 @@
     const groups = TEST_GROUPS.map(([g, list]) => '<section class="tgroup"><h3>' + esc(t("testGroup." + g)) + '</h3><div class="tchips">' + list.map(chip).join("") + "</div></section>").join("");
     const ts = bySlug.strengths;
     const hero = ts ? '<article class="talent-hero"><p class="eyebrow">' + esc(t("talent.eyebrow")) + "</p><h2>" + esc(t("testShort.strengths")) + '</h2><p class="talent-tag">' + esc(t("talent.tagline")) + "</p><p>" + esc(t("talent.heroText", { items: ts.item_count, minutes: ts.minutes, price: money(PRICES.talent.price), old: money(PRICES.talent.old) })) + "</p>" +
-      '<div class="receipt-actions"><button type="button" class="primary-button" data-test="strengths">' + esc(t(ts.last ? "tests.retake" : "talent.cta")) + "</button></div></article>" : "";
+      '<div class="receipt-actions"><button type="button" class="primary-button" data-test="strengths">' + esc(t(ts.last ? "tests.retake" : "talent.cta")) + "</button></div>" + gallupNote() + "</article>" : "";
     content.innerHTML = myBox + hero + '<div class="tgroups">' + groups + '</div><div id="hire-card"></div><div id="invite-box"></div>' +
       (inv.items.length ? panel(t("tests.invitesTitle"), t("tests.invitesText"), inv.items.map(invRow).join("")) : "");
     const wireTest = root => root.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { testSlug = b.dataset.test; testResult = null; render("test"); }));
@@ -5926,6 +5936,7 @@
     }));
   }
 
+  const gallupNote = () => '<p class="gallup-note">' + esc(t("gallup.disclaimer")) + "</p>";
   async function test() {
     if (!testSlug) { active = "tests"; setHeading("tests"); return tests(); }
     if (!testResult) atrack("click", "test-start");
@@ -5934,7 +5945,7 @@
       // Self tests: the profile is free, the full decoding comes with any paid learning (AI academy, all-access) or membership.
       const acc = testResult.test.audience === "self" ? await api("/v1/learn/access").catch(() => ({ access: true })) : { access: true };
       const locked = !(acc.access || (acc.tracks || []).length);
-      content.innerHTML = back + '<section class="lesson-box"><p class="eyebrow">' + esc(t("tests.result")) + "</p><h2>" + esc(tx(testResult.test.title)) + "</h2></section>" + resultHtml(testResult, { review: true, locked, courses: true }) +
+      content.innerHTML = back + '<section class="lesson-box"><p class="eyebrow">' + esc(t("tests.result")) + "</p><h2>" + esc(tx(testResult.test.title)) + "</h2></section>" + resultHtml(testResult, { review: true, locked, courses: true }) + (testResult.test.slug === "strengths" ? gallupNote() : "") +
         '<div class="receipt-actions"><button type="button" class="outline-button" id="test-again">' + esc(t("tests.retake")) + "</button></div>";
       document.querySelector("#test-again").addEventListener("click", () => { testResult = null; render("test"); });
       content.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.course; render("course"); }));
@@ -5946,7 +5957,7 @@
       return;
     }
     const tdef = await api("/v1/tests/" + encodeURIComponent(testSlug));
-    content.innerHTML = back + runnerHtml(tdef);
+    content.innerHTML = back + runnerHtml(tdef) + (testSlug === "strengths" ? gallupNote() : "");
     wireRunner(tdef, async answers => {
       if (!token()) { const slug = testSlug; giftOffer(t("gift.test", { title: tx(tdef.title) }), () => { pendingAnswers = { slug, answers }; }); return; }
       testResult = await api("/v1/tests/" + encodeURIComponent(testSlug) + "/submit", { method: "POST", body: JSON.stringify({ answers, locale: I18N.getLocale() }) });
@@ -6526,6 +6537,21 @@
     return true;
   }
 
+  // Public link names of tests: ?quiz=gallup-pro opens «strengths» (owner 09.12, T-0912b).
+  const QUIZ_ALIAS = { "gallup-pro": "strengths" };
+  /** The address bar shows a link that can be sent as is: ?quiz=, ?prof= or ?course= for the open screen (T-0912a). */
+  function syncShareUrl(view) {
+    try {
+      const q = new URLSearchParams(location.search);
+      ["quiz", "prof", "course"].forEach(k => q.delete(k));
+      const alias = s => Object.keys(QUIZ_ALIAS).find(k => QUIZ_ALIAS[k] === s) || s;
+      if (view === "test" && testSlug) q.set("quiz", alias(testSlug));
+      else if (view === "professions" && profOpen) q.set("prof", profOpen);
+      else if (view === "course" && learnCourse) q.set("course", learnCourse);
+      const qs = q.toString(), url = location.pathname + (qs ? "?" + qs : "") + location.hash;
+      if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
+    } catch { /* sandboxed frame */ }
+  }
   // Screens render one after another: a slow screen can't finish after a
   // newer tap and overwrite it. Renderers never call render() themselves.
   let renderQueue = Promise.resolve();
@@ -6551,6 +6577,7 @@
     viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }
     if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); renderExpired(); return; } }
+    syncShareUrl(active);
     const navActive = navBlock(active);
     document.querySelectorAll(".nav-item").forEach(b => {
       const on = b.dataset.view === navActive;
@@ -6609,7 +6636,7 @@
     if (expertToken) { try { sessionStorage.setItem("friends.expertInvite", expertToken); } catch { /* single page */ } history.replaceState(null, "", location.pathname); }
     // ?quiz=<slug>: a free self-test link from a broadcast; signed-out people open it right after phone entry.
     const quizParam = (new URLSearchParams(location.search).get("quiz") || "").trim().toLowerCase();
-    if (/^[a-z0-9-]{2,60}$/.test(quizParam)) { pendingQuiz = quizParam; testSlug = quizParam; testResult = null; active = "test"; }
+    if (/^[a-z0-9-]{2,60}$/.test(quizParam)) { const qs = QUIZ_ALIAS[quizParam] || quizParam; pendingQuiz = qs; testSlug = qs; testResult = null; active = "test"; }
     // ?prof=<id>: a profession link from a broadcast, matched to the person's niche.
     const profParam = (new URLSearchParams(location.search).get("prof") || "").trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(profParam)) { profOpen = profParam; pendingView = "professions"; active = "professions"; }

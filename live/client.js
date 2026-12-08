@@ -87,7 +87,7 @@
   if (!/^[a-z0-9-]{8,40}$/.test(devId || "")) { devId = rid(); devNew = true; store.set(DEV_KEY, devId); }
   let sessId = ""; try { sessId = sessionStorage.getItem("friends.sess") || ""; if (!sessId) { sessId = rid().slice(0, 13); sessionStorage.setItem("friends.sess", sessId); } } catch { sessId = rid().slice(0, 13); }
   const isStaffDevice = () => store.get(STAFF_DEV_KEY) === "1";
-  let trackQueue = [], trackTimer = null, trackMeta = null;
+  let trackQueue = [], trackTimer = null, trackMeta = null, leadEngaged = false;
   function trackFlush() {
     clearTimeout(trackTimer);
     if (!trackQueue.length) return;
@@ -101,6 +101,7 @@
     if (APP === "admin" || isStaffDevice() || document.body.classList.contains("candidate-mode")) return;
     const n = trackCode(name);
     if (!n) return;
+    if (kind === "click") leadEngaged = true;
     trackQueue.push({ kind, name: n });
     clearTimeout(trackTimer);
     trackTimer = setTimeout(trackFlush, trackQueue.length >= 10 ? 0 : 1500);
@@ -1364,7 +1365,7 @@
       login({ phone: v, what: what || t("lead.whatAll") });
     });
   }
-  let leadTimer = null, leadArmed = false;
+  let leadTimer = null;
   const leadSheetSeen = () => { try { return localStorage.getItem(LEAD_SHEET_KEY) === "1"; } catch { return true; } };
   function leadSheetDone() { clearTimeout(leadTimer); try { localStorage.setItem(LEAD_SHEET_KEY, "1"); } catch { /* storage off */ } }
   /** The sheet may show only to a guest on the first screen, with no other dialog open and not while typing the number. */
@@ -1375,14 +1376,10 @@
   function leadSheetArm() {
     clearTimeout(leadTimer);
     if (APP !== "resident" || leadSheetSeen()) return;
-    const ms = Number(window.FRIENDS_LEAD_SHEET_MS) || LEAD_SHEET_MS;
-    leadTimer = setTimeout(() => leadSheet("timer"), ms);
-    if (leadArmed) return;
-    leadArmed = true;
-    // Leaving: switching to another tab or app (shown when they come back), or the pointer leaving the top of the window.
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leadSheet("leave"); });
-    addEventListener("pagehide", () => leadSheet("leave"));
-    document.addEventListener("mouseout", e => { if (!e.relatedTarget && e.clientY <= 0) leadSheet("leave"); });
+    // Owner 08.12: the sheet popped up before people had looked at anything (24 of 82 visits) and they left. Now it never
+    // shows on its own: only after the guest has opened something (a test, a course, a book), and not on leaving.
+    const forced = Number(window.FRIENDS_LEAD_SHEET_MS) || 0;
+    leadTimer = setTimeout(() => { if (forced || leadEngaged) leadSheet("timer"); }, forced || LEAD_SHEET_MS);
   }
   function leadSheet(why) {
     if (!leadSheetCan()) return;

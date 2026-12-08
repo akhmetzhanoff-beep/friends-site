@@ -442,6 +442,7 @@
     if (document.querySelector(".paywall")) return;
     trackSend({ view: "paywall-mba", hit: true });
     const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru", o = p.offer;
+    atrack("view", "price-wall");
     const dlg = authDialog('<div class="paywall"><h3>' + esc(t("prof.payTitle")) + "</h3><p>" + esc(t(p.track ? "prof.payTextTrack" : "prof.payText", { n: o.free_modules || 2 })) + "</p>" +
       priceBox({ title: (p.title && (p.title[lang] || p.title.ru)) || "", old: o.old, price: o.price, note: mbaNote(o), url: o.pay_url }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay"' + (p.track ? ' data-track-buy="' + esc(p.track) + '"' : "")) + residentBox() + consultBlock(p, false) +
       '<div class="auth-actions auth-actions-col"><button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
@@ -1448,6 +1449,7 @@
     const what = id === "entrepreneur" ? t("gift.mba") : t("gift.prof", { title: L(p.title) });
     authBar(); setHeading("professions"); status(""); clearTimeout(leadTimer);
     atrack("view", "preview-prof");
+    if (p.offer && p.offer.price) atrack("view", "price-prof");
     content.innerHTML = '<button type="button" class="text-button guest-back">' + esc(t("gift.back")) + "</button>" +
       panel(L(p.title), L(p.desc), '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + mods.map((m, mi) => {
         const slug = (m.courses || [])[0], open = mi === 0 && slug;

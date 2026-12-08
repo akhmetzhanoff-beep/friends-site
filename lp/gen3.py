@@ -31,7 +31,7 @@ def page(slug, th, title, desc, eb, h1, lead, pills, scenes, nums, cards_h, card
     pill_html = "".join(f'<div class="pill" style="--i:{i};background:{t["pills"][i]};color:{t["pilltxt"][i]}"><span>{p[0]}</span><b>{p[1]}</b></div>' for i, p in enumerate(pills))
     scene_html = "".join(f'<div class="scene" data-t="{s[0]}"><div class="sv">{s[2]}</div></div>' for s in scenes)
     scene_txt = json.dumps([[s[0], s[1]] for s in scenes], ensure_ascii=False)
-    num_html = "".join(f'<div><b data-n="{n}" data-s="{sfx}">0</b><span>{lab}</span></div>' for n, sfx, lab in nums)
+    num_html = "".join(f'<div><b data-n="{n}" data-s="{sfx}">{format(int(n), ",").replace(",", " ")}{sfx}</b><span>{lab}</span></div>' for n, sfx, lab in nums)
     card_html = "".join(f'<div class="card"><span class="n">{i+1:02d}</span><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(cards))
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · FRIENDS</title><meta name="description" content="{desc}"><meta name="theme-color" content="{t['bg']}"><link rel="icon" href="/icon.svg" type="image/svg+xml">

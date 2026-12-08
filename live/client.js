@@ -6610,6 +6610,8 @@
     // ?prof=<id>: a profession link from a broadcast, matched to the person's niche.
     const profParam = (new URLSearchParams(location.search).get("prof") || "").trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(profParam)) { profOpen = profParam; pendingView = "professions"; active = "professions"; }
+    // ?course=<slug>: a free course (lesson 1 as a preview for guests) straight from a post.
+    const courseParam = /^[a-z0-9-]{2,80}$/.test((new URLSearchParams(location.search).get("course") || "").trim().toLowerCase()) ? new URLSearchParams(location.search).get("course").trim().toLowerCase() : "";
     // ?book=<id>: a free full-text book opens in the reader, signed in or not.
     const bookParam = (new URLSearchParams(location.search).get("book") || "").trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(bookParam)) setTimeout(() => openFreeBook(bookParam), 700);
@@ -6624,7 +6626,16 @@
     try { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) atrack("view", "app-open"); } catch { /* old browser */ }
     authBar();
     try { await callback(); } catch (e) { signedOut(); status(e.message || t("auth.error"), true); return; }
-    if (!token()) { signedOut(); return; }
+    if (!token()) {
+      signedOut();
+      // A link from a post opens what the post promised, not the general screen (owner 08.12: «ресторатор» led to 20 tiles, 0 sign-ups).
+      try {
+        if (profOpen) await profPreview(profOpen);
+        else if (pendingQuiz) render("test");
+        else if (courseParam) { learnCourse = courseParam; learnLesson = null; render("course"); }
+      } catch { /* the general screen stays */ }
+      return;
+    }
     try {
       user = await api("/v1/auth/me");
       await syncLocaleAfterSignIn();

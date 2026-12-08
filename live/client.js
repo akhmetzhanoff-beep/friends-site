@@ -6639,6 +6639,8 @@
       } catch { /* the general screen stays */ }
       return;
     }
+    // Signed in already: a ?course= link from WhatsApp opens that course, not the home screen (08.12).
+    if (courseParam && !profOpen && !pendingQuiz) pendingCourse = courseParam;
     try {
       user = await api("/v1/auth/me");
       await syncLocaleAfterSignIn();

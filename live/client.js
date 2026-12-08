@@ -119,6 +119,12 @@
     trackMeta = {};
     if (source) trackMeta.source = source;
     if (campaign) trackMeta.campaign = campaign;
+    // Browser kind only (no full user agent): in-app browsers of Instagram, Threads, WhatsApp, Telegram, or a plain browser.
+    try {
+      const ua = navigator.userAgent || "", os = /iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : "desktop";
+      const app = /Barcelona/i.test(ua) ? "threads" : /Instagram/.test(ua) ? "ig" : /FBAN|FBAV|FB_IAB/.test(ua) ? "fb" : /WhatsApp/i.test(ua) ? "wa" : /Telegram/i.test(ua) ? "tg" : /bot|crawl|spider|preview|headless/i.test(ua) ? "bot" : /CriOS|Chrome/.test(ua) ? "chrome" : /Safari/.test(ua) ? "safari" : "other";
+      trackMeta.agent = app + "-" + os;
+    } catch { /* statistics only */ }
     if (referrer) trackMeta.referrer = referrer;
     atrack("first", "visit");
   }

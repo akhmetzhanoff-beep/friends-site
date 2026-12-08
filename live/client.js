@@ -114,8 +114,11 @@
     const source = trackCode(q.get("utm_source") || q.get("s") || q.get("ref") || q.get("b"));
     let referrer = "";
     try { const h = document.referrer ? new URL(document.referrer).hostname : ""; if (h && h !== location.hostname) referrer = trackCode(h.replace(/^www\./, "").replace(/\./g, "-"), 80); } catch { /* no referrer */ }
+    // Which post or ad: utm_campaign, utm_content or p in the link (for example ?s=threads&p=t1208a).
+    const campaign = trackCode(q.get("utm_campaign") || q.get("utm_content") || q.get("p"));
     trackMeta = {};
     if (source) trackMeta.source = source;
+    if (campaign) trackMeta.campaign = campaign;
     if (referrer) trackMeta.referrer = referrer;
     atrack("first", "visit");
   }
@@ -1154,7 +1157,7 @@
   // Install as an app from the website (PWA): shown only in a regular browser tab.
   let deferredInstall = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; document.querySelectorAll("[data-install-now]").forEach(b => { b.hidden = false; }); });
-  window.addEventListener("appinstalled", () => { deferredInstall = null; document.querySelectorAll(".install-card").forEach(el => el.remove()); });
+  window.addEventListener("appinstalled", () => { atrack("click", "app-install"); deferredInstall = null; document.querySelectorAll(".install-card").forEach(el => el.remove()); });
   function isInstalled() {
     try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch { return false; }
   }
@@ -3802,7 +3805,7 @@
 
     // The rest of the report for the same period.
     const k = rCur.kpi || {};
-    const tiles = '<div class="kpi-grid ch-kpi">' + statTile(t("ch.active"), k.active || 0) + statTile(t("ch.minutes"), k.minutes || 0) + statTile(t("ch.logins"), k.logins || 0) + statTile(t("ch.accounts"), k.total_accounts || 0) + "</div>";
+    const tiles = '<div class="kpi-grid ch-kpi">' + statTile(t("ch.active"), k.active || 0) + statTile(t("ch.minutes"), k.minutes || 0) + statTile(t("ch.logins"), k.logins || 0) + statTile(t("ch.accounts"), k.total_accounts || 0) + statTile(t("ch.returning"), k.returning || 0) + statTile(t("ch.appDevices"), k.app_devices || 0) + "</div>";
     const block = chBlock;
     const line = (name, val) => '<div class="list-row ch-line"><div><strong>' + esc(name) + "</strong></div><span class=\"ch-lv\">" + esc(val) + "</span></div>";
     const fu = rCur.funnel || {};
@@ -3838,10 +3841,12 @@
   function chMini(x, kind) {
     const tel = x.phone ? '<a href="https://wa.me/' + esc(String(x.phone).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(x.phone) + "</a>" : "";
     const g = x.gender === "male" || x.gender === "female" ? t("ch.g." + x.gender) : "";
-    const facts = [x.city || "", g, x.age != null ? t("ch.ageN", { n: x.age }) : "", x.minutes != null ? chFmt(x.minutes) + " " + t("ch.minShort") : ""].filter(Boolean).map(esc).join(" · ");
+    const facts = [x.city || "", g, x.age != null ? t("ch.ageN", { n: x.age }) : "", x.minutes != null ? chFmt(x.minutes) + " " + t("ch.minShort") : "",
+      x.visits ? t("ch.visitsN", { n: x.visits }) + (x.visits > 1 ? " · " + t("ch.back") : "") : "", x.app ? t("ch.app") : ""].filter(Boolean).map(esc).join(" · ");
+    const when = x.visit_times ? "<small>" + esc(t("ch.p.times")) + " " + esc(String(x.visit_times).split(", ").slice(0, 4).join(", ")) + "</small>" : "";
     const trail = kind === "signups" ? (x.path ? esc(t("ch.p.path")) + " " + esc(scrList(x.path, "→")) : "") : (x.top_views ? esc(t("ch.p.top")) + " " + esc(scrList(x.top_views, ",")) : "");
     return '<div class="list-row ch-mini"><div><strong>' + esc(x.name || t("rep.noName")) + '</strong> <small class="muted">' + esc(x.at ? date(x.at) : "") + "</small>" +
-      "<p>" + [tel, esc(x.srcName)].filter(Boolean).join(" · ") + "</p>" + (facts ? "<small>" + facts + "</small>" : "") + (trail ? "<small>" + trail + "</small>" : "") + "</div>" +
+      "<p>" + [tel, esc(x.srcName), x.campaign ? esc(t("ch.p.post")) + " " + esc(x.campaign) : ""].filter(Boolean).join(" · ") + "</p>" + (facts ? "<small>" + facts + "</small>" : "") + (trail ? "<small>" + trail + "</small>" : "") + when + "</div>" +
       (kind === "paid" && x.amount != null ? '<span class="pill">' + esc(money(x.amount)) + "</span>" : "") + "</div>";
   }
 
@@ -3855,7 +3860,9 @@
     const gender = x => has(x, "gender") && (x.gender === "male" || x.gender === "female") ? esc(t("ch.g." + x.gender)) : null;
     const cards = (list || []).map(x => '<article class="invoice-card ch-person"><div class="invoice-top"><div><h3>' + esc(x.name || t("rep.noName")) + "</h3><small>" + esc(x.at ? date(x.at) : "") + "</small></div>" +
       (kind === "paid" && x.amount != null ? '<span class="pill">' + esc(money(x.amount)) + "</span>" : "") + "</div>" +
-      f(t("ch.p.phone"), tel(x.phone)) + f(t("ch.p.source"), esc(x.srcName)) + f(t("ch.p.city"), has(x, "city") && x.city ? esc(x.city) : null) +
+      f(t("ch.p.phone"), tel(x.phone)) + f(t("ch.p.source"), esc(x.srcName)) + f(t("ch.p.post"), x.campaign ? esc(x.campaign) : null) +
+      f(t("ch.p.visits"), x.visits ? esc(t("ch.visitsDays", { n: x.visits, d: x.visit_days || 1 })) : null) + f(t("ch.p.times"), x.visit_times ? esc(x.visit_times) : null) +
+      f(t("ch.p.app"), has(x, "app") ? esc(x.app ? t("ch.app") : t("ch.noApp")) : null) + f(t("ch.p.city"), has(x, "city") && x.city ? esc(x.city) : null) +
       f(t("ch.p.gender"), gender(x)) + f(t("ch.p.age"), has(x, "age") && x.age != null ? esc(String(x.age)) : null) +
       (kind === "signups" ? f(t("ch.p.signup"), x.verified ? esc(t("ch.p.verified")) : null) : f(t("ch.p.signup"), x.created_at ? esc(date(x.created_at)) : null)) +
       f(t("ch.p.path"), x.path ? esc(scrList(x.path, "→")) : null) + f(t("ch.p.minutes"), x.minutes != null ? esc(String(x.minutes)) : null) + f(t("ch.p.top"), x.top_views ? esc(scrList(x.top_views, ",")) : null) + "</article>").join("");
@@ -6607,6 +6614,8 @@
     candidateToken = new URLSearchParams(location.search).get("test");
     if (candidateToken) { document.body.classList.add("candidate-mode"); return candidateTest(candidateToken); }
     trackFirstVisit();
+    // Opened as an installed app (Android or iPhone home screen): counted once per visit.
+    try { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) atrack("view", "app-open"); } catch { /* old browser */ }
     authBar();
     try { await callback(); } catch (e) { signedOut(); status(e.message || t("auth.error"), true); return; }
     if (!token()) { signedOut(); return; }

@@ -68,8 +68,8 @@
     return d;
   }
   async function ownChannels() {
-    try { const r = await fetch(apiBase + "/v1/auth/channels"); const d = await r.json(); return { sms: true, whatsapp: d && d.whatsapp === true }; }
-    catch { return { sms: true, whatsapp: false }; }
+    try { const r = await fetch(apiBase + "/v1/auth/channels"); const d = await r.json(); return { sms: true, whatsapp: d && d.whatsapp === true, waLink: d && d.wa_link === true }; }
+    catch { return { sms: true, whatsapp: false, waLink: false }; }
   }
   function storeSession(d) { sessionStorage.setItem(KEY, d.access_token); if (d.refresh_token) setRefresh(d.refresh_token); }
   // Theme: dark by default (owner request), light on demand; remembered per device.
@@ -667,6 +667,35 @@
       setTimeout(() => input.focus(), 50);
     });
   }
+  /** Confirmation by one WhatsApp message: "ok" (signed in, number confirmed), "sms" (use the SMS code instead) or "cancel". */
+  async function waLinkLogin(phone) {
+    let st;
+    try { st = await ownPost("/v1/auth/wa/start", { phone }); } catch (e) { atrack("signup", "wa-link-error"); return "sms"; }
+    atrack("signup", "wa-link-shown");
+    const url = "https://wa.me/" + st.number + "?text=" + encodeURIComponent(t("auth.waLinkMsg", { code: st.code }));
+    return new Promise(resolve => {
+      const dlg = authDialog("<h3>" + esc(t("auth.waLinkTitle")) + '</h3><p class="muted">' + esc(t("auth.waLinkText", { phone: maskPhone(phone) })) + "</p>" +
+        '<div class="auth-actions auth-actions-col"><a class="primary-button" data-wa target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(t("auth.waLinkBtn")) + "</a>" +
+        '<p class="muted auth-wait" hidden>' + esc(t("auth.waLinkWait")) + "</p>" +
+        '<button type="button" class="outline-button" data-sms>' + esc(t("auth.waLinkSms")) + '</button><button type="button" class="text-button" data-x>' + esc(t("auth.cancel")) + "</button></div>");
+      let over = false, timer = null;
+      const end = v => { if (over) return; over = true; clearTimeout(timer); dlg.close(); resolve(v); };
+      const poll = async () => {
+        if (over) return;
+        try {
+          const r = await ownPost("/v1/auth/wa/status", { phone, nonce: st.nonce });
+          if (r && r.access_token) { storeSession(r); end("ok"); return; }
+        } catch (e) { if (e.status === 410) { end("sms"); return; } }
+        timer = setTimeout(poll, document.hidden ? 4000 : 2000);
+      };
+      dlg.q("[data-wa]").addEventListener("click", () => { atrack("signup", "wa-link-open"); trackFlush(); dlg.q(".auth-wait").hidden = false; });
+      dlg.q("[data-sms]").addEventListener("click", () => { atrack("signup", "wa-link-sms"); end("sms"); });
+      dlg.q("[data-x]").addEventListener("click", () => end("cancel"));
+      // back from WhatsApp: check at once
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && !over) { clearTimeout(timer); poll(); } });
+      timer = setTimeout(poll, 2000);
+    });
+  }
   // Code did not arrive: a direct line to the Friends WhatsApp, so a member is never stuck at the door (T134).
   const HELP_WA = "77010999592";
   const helpWaUrl = phone => "https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("auth.helpMsg") + (phone || ""));
@@ -779,6 +808,12 @@
           return phone;
         }
         catch (e) { if (e.code !== "verify_required") { atrack("signup", "form-error"); status(e.message, true); continue; } quick = false; }
+      }
+      // One-tap confirmation by a WhatsApp message to the Friends number (no SMS to wait for); SMS stays as the second way.
+      if (ch.waLink) {
+        const w = await waLinkLogin(phone);
+        if (w === "ok") { atrack("signup", "wa-link-done"); atrack("signup", "done"); trackFlush(); return phone; }
+        if (w === "cancel") { atrack("signup", "form-cancel"); return null; }
       }
       try { const d = await ownPost("/v1/auth/sms/request", { phone, channel }); if (d && d.channel) channel = d.channel; break; }
       catch (e) {
@@ -4027,7 +4062,9 @@
         const r = await api("/v1/admin/sms-status");
         const bal = r.balance ? t("subs.smsBalance", { amount: r.balance.amount || "?", currency: r.balance.currency || "" }) : (r.balance_error ? t("subs.smsBalanceErr", { err: r.balance_error }) : t("subs.smsNoBalance", { provider: r.provider }));
         const fails = (r.failures || []).length ? (r.failures || []).map(f => new Date(f.created_at).toLocaleString() + " " + f.phone_masked + " " + f.reason).join("\n") : t("subs.smsNoFails");
-        out.hidden = false; out.style.whiteSpace = "pre-line"; out.textContent = bal + "\n" + t("subs.smsLast") + "\n" + fails;
+        let wl = "";
+        try { const w = await api("/v1/admin/wa-inbound"); wl = "\n\n" + t("subs.waLinkInfo", { url: w.url, number: w.number, on: t(w.on ? "subs.yes" : "subs.no"), last: w.last ? new Date(w.last.at).toLocaleString() : "—" }); } catch { /* older server */ }
+        out.hidden = false; out.style.whiteSpace = "pre-line"; out.textContent = bal + "\n" + t("subs.smsLast") + "\n" + fails + wl;
       } catch (x) { status(x.message, true); }
     });
     content.querySelector("#ci-form").addEventListener("submit", async e => {

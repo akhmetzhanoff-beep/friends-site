@@ -5857,6 +5857,38 @@
   const tx = o => (o && (o[I18N.getLocale()] || o.ru)) || "";
   let testSlug = null, testResult = null;
   const LIKERT = [1, 2, 3, 4, 5];
+  // T-0912d steps 2-3 (owner 09.12): the talent result as 4 screens, one per domain, and «Записаться на разбор» in WhatsApp.
+  function talentReviewCta(sorted) {
+    const top = sorted.slice(0, 5).map(s => tx(s.title)).join(", ");
+    const url = "https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("talent.step.msg", { top }));
+    return '<section class="lesson-box talent-cta"><h3>' + esc(t("talent.step.ctaTitle")) + "</h3><p>" + esc(t("talent.step.ctaText")) + '</p><div class="receipt-actions"><a class="primary-button" data-talent-review href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("talent.step.ctaBtn")) + "</a></div></section>";
+  }
+  function talentStepsHtml(sorted, doms, opts) {
+    const n = doms.length, rank = new Map(sorted.map((s, i) => [s.id, i]));
+    const step = (d, i) => {
+      const mine = sorted.filter(s => s.domain === d.id && rank.get(s.id) < 10);
+      const level = i === 0 ? "strong" : i === n - 1 ? "weak" : "mid";
+      // «Что делать в бизнесе» is part of the paid decoding, so it shows only without the lock.
+      const apply = opts.locked ? "" : mine.filter(s => s.detail && s.detail.apply).slice(0, 3).map(s => "<li><b>" + esc(tx(s.title)) + "</b>: " + esc(tx(s.detail.apply)) + "</li>").join("");
+      return '<section class="lesson-box talent-step" data-tstep="' + i + '"' + (i ? " hidden" : "") + '><p class="eyebrow">' + esc(t("talent.step.of", { i: i + 1, n })) + "</p><h3>" + esc(tx(d.title)) + ' <span class="pill">' + d.score + "%</span></h3>" +
+        '<div class="fig-row-track" aria-hidden="true"><span class="fig-row-bar" style="width:' + Math.max(3, d.score) + '%;background:#7c3aed"></span></div>' +
+        (d.text ? "<p>" + esc(tx(d.text)) + "</p>" : "") + '<p class="talent-level talent-level-' + level + '"><b>' + esc(t("talent.step." + level)) + "</b></p>" +
+        "<h4>" + esc(t("talent.step.yours")) + "</h4>" + (mine.length ? '<ul class="talent-step-list">' + mine.map(s => "<li><b>" + (rank.get(s.id) + 1) + ". " + esc(tx(s.title)) + "</b> · " + esc(tx(s.short)) + "</li>").join("") + "</ul>" : '<p class="muted">' + esc(t("talent.step.none")) + "</p>") +
+        (apply ? "<h4>" + esc(t("talent.step.apply")) + "</h4><ul>" + apply + "</ul>" : "") +
+        '<div class="receipt-actions">' + (i ? '<button type="button" class="outline-button" data-tstep-go="' + (i - 1) + '">← ' + esc(t("tests.stepBack")) + "</button>" : "") +
+        (i < n - 1 ? '<button type="button" class="primary-button" data-tstep-go="' + (i + 1) + '">' + esc(t("tests.stepNext")) + " →</button>" : "") + "</div></section>";
+    };
+    return '<div class="talent-steps">' + doms.map(step).join("") + "</div>";
+  }
+  function wireTalentSteps(root) {
+    root.querySelectorAll("[data-tstep-go]").forEach(b => b.addEventListener("click", () => {
+      const go = b.dataset.tstepGo;
+      root.querySelectorAll("[data-tstep]").forEach(x => { x.hidden = x.dataset.tstep !== go; });
+      const cur = root.querySelector('[data-tstep="' + go + '"]');
+      if (cur) cur.scrollIntoView({ block: "start", behavior: "smooth" });
+    }));
+    root.querySelectorAll("[data-talent-review]").forEach(a => a.addEventListener("click", () => atrack("click", "talent-review")));
+  }
   /** Talent test result: domain balance and top-5 free; every talent with business, team, delegation, roles and growth after payment. */
   function talentHtml(r, opts = {}) {
     const sorted = [...r.scales].sort((a, b) => b.score - a.score), n = sorted.length;
@@ -5868,11 +5900,11 @@
       '<li class="talent-card"><span class="talent-rank" aria-hidden="true">' + (i + 1) + "</span><div><h4>" + esc(tx(s.title)) + '</h4><p class="talent-dom">' + esc(domTitle(s.domain)) + "</p><p>" + esc(tx(s.short)) + "</p></div></li>").join("") + "</ol></section>";
     const disclaimer = '<p class="muted test-disclaimer">' + esc(tx(r.disclaimer)) + "</p>";
     if (opts.locked) {
-      return domFig + top + '<section class="decode-lock talent-lock"><div class="decode-blur" aria-hidden="true">' + sorted.slice(5, 8).map(s => "<h3>" + esc(tx(s.title)) + "</h3><p>" + esc(tx(s.short)) + "</p>").join("") +
+      return domFig + talentStepsHtml(sorted, doms, opts) + top + '<section class="decode-lock talent-lock"><div class="decode-blur" aria-hidden="true">' + sorted.slice(5, 8).map(s => "<h3>" + esc(tx(s.title)) + "</h3><p>" + esc(tx(s.short)) + "</p>").join("") +
         '</div><div class="decode-cta"><p class="eyebrow">' + esc(t("decode.eyebrow")) + "</p><h3>" + esc(t("talent.lockTitle", { n })) + "</h3><p>" + esc(t("talent.lockText")) + "</p>" +
         priceBox({ title: t("talent.price"), old: PRICES.talent.old, price: PRICES.talent.price, item: t("talent.price") + ": " + money(PRICES.talent.price) }) +
         priceBox({ title: t("price.decodeAll"), old: PRICES.all.old, price: PRICES.all.price }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-decode-buy="all-access"') +
-        '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>" + disclaimer;
+        '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>" + talentReviewCta(sorted) + disclaimer;
     }
     const lead = doms[0];
     const sec = (k, v) => v ? "<h4>" + esc(t("talent.d." + k)) + "</h4><p>" + esc(tx(v)) + "</p>" : "";
@@ -5880,7 +5912,7 @@
       '<details class="lesson-box talent-detail"' + (i < 5 ? " open" : "") + "><summary><b>" + (i + 1) + ". " + esc(tx(s.title)) + '</b> <span class="pill">' + s.score + "% · " + esc(t("talent.band." + s.band)) + '</span></summary><p class="talent-dom">' + esc(domTitle(s.domain)) + "</p><p>" + esc(tx(s.short)) + "</p>" +
         (s.detail ? ["apply", "team", "delegate", "roles", "grow"].map(k => sec(k, s.detail[k])).join("") : "") + "</details>").join("") + "</section>";
     const gaps = '<section class="lesson-box"><h3>' + esc(t("talent.gapsTitle")) + "</h3><p>" + esc(t("talent.gapsText")) + "</p><ul>" + sorted.slice(-5).reverse().map(s => "<li><b>" + esc(tx(s.title)) + "</b>: " + esc(tx(s.short)) + "</li>").join("") + "</ul></section>";
-    return domFig + (lead ? '<section class="lesson-box"><h3>' + esc(t("talent.leadDomain", { domain: tx(lead.title) })) + "</h3><p>" + esc(tx(lead.text)) + "</p></section>" : "") + top + full + gaps + disclaimer;
+    return domFig + (lead ? '<section class="lesson-box"><h3>' + esc(t("talent.leadDomain", { domain: tx(lead.title) })) + "</h3></section>" + talentStepsHtml(sorted, doms, opts) : "") + top + talentReviewCta(sorted) + full + gaps + disclaimer;
   }
   function resultHtml(r, opts = {}) {
     if (Array.isArray(r.domains) && r.domains.length) return talentHtml(r, opts);
@@ -5913,21 +5945,58 @@
       '<form id="test-form" class="app-form test-form"><div class="test-progress learn-progress" aria-hidden="true"><span id="test-bar" style="width:0%"></span></div><small id="test-count" aria-live="polite">' + esc(t("tests.progress", { done: 0, total: test.items.length })) + "</small>" +
       test.items.map(q).join("") + '<div id="test-extra"></div><button class="primary-button">' + esc(t("tests.finish")) + '</button><p class="muted test-disclaimer">' + esc(tx(test.disclaimer)) + "</p></form>";
   }
+  // One question per screen (owner 09.12, T-0912d): «Вопрос 12 из 120», large answers, auto-advance,
+  // «Назад», answers kept on the device so a closed tab continues from the first open question.
   function wireRunner(test, onSubmit) {
     const form = document.querySelector("#test-form");
-    const update = () => {
-      const done = test.items.filter((_, i) => form.querySelector('input[name="a' + i + '"]:checked')).length;
-      document.querySelector("#test-bar").style.width = Math.round(done / test.items.length * 100) + "%";
-      document.querySelector("#test-count").textContent = t("tests.progress", { done, total: test.items.length });
+    const n = test.items.length;
+    const qs = [...form.querySelectorAll(".test-q")];
+    const btn = form.querySelector("button.primary-button");
+    const count = document.querySelector("#test-count");
+    const key = "fr_test_" + (test.slug || "x") + "_" + n;
+    const picked = i => form.querySelector('input[name="a' + i + '"]:checked');
+    const save = () => { try { const a = {}; for (let i = 0; i < n; i++) { const c = picked(i); if (c) a[i] = c.value; } localStorage.setItem(key, JSON.stringify(a)); } catch { /* private mode: no autosave */ } };
+    try { const a = JSON.parse(localStorage.getItem(key) || "{}"); Object.keys(a).forEach(i => { const el = form.querySelector('input[name="a' + Number(i) + '"][value="' + Number(a[i]) + '"]'); if (el) el.checked = true; }); } catch { /* ignore */ }
+    form.classList.add("step");
+    const nav = document.createElement("div");
+    nav.className = "step-nav";
+    nav.innerHTML = '<button type="button" class="outline-button" id="step-back">← ' + esc(t("tests.stepBack")) + '</button><span class="muted" id="step-done"></span><button type="button" class="outline-button" id="step-next">' + esc(t("tests.stepNext")) + ' →</button>';
+    btn.before(nav);
+    const back = nav.querySelector("#step-back"), next = nav.querySelector("#step-next");
+    let cur = 0, timer = null;
+    const firstOpen = () => { for (let i = 0; i < n; i++) if (!picked(i)) return i; return n - 1; };
+    const show = i => {
+      if (!form.isConnected) return;
+      cur = Math.max(0, Math.min(n - 1, i));
+      qs.forEach((q, k) => q.classList.toggle("cur", k === cur));
+      const done = test.items.filter((_, k) => picked(k)).length;
+      document.querySelector("#test-bar").style.width = Math.round(done / n * 100) + "%";
+      count.textContent = t("tests.step", { i: cur + 1, n });
+      nav.querySelector("#step-done").textContent = t("tests.progress", { done, total: n });
+      back.style.visibility = cur === 0 ? "hidden" : "visible";
+      next.style.visibility = picked(cur) && cur < n - 1 ? "visible" : "hidden";
+      btn.hidden = done < n;
     };
-    form.addEventListener("change", update);
+    form.addEventListener("change", e => {
+      save();
+      show(cur);
+      if (!/^a\d+$/.test((e.target && e.target.name) || "")) return;
+      clearTimeout(timer);
+      // Next unanswered question; when all are answered the «Узнать результат» button shows.
+      timer = setTimeout(() => { const nx = firstOpen(); show(picked(nx) ? cur : nx); }, 260);
+    });
+    back.addEventListener("click", () => { clearTimeout(timer); show(cur - 1); });
+    next.addEventListener("click", () => { clearTimeout(timer); show(cur + 1); });
+    show(firstOpen());
     form.addEventListener("submit", async e => {
       e.preventDefault();
+      clearTimeout(timer);
+      const miss = firstOpen();
+      if (!picked(miss)) { show(miss); return; }
       const f = new FormData(form);
       const answers = test.items.map((_, i) => Number(f.get("a" + i)));
-      const btn = form.querySelector("button.primary-button");
       btn.disabled = true;
-      try { await onSubmit(answers, f); } catch (x) { status(x.message, true); btn.disabled = false; }
+      try { await onSubmit(answers, f); try { localStorage.removeItem(key); } catch { /* ignore */ } } catch (x) { status(x.message, true); btn.disabled = false; }
     });
   }
 
@@ -6005,6 +6074,7 @@
       content.innerHTML = back + '<section class="lesson-box"><p class="eyebrow">' + esc(t("tests.result")) + "</p><h2>" + esc(tx(testResult.test.title)) + "</h2></section>" + resultHtml(testResult, { review: true, locked, courses: true }) + (testResult.test.slug === "strengths" ? gallupNote() : "") +
         '<div class="receipt-actions"><button type="button" class="outline-button" id="test-again">' + esc(t("tests.retake")) + "</button></div>";
       document.querySelector("#test-again").addEventListener("click", () => { testResult = null; render("test"); });
+      wireTalentSteps(content);
       content.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.course; render("course"); }));
       content.querySelectorAll("[data-decode-buy]").forEach(b => b.addEventListener("click", async () => {
         try { await api("/v1/learn/products/" + encodeURIComponent(b.dataset.decodeBuy) + "/orders", { method: "POST", body: JSON.stringify({}) }); status(t("academy.ordered")); }

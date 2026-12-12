@@ -1470,3 +1470,4 @@ html[data-theme="dark"][data-palette="sunset"] .nav-item.active,html[data-theme=
   .top-tile small{font-size:9.5px;margin-top:2px}
 }
 @media (max-width:899px){.top-tile.tt-gallup em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.25}}
+.guest-show-all{display:block;margin:10px auto 18px;min-height:44px;padding:8px 14px}

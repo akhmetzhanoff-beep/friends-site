@@ -1330,9 +1330,13 @@
     authBar();
     setHeading("overview");
     setTimeout(() => { expertInviteBanner(); inviteBanner(); }, 0);
-    content.innerHTML = (featAccess = null, leadHero()) + featTiles() + '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
+    // A visitor from a post or video (?s=…) first sees one offer with one field; the rest opens with «Смотреть всё» (stats 12.12:
+    // 98 of 145 visits ended on the full first screen; youtube, yt-shorts, th-test 0 of 15 went further).
+    const focus = guestFocus && !leadEngaged;
+    content.innerHTML = (featAccess = null, leadHero()) + (focus ? '<button type="button" class="text-button guest-show-all">' + esc(t("lead.showAll")) + '</button><div class="guest-rest" hidden>' : "") + featTiles() + '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
       '</p><div class="login-actions"><button class="primary-button" id="login-main">' + esc(t("login.sms")) + '</button>' +
-      '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard() + leadBar();
+      '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard() + (focus ? "</div>" : "") + leadBar();
+    content.querySelector(".guest-show-all")?.addEventListener("click", e => { guestFocus = false; atrack("click", "show-all"); content.querySelector(".guest-rest").hidden = false; e.currentTarget.remove(); });
     document.querySelector("#login-main").addEventListener("click", () => { atrack("click", "reg-open"); login({ what: t("lead.whatAll") }); });
     atrack("view", "guest");
     content.querySelector(".lead-mba")?.addEventListener("click", () => { atrack("click", "hero-mba"); profPreview("entrepreneur"); });
@@ -6679,6 +6683,16 @@
     if (crm && !crmUrl) { e.preventDefault(); status(t("adminApp.crmMissing"), true); }
   });
 
+  // Source codes of posts that promised one thing (th-resto1, ig-story-mba, th-test): the link opens that thing, as ?prof= does.
+  var guestFocus = false;
+  function sourceTopic(src) {
+    const v = String(src || "").toLowerCase();
+    if (/^qa|qa-/.test(v)) return null;
+    if (/resto/.test(v)) return { prof: "restaurateur" };
+    if (/mba/.test(v)) return { prof: "entrepreneur" };
+    if (/^(th|ig|ig-story|wa|tt|yt)-(test|quiz)[0-9]*$/.test(v)) return { quiz: "strengths" };
+    return null;
+  }
   async function boot() {
     I18N.applyStatic();
     captureInvite();
@@ -6710,6 +6724,12 @@
     authBar();
     try { await callback(); } catch (e) { signedOut(); status(e.message || t("auth.error"), true); return; }
     if (!token()) {
+      const srcParam = new URLSearchParams(location.search).get("s") || new URLSearchParams(location.search).get("utm_source") || "";
+      const topic = !profOpen && !pendingQuiz && !courseParam && APP === "resident" ? sourceTopic(srcParam) : null;
+      if (topic && topic.prof) profOpen = topic.prof;
+      else if (topic && topic.quiz) { testSlug = topic.quiz; testResult = null; pendingQuiz = topic.quiz; }
+      // cold visitors from a video or a profile link (youtube, yt-shorts, tiktok, ig-bio): one offer first, everything else on tap
+      guestFocus = APP === "resident" && /^(youtube|yt|tiktok|tt|ig-bio|dosbol)([-_].*)?$/.test(srcParam.toLowerCase());
       signedOut();
       // A link from a post opens what the post promised, not the general screen (owner 08.12: «ресторатор» led to 20 tiles, 0 sign-ups).
       try {

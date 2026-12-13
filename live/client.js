@@ -398,11 +398,31 @@
       localStorage.setItem(key, String(Date.now() + 86400000));
     } catch { /* the payment itself must never depend on this */ }
   }
-  function renderExpired() {
+  /** Learning tracks this account bought or was gifted (works without a membership). Cached like entitlements. */
+  let tracksCache = null;
+  async function ownTracks() {
+    if (tracksCache && tracksCache.tk === token() && Date.now() - tracksCache.at < 60000) return tracksCache.v;
+    let v = [];
+    try { v = (await api("/v1/learn/access")).tracks || []; } catch { /* none known */ }
+    tracksCache = { tk: token(), at: Date.now(), v };
+    return v;
+  }
+  // After the free month (12.12 audit: 8 people saw this screen, 0 paid, only the 200 000 ₸ residency was offered):
+  // the learning offers come first (prices from professions.json, unchanged), residency second; bought learning stays open.
+  const EXPIRED_LEARN_VIEWS = ["learn", "books", "reads", "course", "lesson", "professions", "me", "certificate"];
+  async function renderExpired() {
     trackSend({ view: "expired", hit: true });
-    content.innerHTML = '<section class="expired"><h2>' + esc(t("pay.expiredTitle")) + "</h2>" + promoBanner() + "<p>" + esc(t("pay.expiredText")) + "</p>" + residentBox() + 
+    const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru";
+    const [mba, resto, owned] = await Promise.all([featProf("entrepreneur"), featProf("restaurateur"), ownTracks()]);
+    const box = p => !p || !p.offer ? "" : priceBox({ title: (p.title && (p.title[lang] || p.title.ru)) || "", old: p.offer.old, price: p.offer.price, note: mbaNote(p.offer), url: p.offer.pay_url })
+      .replace('class="primary-button learn-pay"', 'class="primary-button learn-pay"' + (p.track ? ' data-track-buy="' + esc(p.track) + '"' : ""));
+    content.innerHTML = '<section class="expired"><h2>' + esc(t("pay.expiredTitle")) + "</h2>" +
+      (owned.length ? '<button type="button" class="primary-button" data-exp-learn>' + esc(t("pay.expiredMyCourses")) + "</button>" : "") +
+      "<h3>" + esc(t("pay.expiredLearnTitle")) + "</h3><p>" + esc(t("pay.expiredLearnText")) + "</p>" + box(mba) + box(resto) +
+      "<h3>" + esc(t("pay.expiredOrResident")) + "</h3>" + promoBanner() + "<p>" + esc(t("pay.expiredText")) + "</p>" + residentBox() +
       '<button type="button" class="outline-button" data-support>' + esc(t("support.write")) + '</button><button type="button" class="text-button" id="exp-logout">' + esc(t("auth.logout")) + "</button></section>";
     bindSupport();
+    document.querySelector("[data-exp-learn]")?.addEventListener("click", () => render("learn"));
     document.querySelector("#exp-logout")?.addEventListener("click", logout);
   }
   /** The locked-feature sheet: what is open for free, what the subscription adds, one button to see it. */
@@ -6703,7 +6723,7 @@
     authBar();
     viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }
-    if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); renderExpired(); return; } }
+    if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired && !(EXPIRED_LEARN_VIEWS.includes(view) && (await ownTracks()).length)) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); await renderExpired(); return; } }
     syncShareUrl(active);
     const navActive = navBlock(active);
     document.querySelectorAll(".nav-item").forEach(b => {

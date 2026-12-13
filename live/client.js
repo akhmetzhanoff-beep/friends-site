@@ -4992,11 +4992,15 @@
     const d = await api("/v1/admin/learning-orders");
     const myRoles = await loadRoles(), isAdmin = myRoles.includes("admin");
     const gifts = myRoles.some(r => ["admin", "billing_admin", "sales"].includes(r)) ? await api("/v1/admin/phone-gifts").catch(() => null) : null;
+    const offers = gifts ? await api("/v1/admin/gift-offers").catch(() => null) : null;
+    const offerPanel = offers ? panel(t("adminOffer.title"), t("adminOffer.text"), '<div class="kpi-grid">' + statTile(t("adminOffer.today"), offers.auto_today) + statTile(t("adminOffer.total"), offers.auto_total) + statTile(t("adminOffer.listed"), offers.offered) + "</div>" +
+      '<form class="app-form" data-offer-form><label class="field"><span>' + esc(t("adminOffer.phones")) + '</span><textarea name="phones" rows="4" required minlength="5" inputmode="tel" placeholder="+7 707 000 00 00"></textarea></label><button class="outline-button">' + esc(t("adminOffer.submit")) + '</button></form>' +
+      (offers.manual.length ? "<h3>" + esc(t("adminOffer.manual")) + '</h3><ul class="plain-list">' + offers.manual.map(m => "<li>" + esc(m.phone) + " · «" + esc(m.message) + "» · " + esc(date(m.created_at)) + "</li>").join("") + "</ul>" : "")) : "";
     const giftPanel = gifts ? panel(t("adminGift.title"), t("adminGift.text"), '<form class="app-form" data-gift-form><label class="field"><span>' + esc(t("adminGift.phones")) + '</span><textarea name="phones" rows="5" required minlength="5" inputmode="tel" placeholder="+7 707 000 00 00"></textarea></label>' +
       '<label class="field"><span>' + esc(t("adminGift.days")) + '</span><select name="days"><option value="365">' + esc(t("adminGift.d365")) + '</option><option value="90">' + esc(t("adminGift.d90")) + '</option><option value="30">' + esc(t("adminGift.d30")) + "</option></select></label>" +
       '<button class="primary-button">' + esc(t("adminGift.submit")) + '</button></form><p class="muted" data-gift-result></p><p><strong>' + esc(t("adminGift.active", { n: gifts.active })) + "</strong></p>" +
       (gifts.items.length ? '<ul class="plain-list">' + gifts.items.slice(0, 30).map(g => "<li>" + esc(g.phone) + " · " + esc(t(g.signed_in ? "adminGift.signed" : "adminGift.notSigned")) + " · " + esc(t("adminGift.until", { date: date(g.expires_at) })) + "</li>").join("") + "</ul>" : "")) : "";
-    content.innerHTML = giftPanel + '<div class="kpi-grid">' + statTile(t("adminOrders.paid"), d.totals.paid_count, money(d.totals.paid_amount)) + statTile(t("adminOrders.pending"), d.totals.pending_count) + "</div>" +
+    content.innerHTML = giftPanel + offerPanel + '<div class="kpi-grid">' + statTile(t("adminOrders.paid"), d.totals.paid_count, money(d.totals.paid_amount)) + statTile(t("adminOrders.pending"), d.totals.pending_count) + "</div>" +
       panel(t("adminOrders.productsTitle"), t("adminOrders.productsText"), d.products.map(pr => '<form class="inline-form" data-product="' + esc(pr.slug) + '"><strong>' + esc(pr.title) + "</strong>" +
         '<label class="field"><span>' + esc(t("adminOrders.price")) + '</span><input name="price" type="number" min="1000" step="1000" value="' + esc(pr.price_kzt) + '"' + (isAdmin ? "" : " disabled") + "></label>" + (isAdmin ? '<button class="outline-button">' + esc(t("biz.save")) + "</button>" : "") + "</form>").join("")) +
       panel(t("adminOrders.title"), t("adminOrders.text"), d.items.length ? d.items.map(o => '<article class="invoice-card' + (o.status === "pending" && o.marked_paid_at ? " task-card overdue" : "") + '"><div class="invoice-top"><div><h3>' + esc(o.order_number) + " · " + esc(money(o.amount_kzt)) + "</h3><small>" + esc(o.buyer_name || "") + (o.buyer_email && o.buyer_email !== o.buyer_name ? " · " + esc(o.buyer_email) : "") + " · " + esc(o.product_title) + '</small></div><span class="pill">' + esc(I18N.label("orderStatus", o.status)) + "</span></div>" +
@@ -5012,6 +5016,14 @@
         const out = t("adminGift.done", { n: r.opened }) + (r.invalid.length ? " " + t("adminGift.invalid", { list: r.invalid.join(", ") }) : "");
         const el = content.querySelector("[data-gift-result]"); if (el) el.textContent = out;
         status(out, !r.opened);
+      } catch (x) { status(x.message, true); }
+    });
+    content.querySelector("[data-offer-form]")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const r = await api("/v1/admin/gift-offers", { method: "POST", body: JSON.stringify({ phones: String(new FormData(e.target).get("phones") || "") }) });
+        await adminLearningOrders();
+        status(t("adminOffer.done", { n: r.added, k: r.known }) + (r.invalid.length ? " " + t("adminGift.invalid", { list: r.invalid.join(", ") }) : ""), !r.added && !r.known);
       } catch (x) { status(x.message, true); }
     });
     content.querySelectorAll("[data-product]").forEach(form => form.addEventListener("submit", async e => {

@@ -6831,7 +6831,9 @@
       if (topic && topic.prof) profOpen = topic.prof;
       else if (topic && topic.quiz) { testSlug = topic.quiz; testResult = null; pendingQuiz = topic.quiz; }
       // cold visitors from a video or a profile link (youtube, yt-shorts, tiktok, ig-bio): one offer first, everything else on tap
-      guestFocus = APP === "resident" && /^(youtube|yt|tiktok|tt|ig-bio|dosbol)([-_].*)?$/.test(srcParam.toLowerCase());
+      // 14.12 audit: the Threads profile link (Threads adds utm_campaign=link-in-bio) showed 20 tiles, 6 of 6 visits left at once.
+      const q0 = new URLSearchParams(location.search), campParam = String(q0.get("utm_campaign") || q0.get("utm_content") || q0.get("p") || "").toLowerCase();
+      guestFocus = APP === "resident" && (/^(youtube|yt|tiktok|tt|ig-bio|dosbol)([-_].*)?$/.test(srcParam.toLowerCase()) || /[-_]bio$/.test(srcParam.toLowerCase()) || /^link[-_]in[-_]bio$/.test(campParam));
       signedOut();
       // A link from a post opens what the post promised, not the general screen (owner 08.12: «ресторатор» led to 20 tiles, 0 sign-ups).
       try {

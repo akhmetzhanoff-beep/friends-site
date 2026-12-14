@@ -1845,15 +1845,22 @@
   }
 
   async function profileView() {
-    let p = profile;
-    try { if (!p) p = await api("/v1/me/profile"); } catch (e) { if (e.status !== 404) throw e; }
+    let p = profile, pre = null;
+    try { if (!p || !p.headline) { p = await api("/v1/me/profile"); pre = p.prefill || null; } } catch (e) { if (e.status !== 404) throw e; pre = (e.data && e.data.prefill) || null; }
     p = p || { display_name: user?.email?.split("@")[0] || "", headline: "", bio: "", avatar_url: "", visibility: "members", city_id: null };
+    // T-1312v: a resident known by phone gets the name and business the team already has; the person checks and saves.
+    let prefilled = false;
+    if (pre) {
+      if (pre.display_name && String(p.display_name || "").trim().split(/\s+/).length < 2) { p = { ...p, display_name: pre.display_name }; prefilled = true; }
+      if (pre.headline && !p.headline) { p = { ...p, headline: pre.headline }; prefilled = true; }
+    }
     const needsConsent = !p.consent_accepted_at;
     const needsOffer = p.offer_acceptance_required !== false;
     let offerAgreed = !needsOffer;
     const cities = (await api("/v1/cities").catch(() => ({ items: [] }))).items;
     const cityName = c => (I18N.getLocale() === "kk" && c.name_kk) || (I18N.getLocale() === "en" && c.name_en) || c.name;
     content.innerHTML = panel(t("profile.section"), t("profile.sectionText"),
+      (prefilled ? '<p class="notice prefill-note" role="status">' + esc(t("profile.prefilled")) + "</p>" : "") +
       '<form id="profile-form" class="app-form">' +
       field(t("profile.firstName"), "first_name", String(p.display_name || "").trim().split(/\s+/)[0] || "", "text", 'required maxlength="60" autocomplete="given-name"') +
       field(t("profile.lastName"), "last_name", String(p.display_name || "").trim().split(/\s+/).slice(1).join(" "), "text", 'required maxlength="60" autocomplete="family-name"') +

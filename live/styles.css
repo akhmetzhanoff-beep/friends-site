@@ -1498,3 +1498,6 @@ html[data-theme="dark"][data-palette="sunset"] .nav-item.active,html[data-theme=
 .talent-level-strong{background:var(--good-bg,#ecfdf3);color:var(--good-text,#14532d)}
 .talent-level-weak{background:var(--note-bg,#fff4e5);color:var(--note-text,#7c2d12)}
 .talent-cta{border:2px solid #7c3aed}
+
+/* T-1312v: profile filled from what the team already knows by phone */
+.prefill-note{margin:0 0 14px;padding:11px 14px;border:1px solid #e6ddd5;background:var(--fb-blue-soft,#e7f3ff);color:#123a6b;border-radius:9px;font-size:13px;line-height:1.5;max-width:760px}

@@ -6780,7 +6780,7 @@
     active = allowed(view) ? view : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? "admin-stats" : "overview");
     I18N.applyStatic();
     if (isGuestPreview(view)) { active = view; return guestPreview(view); }
-    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) openGuestLib(); return; }
+    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) openGuestLib(); else if (navBlock(active) === "me") document.querySelector("#guest-login")?.click(); else if (active !== "overview") { const d = document.querySelector(".feat-all")?.closest("details"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } } return; }
     authBar();
     viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }

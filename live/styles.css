@@ -147,7 +147,7 @@ button,input,select,textarea,.nav-item,.lang-option,.primary-button,.outline-but
 .chip-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .chip-tab{border:0;border-radius:18px;padding:7px 14px;background:var(--fb-line,#e4e6eb);color:var(--fb-text,#050505);font-weight:600;font-size:14px;cursor:pointer}
 .chip-tab.active{background:var(--fb-blue-soft,#e7f3ff);color:var(--fb-blue,#1468d8)}
-.ann-body{white-space:pre-wrap;color:var(--fb-text,#050505);font-size:14px;line-height:1.5}
+.ann-body{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fb-text,#050505);font-size:14px;line-height:1.5}
 .ann-card.pinned{border-color:var(--fb-blue,#1468d8)}
 .birthday-panel h2{font-size:17px;margin:0 0 4px}
 .terms-fieldset{border:1px solid var(--fb-line,#e4e6eb);border-radius:8px;padding:10px 14px 14px;display:grid;gap:10px}

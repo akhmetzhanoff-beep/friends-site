@@ -314,7 +314,7 @@
   const LEARN_PAY_URL = "https://pay.kaspi.kz/pay/ua1nzukp";
   // Owner decision 06.12: first money from small checks (9 900–39 900 ₸), prices go up later. Old prices are the regular ones.
   // «Код талантов KZ» (owner, 06.12): full talent decoding 20 000 ₸, now 5 000 ₸ (−75%); the team confirms the payment by hand, as for any decoding.
-  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, talent: { old: 20000, price: 5000 }, course: { old: 49900, price: 19900 }, ai: { old: 79900, price: 29900 }, all: { old: 250000, price: 100000 }, resident: { price: 100000 }, focus: { price: 140000 } }; // owner, 25.12: 100 000 ₸ a year online, 140 000 ₸ focus group for 2 months; the 200 000 ₸ format with offline meetings is paused
+  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, talent: { old: 20000, price: 5000 }, course: { old: 49900, price: 19900 }, ai: { old: 79900, price: 29900 }, all: { old: 250000, price: 100000 }, resident: { price: 100000 }, focus: { price: 400000 } }; // owner, 25.12: 100 000 ₸ a year online, 400 000 ₸ focus group for 2 months; the 200 000 ₸ format with offline meetings is paused
   /** Kaspi 12-month installments are shown only from this price up. */
   const KASPI_MIN = 30000;
   /** Regular (old) price of a learning product by slug; anything else falls back to oldFor(). */
@@ -1049,7 +1049,7 @@
       const days = v === "guest" ? 7 : 365;
       return { membership: { plan_code: v === "guest" ? "trial" : "annual", status: "active", active: true, starts_at: new Date().toISOString(), ends_at: new Date(Date.now() + days * 864e5).toISOString(), days_left: days } };
     }
-    if (p === "/v1/me/invoices") return v === "guest" ? { ...d, items: [] } : { ...d, items: [{ id: "view", status: "paid", amount_kzt: 200000, invoice_number: "—", created_at: new Date().toISOString() }] };
+    if (p === "/v1/me/invoices") return v === "guest" ? { ...d, items: [] } : { ...d, items: [{ id: "view", status: "paid", amount_kzt: 100000, invoice_number: "—", created_at: new Date().toISOString() }] };
     return d;
   }
   window.__friendsViewMask = viewMask; // for the end-to-end test only

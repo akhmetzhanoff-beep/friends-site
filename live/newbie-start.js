@@ -254,6 +254,8 @@
   }
   var wBusy = false;
   function maybeWelcome() {
+    var vc = document.querySelector("#view-content");
+    if (!vc || vc.querySelector(".loading-panel, .login-panel, .expired")) return; // not before the person is really in
     if (wBusy || welcomeSeen() || document.querySelector(".wl-wrap") || !onOverview()) return;
     wBusy = true;
     Promise.all([rawProfile(), soft(call("/v1/events"))]).then(function (r) {
@@ -272,7 +274,7 @@
 
   function onOverview() {
     var c = document.querySelector("#view-content");
-    if (!c || c.querySelector(".login-panel")) return false;
+    if (!c || c.querySelector(".login-panel, .expired")) return false;
     var navActive = document.querySelector('.nav-item.active[data-view="overview"]');
     var title = document.querySelector("#page-title");
     return !!navActive || (title && /обзор|шолу|overview|friends/i.test(title.textContent || ""));

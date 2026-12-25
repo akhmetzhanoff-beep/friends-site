@@ -9,6 +9,10 @@
   const privacyPolicyUrl = cfg.privacyPolicyUrl || "";
   const offerUrl = cfg.offerUrl || "";
   const crmUrl = cfg.crmUrl || "";
+  // Owner, 25.12: no free entry, payment first. freeTrial: true in config.js brings back the free month, decPromo: true the December offer.
+  const FREE_TRIAL = cfg.freeTrial === true, DEC_PROMO = cfg.decPromo === true;
+  // One price for the personal session (90 minutes, 100 000 ₸). restoConsult: true brings back the one-hour restaurant consultation for 49 900 ₸.
+  const RESTO_CONSULT = cfg.restoConsult === true;
   // Two apps share this client: the resident app (index.html) and the admin
   // app (admin.html, <body data-app="admin">). Admin screens are never shown
   // in the resident app; the API enforces roles either way.
@@ -275,7 +279,7 @@
     document.body.appendChild(wrap);
     return { root: wrap, q: sel => wrap.querySelector(sel), close: () => wrap.remove() };
   }
-  const PAY_URL = "https://pay.kaspi.kz/pay/0ygfmtdw"; // the Kaspi payment link: the button goes straight to payment
+  const PAY_URL = "https://pay.kaspi.kz/pay/ua1nzukp"; // the Kaspi payment link: the button goes straight to payment
   let entCache = null;
   /** What this account may do: free-tier switch, paid or not, expired (no membership at all). Cached for a minute. */
   async function entitlements() {
@@ -287,8 +291,8 @@
   }
   // December 2026 promo: women 50% (100 000 ₸ instead of 200 000 ₸), until 31.12.2026 23:59 Almaty; hides itself after.
   const PROMO_END = Date.parse("2027-01-01T00:00:00+05:00");
-  const promoBanner = () => Date.now() >= PROMO_END ? "" : '<div class="promo-dec"><b>' + esc(t("promo.dec.title")) + "</b><p>" + esc(t("promo.dec.text")) + '</p><a class="primary-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
-  const payButton = () => '<a class="primary-button pay-btn" data-amount="200000" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>";
+  const promoBanner = () => !DEC_PROMO || Date.now() >= PROMO_END ? "" : '<div class="promo-dec"><b>' + esc(t("promo.dec.title")) + "</b><p>" + esc(t("promo.dec.text")) + '</p><a class="primary-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
+  const payButton = () => '<a class="primary-button pay-btn" data-amount="' + PRICES.resident.price + '" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>";
   document.addEventListener("click", e => {
     const vb = e.target.closest && e.target.closest("[data-viewas]");
     if (vb) { setViewAs(vb.dataset.viewas || null); return; }
@@ -303,13 +307,14 @@
       if (lp.dataset.trackBuy && token()) api("/v1/learn/products/" + encodeURIComponent(lp.dataset.trackBuy) + "/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {});
       return; }
     if (e.target.closest && e.target.closest("a.consult-go")) { trackSend({ view: "consult-click", hit: true }); atrack("click", "consult"); return; }
-    if (e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]")) { trackSend({ view: "pay-click", hit: true }); atrack("click", "pay"); payNote(); }
+    const pb = e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]");
+    if (pb) { trackSend({ view: "pay-click", hit: true }); atrack("click", "pay"); payNote(pb && Number(pb.dataset.amount) === PRICES.focus.price ? t("pay.noteFocus") : undefined); }
   });
   // ---------- One price block for everything paid (old price, discount, Kaspi 12-month installments, pay button) ----------
   const LEARN_PAY_URL = "https://pay.kaspi.kz/pay/ua1nzukp";
   // Owner decision 06.12: first money from small checks (9 900–39 900 ₸), prices go up later. Old prices are the regular ones.
   // «Код талантов KZ» (owner, 06.12): full talent decoding 20 000 ₸, now 5 000 ₸ (−75%); the team confirms the payment by hand, as for any decoding.
-  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, talent: { old: 20000, price: 5000 }, course: { old: 49900, price: 19900 }, ai: { old: 79900, price: 29900 }, all: { old: 250000, price: 100000 }, resident: { price: 200000 } };
+  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, talent: { old: 20000, price: 5000 }, course: { old: 49900, price: 19900 }, ai: { old: 79900, price: 29900 }, all: { old: 250000, price: 100000 }, resident: { price: 100000 }, focus: { price: 140000 } }; // owner, 25.12: 100 000 ₸ a year online, 140 000 ₸ focus group for 2 months; the 200 000 ₸ format with offline meetings is paused
   /** Kaspi 12-month installments are shown only from this price up. */
   const KASPI_MIN = 30000;
   /** Regular (old) price of a learning product by slug; anything else falls back to oldFor(). */
@@ -379,14 +384,16 @@
     const off = pct || (old > price ? Math.round((1 - price / old) * 100) : 0);
     return '<div class="price-box">' + (badge ? '<p class="price-flag">' + esc(badge) + "</p>" : "") + (title ? '<p class="price-title">' + esc(title) + "</p>" : "") +
       (off ? '<p class="price-line"><s>' + esc(money(old)) + '</s> <span class="price-off">−' + off + "%</span></p>" : "") +
-      '<p class="price-new">' + esc(money(price)) + "</p>" + (price >= KASPI_MIN && !kind ? '<p class="price-kaspi">' + esc(t("price.kaspi", { monthly: money(Math.round(price / 12)) })) + "</p>" : "") +
+      '<p class="price-new">' + esc(money(price)) + "</p>" + (price >= KASPI_MIN && !kind && !resident ? '<p class="price-kaspi">' + esc(t("price.kaspi", { monthly: money(Math.round(price / 12)) })) + "</p>" : "") +
       (note ? '<p class="muted price-note">' + esc(note) + "</p>" : "") + extra +
       '<a class="primary-button ' + (kind || (resident ? "pay-btn" : "learn-pay")) + '"' + (buy ? ' data-buy="' + esc(buy) + '"' : "") + ' data-item="' + esc(item || title) + '" data-amount="' + esc(price) + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta || t("price.pay")) + "</a></div>";
   }
   /** December offer for women inside the residency price (hidden after 31.12.2026 23:59 Almaty, same as the banner). */
-  const promoBadge = () => Date.now() >= PROMO_END ? "" : '<div class="price-promo"><p class="price-promo-flag">' + esc(t("price.womenDec")) + '</p><a class="outline-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
-  const residentBox = () => priceBox({ title: t("price.resident"), price: PRICES.resident.price, badge: t("price.residentIncl"), url: PAY_URL, resident: true, cta: t("pay.become"), extra: promoBadge() });
-  const allYearBox = () => priceBox({ title: t("price.allYear"), old: PRICES.all.old, price: PRICES.all.price });
+  const promoBadge = () => !DEC_PROMO || Date.now() >= PROMO_END ? "" : '<div class="price-promo"><p class="price-promo-flag">' + esc(t("price.womenDec")) + '</p><a class="outline-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
+  const residentBox = () => priceBox({ title: t("price.resident"), price: PRICES.resident.price, note: t("price.residentIncl"), url: PAY_URL, resident: true, cta: t("join.payYear"), extra: promoBadge() + '<p class="muted price-note">' + esc(t("join.kaspiSum", { sum: money(PRICES.resident.price) })) + "</p>" });
+  const focusBox = () => priceBox({ title: t("price.focus"), price: PRICES.focus.price, note: t("price.focusIncl"), url: PAY_URL, resident: true, cta: t("join.payFocus"), extra: '<p class="muted price-note">' + esc(t("join.kaspiSum", { sum: money(PRICES.focus.price) })) + "</p>" });
+  // The yearly learning pass is offered only while it costs less than residency, which already includes the learning.
+  const allYearBox = () => PRICES.all.price >= PRICES.resident.price ? "" : priceBox({ title: t("price.allYear"), old: PRICES.all.old, price: PRICES.all.price });
   /** One course or one profession on its own (the team opens it by the payment note). */
   const courseBox = name => priceBox({ title: name || t("price.course"), badge: name ? t("price.course") : "", old: PRICES.course.old, price: PRICES.course.price, item: t("price.course") + (name ? ": " + name : "") + " — " + money(PRICES.course.price) });
   /** Tells the team who is paying: one message in the person's support chat (once a day), so the payment can be matched and access opened. */
@@ -410,8 +417,12 @@
   // After the free month (12.12 audit: 8 people saw this screen, 0 paid, only the 200 000 ₸ residency was offered):
   // the learning offers come first (prices from professions.json, unchanged), residency second; bought learning stays open.
   const EXPIRED_LEARN_VIEWS = ["learn", "books", "reads", "course", "lesson", "professions", "me", "certificate"];
+  // Without the free month a new person has no membership yet: the free previews they came for (tests, first lessons, library) stay
+  // open, and the community sections show the tariffs. What is paid stays locked by the server.
+  const OPEN_VIEWS = EXPIRED_LEARN_VIEWS.concat(["tests", "test", "templates"]);
   async function renderExpired() {
     trackSend({ view: "expired", hit: true });
+    if (!FREE_TRIAL) { renderJoin(); return; }
     const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru";
     const [mba, resto, owned] = await Promise.all([featProf("entrepreneur"), featProf("restaurateur"), ownTracks()]);
     const box = p => !p || !p.offer ? "" : priceBox({ title: (p.title && (p.title[lang] || p.title.ru)) || "", old: p.offer.old, price: p.offer.price, note: mbaNote(p.offer), url: p.offer.pay_url })
@@ -423,6 +434,17 @@
       '<button type="button" class="outline-button" data-support>' + esc(t("support.write")) + '</button><button type="button" class="text-button" id="exp-logout">' + esc(t("auth.logout")) + "</button></section>";
     bindSupport();
     document.querySelector("[data-exp-learn]")?.addEventListener("click", () => render("learn"));
+    document.querySelector("#exp-logout")?.addEventListener("click", logout);
+  }
+  /** Three plain steps after the payment, the same on the guest screen and on the join screen. */
+  const joinSteps = () => '<ol class="join-steps">' + [1, 2, 3].map(i => "<li><b>" + esc(t("join.s" + i)) + "</b><span>" + esc(t("join.s" + i + "t")) + "</span></li>").join("") + "</ol>";
+  /** Signed in, no membership: both tariffs, the steps, and the free materials one tap away. */
+  function renderJoin() {
+    document.querySelector(".welcome")?.classList.add("is-compact");
+    content.innerHTML = '<section class="expired join"><h2>' + esc(t("join.title")) + "</h2><p>" + esc(t("join.text")) + "</p>" + residentBox() + focusBox() + "<h3>" + esc(t("join.stepsTitle")) + "</h3>" + joinSteps() +
+      '<h3>' + esc(t("join.freeTitle")) + "</h3><p>" + esc(t("join.freeText")) + '</p><div class="receipt-actions"><button type="button" class="outline-button" data-view="learn">' + esc(t("nav.learn")) + '</button><button type="button" class="outline-button" data-view="tests">' + esc(t("nav.tests")) + '</button></div>' +
+      '<div class="receipt-actions"><button type="button" class="text-button" data-support>' + esc(t("support.write")) + '</button><button type="button" class="text-button" id="exp-logout">' + esc(t("auth.logout")) + "</button></div></section>";
+    bindSupport();
     document.querySelector("#exp-logout")?.addEventListener("click", logout);
   }
   /** The locked-feature sheet: what is open for free, what the subscription adds, one button to see it. */
@@ -443,14 +465,14 @@
     dlg.q("a.pay-btn").addEventListener("click", () => dlg.close());
     // The yearly pass: the order is registered for the team at the same moment the person goes to Kaspi.
     dlg.q(".paywall").querySelectorAll("a.learn-pay").forEach(a => a.addEventListener("click", () => dlg.close()));
-    dlg.q("a.learn-pay[data-all]").addEventListener("click", () => { api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {}); });
+    dlg.q("a.learn-pay[data-all]")?.addEventListener("click", () => { api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {}); });
   }
   /** Stepped launch price: "first N participants, then X ₸". */
   const mbaNote = o => !o.first ? "" : o.next ? t("prof.offerFirstNext", { n: o.first, next: money(o.next) }) : t("prof.offerFirst", { n: o.first });
   /** Dosbol's consultation upsell of a profession (owner, 06.12): booked in WhatsApp, the team confirms by hand; with the course as a bundle for those who have not bought it. */
   function consultBlock(p, owned) {
     const c = p.consult;
-    if (!c) return "";
+    if (!c || !RESTO_CONSULT) return "";
     const wa = msg => "https://wa.me/" + c.wa + "?text=" + encodeURIComponent(msg);
     return '<section class="consult-box"><h3>' + esc(t("consult.title")) + "</h3><p>" + esc(t("consult.text")) + "</p>" +
       priceBox({ title: t("consult.single"), old: c.old, price: c.price, url: wa(t("consult.msg")), cta: t("consult.cta"), kind: "consult-go" }) +
@@ -529,13 +551,14 @@
     return '<section class="feat-all" aria-labelledby="feat-title"><h2 id="feat-title">' + esc(t("feat.title")) + '</h2><p class="muted">' + esc(t("feat.text")) + "</p>" +
       FEATURES.map(([g, list]) => "<h3>" + esc(t("feat.g." + g)) + '</h3><div class="feat-grid">' + list.map(tile).join("") + "</div>").join("") + "</section>";
   }
+  function openGuestLib() { const d = document.querySelector("#guest-library"); if (d) d.open = true; (d || document.querySelector(".guest-lib"))?.scrollIntoView({ behavior: "smooth" }); }
   /** A guest taps a tile: a preview opens (test, profession route, the library on this screen) or the section's description; no number asked here. */
   function guestFeat(f) {
     const g = f.go;
     atrack("click", "feat-" + f.k);
     if (g.test) { testSlug = g.test; testResult = null; render("test"); return; }
     if (g.prof) { profPreview(g.prof); return; }
-    if (["learn", "books", "reads", "professions", "templates", "tests"].includes(g.view) && document.querySelector(".guest-lib")) { document.querySelector(".guest-lib").scrollIntoView({ behavior: "smooth" }); return; }
+    if (["learn", "books", "reads", "professions", "templates", "tests"].includes(g.view) && document.querySelector(".guest-lib")) { openGuestLib(); return; }
     accessSheet(f);
   }
   /** Opens a section for a signed-in person; for a guest it remembers the section and asks for the phone (as before). */
@@ -586,7 +609,7 @@
     const dlg = authDialog('<div class="paywall access-sheet"><p class="eyebrow">' + esc(t("access.eyebrow")) + "</p><h3>" + esc(name) + "</h3><p>" + esc(t("feat." + f.k + ".text")) + "</p>" +
       (f.resident ? '<p class="access-only">' + ic("lock", "ic-inline") + " " + esc(t("access.residentOnly")) + "</p>" : "") +
       (perks ? '<h4>' + esc(t("access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
-      (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + '</p><p class="access-alt">' + esc(t("access.allAlt")) + "</p>" + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
+      (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + "</p>" + (allYearBox() ? '<p class="access-alt">' + esc(t("access.allAlt")) + "</p>" : "") + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
       residentBox() +
       '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="primary-button" data-acc-try>' + esc(t("gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
       '<button type="button" class="text-button" data-acc-x>' + esc(t("paywall.later")) + "</button></div></div>");
@@ -1089,6 +1112,7 @@
 
   function wireCrmLink() {
     const a = document.querySelector("[data-crm-link]");
+    if (a && !crmUrl) a.hidden = true; // no address in config.js: the button is not shown
     if (a && crmUrl) { a.setAttribute("href", safeUrl(crmUrl)); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); }
   }
   wireCrmLink();
@@ -1134,13 +1158,21 @@
   }
   // Which bottom-bar block a screen belongs to, and the sub-sections shown as tabs inside a block.
   const BLOCK_ICONS = { events: ic("calendar"), learn: ic("learn"), business: ic("business"), experts: ic("star"), discounts: ic("percent") };
-  const BLOCK_OF = { events: "overview", journal: "overview", thanks: "overview", experts: "overview", members: "overview", member: "overview", announcements: "discounts", polls: "overview",
+  const BLOCK_OF = { events: "messages", journal: "messages", thanks: "messages", experts: "messages", members: "messages", member: "messages", announcements: "discounts", polls: "me",
     "my-card": "me", course: "learn", lesson: "learn", certificate: "learn", tests: "learn", test: "learn", deal: "discounts", deals: "discounts", partner: "discounts", card: "discounts",
-    notifications: "messages", together: "messages", support: "messages", chat: "messages", "my-card": "account", host: "overview", blogger: "me", "partner-apply": "me", books: "learn", reads: "learn", professions: "learn", templates: "learn", recordings: "learn", profile: "account", settings: "me", trust: "account", membership: "account", team: "account", companies: "account", checkin: "me", services: "me" };
-  const BLOCK_TABS = { overview: ["overview", "events", "experts", "members", "journal", "thanks"], learn: ["learn", "reads", "books", "professions", "tests", "templates", "recordings"], business: ["business"], account: ["my-card", "profile", "companies", "trust", "membership", "team"], discounts: ["discounts", "announcements", "deals", "partner", "card"], messages: ["messages", "together", "notifications", "support"] };
+    notifications: "messages", together: "messages", support: "messages", chat: "messages", "my-card": "account", host: "messages", blogger: "me", "partner-apply": "me", books: "learn", reads: "learn", professions: "learn", templates: "learn", recordings: "learn", profile: "account", settings: "me", trust: "account", membership: "account", team: "account", companies: "account", checkin: "me", services: "me" };
+  const BLOCK_TABS = { learn: ["learn", "reads", "books", "professions", "tests", "templates", "recordings"], business: ["business"], account: ["my-card", "profile", "companies", "trust", "membership", "team"], discounts: ["discounts", "announcements", "deals", "partner", "card"], messages: ["messages", "members", "experts", "events", "journal", "together", "thanks", "notifications", "support"] };
   const isPrimary = v => !!document.querySelector('.sidebar nav [data-primary][data-view="' + v + '"]');
   // Bottom-bar button that lights up for a screen: its block, or "Сервисы" for everything else.
   const navBlock = v => { const b = BLOCK_OF[v] || v; return isPrimary(b) ? b : isPrimary("me") ? "me" : isPrimary("services") ? "services" : b; };
+  /** Desktop menu: five sections, and only the open one shows what is inside (22 flat items before 25.12). */
+  function openNavGroup(view) {
+    document.querySelectorAll(".nav-group").forEach(g => {
+      const main = g.querySelector("[data-primary]"), on = !!main && main.dataset.view === view;
+      g.classList.toggle("open", on);
+      if (main && g.querySelector(".nav-sub")) main.setAttribute("aria-expanded", on ? "true" : "false");
+    });
+  }
   // ---------- «Назад» как в Kaspi: всегда в одном месте — слева вверху, на всех внутренних экранах ----------
   const PARENT = { course: "learn", lesson: "course", certificate: "course", test: "tests", member: "members", deal: "deals", chat: "messages", host: "events", business: "me", "my-card": "me", profile: "me", companies: "me", trust: "me", membership: "me", team: "me" };
   const ROOT_ADMIN = "admin-stats";
@@ -1174,7 +1206,7 @@
   function blockTabs() {
     const block = BLOCK_OF[active] || active;
     const tabs = BLOCK_TABS[block];
-    if (!tabs || !content.firstChild) return;
+    if (!tabs || tabs.length < 2 || !content.firstChild) return;
     const row = document.createElement("div");
     if (block === "learn") {
       // 05.12: the Library sections are big tiles with icons again (owner: chips looked like small text).
@@ -1322,7 +1354,7 @@
     if (document.querySelector(".trial-cta")) return;
     const box = document.createElement("div");
     box.className = "card-cta partner-cta trial-cta";
-    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(d.name && !/^\u0418\u0441\u0442\u043e\u0447\u043d\u0438\u043a/i.test(d.name) ? t("trial.invitedTitle", { name: d.name }) : t("trial.freeTitle")) + "</strong><p>" + esc(t("trial.invitedText", { days: d.trial_days })) + "</p></div>";
+    box.innerHTML = "<div><strong>" + ic("gift", "ic-inline") + " " + esc(d.name && !/^\u0418\u0441\u0442\u043e\u0447\u043d\u0438\u043a/i.test(d.name) ? t("trial.invitedTitle", { name: d.name }) : t(FREE_TRIAL ? "trial.freeTitle" : "join.invitedTitle")) + "</strong><p>" + esc(FREE_TRIAL ? t("trial.invitedText", { days: d.trial_days }) : t("join.invitedText")) + "</p></div>";
     content.prepend(box);
   }
   let trialNotice = null;
@@ -1334,7 +1366,7 @@
     content.prepend(box);
   }
   async function claimTrial() {
-    if (APP === "admin" || store.get(TRIAL_KEY)) return;
+    if (!FREE_TRIAL || APP === "admin" || store.get(TRIAL_KEY)) return;
     // Founder + analyst, 07.12: the free month opens right at quick entry (before, an unconfirmed number got no trial and hit the
     // «Доступ закончился» pay wall at once: 9 sign-ups in 7 days, 0 confirmations). The code is still asked before messages,
     // deals, contacts and payment (server hook on uv tokens + needVerify).
@@ -1348,27 +1380,38 @@
 
   function signedOut() {
     authBar();
-    setHeading("overview");
+    setHeading("overview"); document.querySelector(".welcome")?.classList.add("is-compact"); // the guest page opens with its own headline
     setTimeout(() => { expertInviteBanner(); inviteBanner(); }, 0);
-    // A visitor from a post or video (?s=…) first sees one offer with one field; the rest opens with «Смотреть всё» (stats 12.12:
-    // 98 of 145 visits ended on the full first screen; youtube, yt-shorts, th-test 0 of 15 went further).
-    const focus = guestFocus && !leadEngaged;
-    content.innerHTML = (featAccess = null, leadHero()) + (focus ? '<button type="button" class="text-button guest-show-all">' + esc(t("lead.showAll")) + '</button><div class="guest-rest" hidden>' : "") + featTiles() + '<div class="empty-panel login-panel"><div class="brand-mark" aria-hidden="true">f</div><p class="eyebrow">' + esc(t("login.eyebrow")) + "</p><h2>" + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) +
-      '</p><div class="login-actions"><button class="primary-button" id="login-main">' + esc(t("login.sms")) + '</button>' +
-      '</div>' + (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard() + (focus ? "</div>" : "") + leadBar();
-    content.querySelector(".guest-show-all")?.addEventListener("click", e => { guestFocus = false; atrack("click", "show-all"); content.querySelector(".guest-rest").hidden = false; e.currentTarget.remove(); });
-    document.querySelector("#login-main").addEventListener("click", () => { atrack("click", "reg-open"); login({ what: t("lead.whatAll") }); });
+    // Owner, 25.12: a calm first screen. What it is, how people talk here, two tariffs, one way in. Everything else (sections,
+    // tests, courses, books) is one tap below and nothing was removed.
+    const more = (id, title, note, body) => '<details class="guest-more" id="' + id + '"><summary><b>' + esc(title) + "</b><small>" + esc(note) + "</small></summary>" + body + "</details>";
+    content.innerHTML = (featAccess = null, guestHero()) + exampleChat() + '<section class="guest-block" id="guest-tariffs"><h3>' + esc(t("join.stepsTitle")) + "</h3>" + joinSteps() + "</section>" +
+      more("guest-sections", t("feat.title"), t("guest.moreSections"), featTiles()) +
+      more("guest-library", t("guestLib.title"), t("guest.moreLibrary"), '<div id="guest-lib-slot"></div>') +
+      '<div class="empty-panel login-panel"><h2>' + esc(t("login.title")) + "</h2><p>" + esc(t("login.text")) + '</p><div class="login-actions"><button class="outline-button" id="login-main">' + esc(t("login.sms")) + "</button></div>" +
+      (ownAuth ? "" : '<div class="demo-note">' + esc(t("login.note")) + "</div>") + "</div>" + installCard();
+    const enter = () => { atrack("click", "reg-open"); login(); };
+    document.querySelector("#login-main").addEventListener("click", enter);
+    content.querySelector("#guest-login")?.addEventListener("click", enter);
+    content.querySelectorAll("[data-join]").forEach(x => x.addEventListener("click", () => { atrack("click", "join-" + x.dataset.join); trackFlush(); }));
+    content.querySelector(".guest-wa")?.addEventListener("click", () => { atrack("click", "hero-wa"); trackFlush(); });
+    content.querySelectorAll(".guest-more").forEach(d => d.addEventListener("toggle", () => { if (d.open) { leadEngaged = true; atrack("click", d.id); } }));
     atrack("view", "guest");
-    content.querySelector(".lead-mba")?.addEventListener("click", () => { atrack("click", "hero-mba"); profPreview("entrepreneur"); });
-    content.querySelector(".lead-hero-wa")?.addEventListener("click", () => { atrack("click", "hero-wa"); trackFlush(); });
-    bindLeadForm(content.querySelector(".lead-hero"), "hero");
-    // the bar hides while the offer with the field is on the screen
-    const bar = content.querySelector(".lead-bar"), heroEl = content.querySelector(".lead-hero");
-    if (bar && heroEl && "IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(x => bar.classList.toggle("off", x.isIntersecting))).observe(heroEl);
-    content.querySelector(".lead-bar-go")?.addEventListener("click", () => { atrack("click", "lead-bar"); const i = content.querySelector(".lead-hero .lead-input"); i?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => i?.focus(), 350); });
-    leadSheetArm();
     showcase();
     return libraryPreview();
+  }
+  /** Tariffs lead to the payment form on the home page: the person leaves a name and a number, then pays in Kaspi. */
+  const joinUrl = plan => SITE_URL + (I18N.getLocale() === "kk" ? "/kk/" : "/") + "?t=" + plan + "#pay";
+  function guestHero() {
+    const plan = (id, price, per, text, cls) => '<a class="guest-plan ' + cls + '" data-join="' + id + '" href="' + esc(joinUrl(id)) + '"><span class="guest-plan-name">' + esc(t("join.plan." + id)) + "</span><b>" + esc(money(price)) + "</b><small>" + esc(per) + "</small><span>" + esc(text) + '</span><em>' + esc(t("join.choose")) + "</em></a>";
+    return '<section class="guest-hero" aria-labelledby="guest-title"><p class="eyebrow">' + esc(t("guest.eyebrow")) + '</p><h2 id="guest-title">' + esc(t("guest.title")) + "</h2><p>" + esc(t("guest.text")) + '</p><p class="login-counts" hidden></p><div class="guest-plans">' +
+      plan("online", PRICES.resident.price, t("join.perYear"), t("join.onlineShort"), "main") + plan("fokus", PRICES.focus.price, t("join.perTwo"), t("join.fokusShort"), "") + "</div>" +
+      '<div class="guest-links"><button type="button" class="text-button" id="guest-login">' + esc(t("guest.login")) + '</button><a class="text-button guest-wa" target="_blank" rel="noopener noreferrer" href="' + esc("https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("guest.waMsg"))) + '">' + esc(t("guest.wa")) + "</a></div></section>";
+  }
+  /** An invented dialogue that shows how residents help each other. Labelled as an example: no real people, chats or messages. */
+  function exampleChat() {
+    const msg = (who, n, mine) => '<li class="ex-msg' + (mine ? " mine" : "") + '"><small>' + esc(t("ex.who" + who)) + "</small><p>" + esc(t("ex.m" + n)) + "</p></li>";
+    return '<section class="guest-block ex-chat" aria-labelledby="ex-title"><h3 id="ex-title">' + esc(t("ex.title")) + '</h3><p class="ex-label">' + esc(t("ex.label")) + '</p><ul>' + msg(1, 1, false) + msg(2, 2, true) + msg(3, 3, true) + msg(1, 4, false) + '</ul><p class="muted">' + esc(t("ex.note")) + "</p></section>";
   }
   // ---------- The number on the first screen (owner, 06.12: of 18 devices only 5 registered, most left the first screen) ----------
   // One field with the +7 mask and the free offer as the reason. The number goes through the same quick sign-up as the
@@ -1554,7 +1597,8 @@
       "<h4>" + esc(t("guestLib.books")) + '</h4><div class="guest-lib-row">' + pick(b, 12).map(card).join("") + "</div>" +
       COLLECTIONS.slice(0, 5).map(col => { const list = col.books.map(x => ["book-" + x, books["book-" + x]]).filter(x => x[1]); return list.length >= 3 ? "<h4>" + esc(t("lib.col." + col.key)) + '</h4><div class="guest-lib-row">' + list.map(card).join("") + "</div>" : ""; }).join("") +
       '<button type="button" class="primary-button" id="guest-lib-open">' + esc(t("guestLib.cta")) + "</button>";
-    (document.querySelector(".feat-all") || panel).after(box);
+    const slot = document.querySelector("#guest-lib-slot");
+    if (slot) slot.replaceWith(box); else panel.after(box);
     box.querySelectorAll("[data-guest-course]").forEach(x => x.addEventListener("click", () => { const slug = x.dataset.guestCourse; atrack("click", /^book-/.test(slug) ? "lib-book" : "lib-course"); guestProf = null; learnCourse = slug; learnLesson = null; render("course"); }));
     box.querySelectorAll("[data-guest-quiz]").forEach(x => x.addEventListener("click", () => { atrack("click", "lib-quiz"); testSlug = x.dataset.guestQuiz; testResult = null; render("test"); }));
     box.querySelectorAll("[data-guest-prof]").forEach(x => x.addEventListener("click", () => { atrack("click", "lib-prof"); profPreview(x.dataset.guestProf); }));
@@ -1571,11 +1615,8 @@
     try { const r = await fetch(apiBase + "/v1/public/showcase"); if (r.ok) { const j = await r.json(); items = j.items || []; counts = j.counts || null; } } catch { return; }
     const panel = document.querySelector(".login-panel");
     if (!panel || token()) return;
-    if (counts && counts.residents > 1) {
-      const c = document.createElement("p"); c.className = "login-counts";
-      c.textContent = t("showcase.counts", { n: counts.residents, ads: counts.ads });
-      panel.querySelector(".login-actions")?.before(c);
-    }
+    const c = document.querySelector(".guest-hero .login-counts");
+    if (c && counts && counts.residents > 1) { c.textContent = t("showcase.counts", { n: counts.residents, ads: counts.ads }); c.hidden = false; }
     if (!items.length) return;
     const box = document.createElement("section");
     box.className = "showcase";
@@ -1586,7 +1627,7 @@
         const inner = ava + "<b>" + esc(m.name || "") + "</b>" + (m.headline ? "<small>" + esc(m.headline) + "</small>" : "");
         return href ? '<a class="showcase-card" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<div class="showcase-card">' + inner + "</div>";
       }).join("") + "</div>";
-    (document.querySelector(".guest-lib") || panel).after(box);
+    panel.before(box);
   }
 
   const field = (label, name, value = "", type = "text", attrs = "") =>
@@ -2805,7 +2846,7 @@
     const TOP_TESTS = ["strengths", "stress-burnout", "money-mindset", "entrepreneur-potential", "depressiya", "big-five", "leadership-style", "emotional-intelligence"];
     const coverCard = (attrs, src, label) => '<' + (attrs.startsWith("href") ? "a" : "button type=\"button\"") + ' class="row-card is-book" ' + attrs + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"><small>' + esc(label) + "</small></" + (attrs.startsWith("href") ? "a" : "button") + ">";
     const shelf = (title, cards, cls) => '<section class="lib-row ' + (cls || "lib-books") + '"><h3>' + esc(title) + '</h3><div class="lib-track">' + cards.join("") + "</div></section>";
-    const testsRow = shelf(t("lib.topTests"), TOP_TESTS.map(s => coverCard('data-view="tests"', "covers-test/" + s + ".jpg", t("testShort." + s)).replace('class="row-card is-book"', 'class="row-card is-book cov-test"').replace("<small>", '<i class="cov-tint" aria-hidden="true"></i><small>')));
+    const testsRow = shelf(t("lib.topTests"), TOP_TESTS.map(s => coverCard('data-view="tests"', "covers-test/" + s + (s === "strengths" ? ".jpg?v=2" : ".jpg"), t("testShort." + s)).replace('class="row-card is-book"', 'class="row-card is-book cov-test"').replace("<small>", '<i class="cov-tint" aria-hidden="true"></i><small>')));
     // «Переезд в Казахстан»: free relocant shelf (courses, readiness test, lease template); shown when the courses are seeded.
     const relocCards = [bySlug["relocation-first-steps"] && coverCard('data-course="relocation-first-steps"', "covers-doc/reloc-first-steps.jpg", t("lib.relocSteps")),
       bySlug["business-in-kazakhstan"] && coverCard('data-course="business-in-kazakhstan"', "covers-doc/reloc-business.jpg", t("lib.relocCourse")),
@@ -2833,7 +2874,7 @@
     return '<section class="lib-top3" aria-label="' + esc(t("lib.top.title")) + '">' +
       tile('data-prof-go="entrepreneur"', "covers-course/mini-mba-friends.jpg", t("lib.top.mba"), t("lib.top.mbaSub"), "", "tt-mba") +
       (u ? tile('data-course="' + esc(u.slug) + '"', covers[u.slug] || "", t("lib.top.uni"), t("lib.top.uniSub"), "", "tt-uni") : "") +
-      tile('data-lib-test="strengths"', "covers-test/strengths.jpg", t("testShort.strengths"), t("talent.tagline"), t("gallup.disclaimer"), "tt-gallup") + "</section>";
+      tile('data-lib-test="strengths"', "covers-test/strengths.jpg?v=2", t("testShort.strengths"), t("talent.tagline"), t("gallup.disclaimer"), "tt-gallup") + "</section>";
   }
   // Clicks inside the library home that are not «open this course»: save heart, goal, survey, collection.
   let libCtx = null, libWired = false;
@@ -5893,7 +5934,8 @@
   }
 
   // ---------- Тесты: self-assessments and hiring tests (content in ru/kk/en) ----------
-  const tx = o => (o && (o[I18N.getLocale()] || o.ru)) || "";
+  // The strengths test has its own Friends name; the server title may still hold the old one.
+  const tx = o => { const s = (o && (o[I18N.getLocale()] || o.ru)) || ""; return /gallup pro/i.test(s) ? t("talent.testTitle") : s; };
   let testSlug = null, testResult = null;
   const LIKERT = [1, 2, 3, 4, 5];
   // T-0912d steps 2-3 (owner 09.12): the talent result as 4 screens, one per domain, and «Записаться на разбор» in WhatsApp.
@@ -6738,15 +6780,16 @@
     active = allowed(view) ? view : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? "admin-stats" : "overview");
     I18N.applyStatic();
     if (isGuestPreview(view)) { active = view; return guestPreview(view); }
-    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) document.querySelector(".guest-lib")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) openGuestLib(); return; }
     authBar();
     viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }
-    if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired && !(EXPIRED_LEARN_VIEWS.includes(view) && (await ownTracks()).length)) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); await renderExpired(); return; } }
+    if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired && !(!FREE_TRIAL && OPEN_VIEWS.includes(view)) && !(EXPIRED_LEARN_VIEWS.includes(view) && (await ownTracks()).length)) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); await renderExpired(); return; } }
     syncShareUrl(active);
     const navActive = navBlock(active);
+    openNavGroup(navActive);
     document.querySelectorAll(".nav-item").forEach(b => {
-      const on = b.dataset.view === navActive;
+      const on = b.hasAttribute("data-primary") || !b.closest(".nav-sub") ? b.dataset.view === navActive : b.dataset.view === active;
       b.classList.toggle("active", on);
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });

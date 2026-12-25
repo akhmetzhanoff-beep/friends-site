@@ -19,6 +19,8 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^[A-Za-z0-9_-]+/?$ index.html [L]
 RewriteRule ^\.leads/ - [F]
+# Books held back until the rights are confirmed (see apps/web/books/held.json): files stay, the public cannot open them.
+RewriteRule ^live/books/baitursynuly- - [F]
 </IfModule>
 <IfModule mod_headers.c>
 <FilesMatch "(sw\.js|\.html|manifest\.webmanifest|version\.txt)$">

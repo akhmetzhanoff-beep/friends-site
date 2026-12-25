@@ -4,5 +4,7 @@ window.FRIENDS_CONFIG = Object.freeze({
   authMode: "phone",
   privacyPolicyUrl: "https://friendscommunity.kz/privacy",
   offerUrl: "https://friendscommunity.kz/offer",
-  crmUrl: "https://claude.ai/artifact/UQGM8iP5bSgVESAw1NgpRR"
+  freeTrial: false,
+  decPromo: false,
+  restoConsult: false
 });

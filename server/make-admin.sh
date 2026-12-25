@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gives a phone number administrator rights and an active year of membership. Safe to run again. Run as root:
-#   curl -fsSL https://friendscommunity.kz/server/make-admin.sh | sudo bash -s -- +77001470000
+#   curl -fsSL https://friendscommunity.kz/server/make-admin.sh | sudo bash -s -- +7XXXXXXXXXX
 set -euo pipefail
 PHONE="${1:-}"
 [[ "$PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]] || { echo "Usage: make-admin.sh +77001234567"; exit 1; }

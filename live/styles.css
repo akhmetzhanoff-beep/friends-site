@@ -1311,7 +1311,7 @@ body.fb-open{overflow:hidden}
 /* 06.12 «Всё, что есть в Friends»: every section as a tile; lock = the «Доступ» sheet */
 .feat-all{margin:14px 0 18px}.feat-all h2{margin:0 0 4px;font-size:20px}.feat-all>p{margin:0 0 8px}
 .feat-all h3{margin:14px 0 8px;font-size:15px}
-.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .feat-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 10px;min-height:96px;border-radius:14px;border:1px solid var(--fb-line,rgba(127,127,150,.25));background:var(--fb-card,rgba(58,160,255,.08));color:var(--fb-text,inherit);text-align:left;cursor:pointer;font:inherit}
 .feat-tile b{font-size:13px;line-height:1.2;font-weight:700;overflow-wrap:break-word;hyphens:auto}.feat-tile small{font-size:11px;opacity:.75;line-height:1.2}
 .feat-ic{color:var(--fb-blue,#3aa0ff);display:inline-flex}.feat-ic svg{width:22px;height:22px}
@@ -1501,3 +1501,56 @@ html[data-theme="dark"][data-palette="sunset"] .nav-item.active,html[data-theme=
 
 /* T-1312v: profile filled from what the team already knows by phone */
 .prefill-note{margin:0 0 14px;padding:11px 14px;border:1px solid #e6ddd5;background:var(--fb-blue-soft,#e7f3ff);color:#123a6b;border-radius:9px;font-size:13px;line-height:1.5;max-width:760px}
+
+/* Owner, 25.12: five menu sections instead of 22 flat items */
+.nav-group{display:grid;gap:2px}
+.nav-sub{display:none;gap:2px;padding:0 0 6px 14px;margin-left:21px;border-left:1px solid var(--fb-line,#e4e6eb)}
+.nav-group.open .nav-sub{display:grid}
+.nav-sub .nav-item{padding:8px 10px;font-size:13px}
+.nav-sub .nav-item span[data-ic] .ic{width:18px;height:18px}
+@media (max-width:700px){.sidebar nav .nav-group{display:contents}.sidebar nav .nav-sub,.sidebar nav .nav-group.open .nav-sub{display:none}}
+
+/* Owner, 25.12: the guest first screen: what it is, how people talk, two tariffs, one way in */
+.guest-hero,.guest-block,.guest-more{max-width:620px;margin:14px auto;padding:20px;border-radius:18px;background:var(--fb-card,#fff);border:1px solid var(--fb-line,#e6ebf3)}
+.guest-hero .eyebrow{margin:0 0 8px;letter-spacing:.2px;font-size:13px;text-transform:none;color:var(--fb-text-2,#56627a)}
+.guest-hero h2{margin:0 0 10px;font:800 26px/1.2 var(--fb-font,Manrope,sans-serif);letter-spacing:-.4px;text-wrap:balance}
+.guest-hero>p{margin:0 0 12px;font-size:15px;line-height:1.5}
+.guest-hero .login-counts{margin:0 0 14px;font-size:13px;font-weight:500;color:var(--fb-text-2,#56627a)}
+.guest-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+.guest-plan{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:14px;border:1px solid var(--fb-divider,#ced0d4);color:var(--fb-text,#111);text-decoration:none;font-size:13px;line-height:1.35}
+.guest-plan-name{font-weight:700}
+.guest-plan b{font:800 21px/1.15 var(--fb-font,Manrope,sans-serif);white-space:nowrap;font-variant-numeric:tabular-nums}
+.guest-plan small{color:var(--fb-text-2,#56627a);font-size:12px;margin-bottom:4px}
+.guest-plan em{margin-top:auto;padding:11px 8px;border-radius:10px;text-align:center;font-style:normal;font-weight:700;font-size:14px;border:1px solid currentColor}
+.guest-plan span,.guest-plan b{color:var(--fb-text,#111)}.guest-plan span+em{margin-top:auto}
+.guest-plan>span:not(.guest-plan-name){margin-bottom:10px}
+.guest-plan.main{border-color:var(--fb-blue,#1468d8);border-width:2px}
+.guest-plan.main em{background:var(--btn-bg,var(--fb-blue,#1468d8));border-color:transparent;color:var(--on-accent,#fff)}
+.guest-plan:focus-visible{outline:3px solid var(--fb-blue,#1468d8);outline-offset:2px}
+.guest-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}
+.guest-links .text-button{min-height:44px;display:inline-flex;align-items:center;padding:0 2px;font-size:14px;text-decoration:none}
+.guest-block h3{margin:0 0 6px;font:800 18px/1.3 var(--fb-font,Manrope,sans-serif)}
+.ex-label{display:inline-block;margin:0 0 12px;padding:4px 10px;border-radius:999px;font-size:12px;color:var(--fb-text-2,#56627a);border:1px dashed var(--fb-divider,#ced0d4)}
+.ex-chat ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.ex-msg{max-width:86%;padding:9px 12px;border-radius:4px 14px 14px 14px;background:var(--fb-hover,#f2f2f2)}
+.ex-msg.mine{justify-self:end;border-radius:14px 4px 14px 14px;background:var(--fb-blue-soft,#e7f3ff)}
+.ex-msg small{display:block;font-size:12px;color:var(--fb-text-2,#56627a)}
+.ex-msg p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--fb-text,#111)}
+.join-steps{list-style:none;counter-reset:j;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.join-steps li{counter-increment:j;position:relative;padding-left:42px;min-height:30px}
+.join-steps li::before{content:counter(j);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--fb-blue,#1468d8);background:var(--fb-blue-soft,#e7f3ff)}
+.join-steps b{display:block;font-size:15px}
+.join-steps span{font-size:14px;line-height:1.45;color:var(--fb-text-2,#56627a)}
+.guest-more{padding:0;overflow:hidden}
+.guest-more summary{position:relative;display:block;list-style:none;cursor:pointer;padding:16px 46px 16px 20px;min-height:44px}
+.guest-more summary::-webkit-details-marker{display:none}
+.guest-more summary::after{content:"";position:absolute;right:22px;top:50%;width:9px;height:9px;border-right:2px solid var(--fb-text-2,#56627a);border-bottom:2px solid var(--fb-text-2,#56627a);transform:translateY(-70%) rotate(45deg)}
+.guest-more[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.guest-more summary b{display:block;font-size:16px}
+.guest-more summary small{font-size:13px;color:var(--fb-text-2,#56627a)}
+.guest-more>.feat-all,.guest-more>.guest-lib{margin:0;padding:0 16px 18px;max-width:none;border:0;background:none;box-shadow:none}
+.guest-more>.feat-all>h2,.guest-more>.guest-lib>h3{display:none}
+.join .price-box{margin:12px 0}
+@media (max-width:700px){.guest-hero,.guest-block{padding:18px 16px;margin:10px 0}.guest-more{margin:10px 0}.guest-hero h2{font-size:24px}.guest-plan{padding:12px}}
+@media (max-width:375px){.guest-plan b{font-size:19px}.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:345px){.guest-plans{grid-template-columns:1fr}}

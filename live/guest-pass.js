@@ -118,7 +118,7 @@
     var title = document.querySelector("#page-title");
     var navActive = document.querySelector('.nav-item.active[data-view="overview"]');
     var c = document.querySelector("#view-content");
-    if (!c || c.querySelector(".login-panel")) return false;
+    if (!c || c.querySelector(".login-panel, .expired") || (window.FRIENDS_CONFIG || {}).freeTrial !== true) return false; // 25.12: no free entry, so no «give a friend a trial» card
     return !!navActive || (title && /обзор|шолу|overview|friends/i.test(title.textContent || ""));
   }
 

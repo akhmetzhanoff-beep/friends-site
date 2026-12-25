@@ -416,7 +416,7 @@
     const host = document.querySelector("#view-content");
     if (!host || !sessionStorage.getItem(KEY)) return;
     if (!onOverview() && !["messages", "notifications"].includes(currentView())) return;
-    if (host.querySelector(".login-panel, .paywall, .expired-panel")) return;
+    if (host.querySelector(".login-panel, .paywall, .expired-panel, .expired")) return;
     const view = currentView();
     if (host.children.length && ["overview", "messages", "notifications"].includes(view)) { injectCss(); tickInbox(host, view); }
     if (!onOverview()) return;

@@ -743,14 +743,27 @@
   const HELP_WA = "77010999592";
   const helpWaUrl = phone => "https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("auth.helpMsg") + (phone || ""));
   const helpWaLink = phone => '<a class="auth-help-wa" target="_blank" rel="noopener noreferrer" href="' + esc(helpWaUrl(phone)) + '">' + esc(t("auth.helpHint")) + "</a>";
-  function smsFailedDialog(phone) {
+  /** SMS did not go (or the daily limit): a line to the Friends WhatsApp and a field for the code an administrator sends back.
+   * "ok": signed in, "retry": ask for the number again, null: closed. The dialog stays open while the person is in WhatsApp. */
+  function smsFailedDialog(phone, text) {
     return new Promise(resolve => {
-      const dlg = authDialog("<h3>" + esc(t("auth.codeTitle")) + '</h3><p class="muted">' + esc(t("auth.helpFail")) + '</p><div class="auth-actions auth-actions-col">' +
-        '<a class="primary-button" data-wa target="_blank" rel="noopener noreferrer" href="' + esc(helpWaUrl(phone)) + '">' + esc(t("auth.helpBtn")) + "</a>" +
+      const dlg = authDialog("<h3>" + esc(t("auth.helpTitle")) + '</h3><p class="muted">' + esc(text || t("auth.helpFail")) + '</p>' +
+        '<a class="primary-button" style="text-align:center" data-wa target="_blank" rel="noopener noreferrer" href="' + esc(helpWaUrl(phone)) + '">' + esc(t("auth.helpBtn")) + "</a>" +
+        '<p class="muted">' + esc(t("auth.helpCode")) + '</p><input class="auth-input auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="' + esc(t("auth.helpCode")) + '">' +
+        '<p class="auth-error" hidden></p><div class="auth-actions auth-actions-col">' +
         '<button type="button" class="outline-button" data-retry>' + esc(t("auth.helpRetry")) + '</button><button type="button" class="text-button" data-x>' + esc(t("auth.cancel")) + "</button></div>");
-      dlg.q("[data-wa]").addEventListener("click", () => { dlg.close(); resolve(false); });
-      dlg.q("[data-retry]").addEventListener("click", () => { dlg.close(); resolve(true); });
-      dlg.q("[data-x]").addEventListener("click", () => { dlg.close(); resolve(false); });
+      const input = dlg.q("input"), err = dlg.q(".auth-error");
+      const done = v => { dlg.close(); resolve(v); };
+      input.addEventListener("input", async () => {
+        input.value = digitsOf(input.value).slice(0, 6); err.hidden = true;
+        if (input.value.length !== 6 || input.disabled) return;
+        input.disabled = true;
+        try { storeSession(await ownPost("/v1/auth/sms/verify", { phone, code: input.value })); done("ok"); }
+        catch (e) { err.textContent = e.message; err.hidden = false; input.value = ""; input.disabled = false; input.focus(); }
+      });
+      dlg.q("[data-wa]").addEventListener("click", () => { atrack("signup", "help-wa"); });
+      dlg.q("[data-retry]").addEventListener("click", () => done("retry"));
+      dlg.q("[data-x]").addEventListener("click", () => done(null));
     });
   }
   // Lazy registration (as 2GIS / Krisha / Duolingo): the phone goes into the base and the person is in at once.
@@ -870,14 +883,15 @@
         if (channel === "whatsapp" && e.code === "wa_failed") { status(e.message, true); continue; }
         // a code was already sent less than a minute ago: go straight to entering it
         if (e.code === "sms_retry_later") { status(e.message); break; }
-        if (e.code === "sms_daily_limit") { status(t(ch.whatsapp ? "error.sms_daily_limit_wa" : "error.sms_daily_limit"), true); continue; }
+        const help = async text => { const r = await smsFailedDialog(phone, text); if (r === "ok") { atrack("signup", "done"); trackFlush(); } return r; };
+        if (e.code === "sms_daily_limit") { const r = await help(t("auth.helpLimit")); if (r === "retry") continue; return r === "ok" ? phone : null; }
         // SMS gateway refused or another send error: offer the WhatsApp line instead of a dead end.
         if (e.code === "sms_failed" || e.status >= 500) {
           // SMS did not go: try the code in WhatsApp once, and only then offer to write to Friends in WhatsApp.
           if (ch.whatsapp && channel !== "whatsapp") {
             try { const d = await ownPost("/v1/auth/sms/request", { phone, channel: "whatsapp" }); channel = (d && d.channel) || "whatsapp"; break; } catch (_) {}
           }
-          if (await smsFailedDialog(phone)) continue; return null;
+          const r = await help(); if (r === "retry") continue; return r === "ok" ? phone : null;
         }
         throw e;
       }

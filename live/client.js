@@ -292,7 +292,9 @@
   // December 2026 promo: women 50% (100 000 ₸ instead of 200 000 ₸), until 31.12.2026 23:59 Almaty; hides itself after.
   const PROMO_END = Date.parse("2027-01-01T00:00:00+05:00");
   const promoBanner = () => !DEC_PROMO || Date.now() >= PROMO_END ? "" : '<div class="promo-dec"><b>' + esc(t("promo.dec.title")) + "</b><p>" + esc(t("promo.dec.text")) + '</p><a class="primary-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
-  const payButton = () => '<a class="primary-button pay-btn" data-amount="' + PRICES.resident.price + '" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>";
+  /** The Kaspi link carries no amount, so every button to it says which sum to enter. */
+  const kaspiSum = price => '<p class="muted price-note">' + esc(t("join.kaspiSum", { sum: money(price) })) + "</p>";
+  const payButton = () => '<div class="pay-line"><a class="primary-button pay-btn" data-amount="' + PRICES.resident.price + '" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>" + kaspiSum(PRICES.resident.price) + "</div>";
   document.addEventListener("click", e => {
     const vb = e.target.closest && e.target.closest("[data-viewas]");
     if (vb) { setViewAs(vb.dataset.viewas || null); return; }
@@ -385,13 +387,13 @@
     return '<div class="price-box">' + (badge ? '<p class="price-flag">' + esc(badge) + "</p>" : "") + (title ? '<p class="price-title">' + esc(title) + "</p>" : "") +
       (off ? '<p class="price-line"><s>' + esc(money(old)) + '</s> <span class="price-off">−' + off + "%</span></p>" : "") +
       '<p class="price-new">' + esc(money(price)) + "</p>" + (price >= KASPI_MIN && !kind && !resident ? '<p class="price-kaspi">' + esc(t("price.kaspi", { monthly: money(Math.round(price / 12)) })) + "</p>" : "") +
-      (note ? '<p class="muted price-note">' + esc(note) + "</p>" : "") + extra +
+      (note ? '<p class="muted price-note">' + esc(note) + "</p>" : "") + extra + (url.includes("pay.kaspi.kz") ? kaspiSum(price) : "") +
       '<a class="primary-button ' + (kind || (resident ? "pay-btn" : "learn-pay")) + '"' + (buy ? ' data-buy="' + esc(buy) + '"' : "") + ' data-item="' + esc(item || title) + '" data-amount="' + esc(price) + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta || t("price.pay")) + "</a></div>";
   }
   /** December offer for women inside the residency price (hidden after 31.12.2026 23:59 Almaty, same as the banner). */
   const promoBadge = () => !DEC_PROMO || Date.now() >= PROMO_END ? "" : '<div class="price-promo"><p class="price-promo-flag">' + esc(t("price.womenDec")) + '</p><a class="outline-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
-  const residentBox = () => priceBox({ title: t("price.resident"), price: PRICES.resident.price, note: t("price.residentIncl"), url: PAY_URL, resident: true, cta: t("join.payYear"), extra: promoBadge() + '<p class="muted price-note">' + esc(t("join.kaspiSum", { sum: money(PRICES.resident.price) })) + "</p>" });
-  const focusBox = () => priceBox({ title: t("price.focus"), price: PRICES.focus.price, note: t("price.focusIncl"), url: PAY_URL, resident: true, cta: t("join.payFocus"), extra: '<p class="muted price-note">' + esc(t("join.kaspiSum", { sum: money(PRICES.focus.price) })) + "</p>" });
+  const residentBox = () => priceBox({ title: t("price.resident"), price: PRICES.resident.price, note: t("price.residentIncl"), url: PAY_URL, resident: true, cta: t("join.payYear"), extra: promoBadge() });
+  const focusBox = () => priceBox({ title: t("price.focus"), price: PRICES.focus.price, note: t("price.focusIncl"), url: PAY_URL, resident: true, cta: t("join.payFocus") });
   // The yearly learning pass is offered only while it costs less than residency, which already includes the learning.
   const allYearBox = () => PRICES.all.price >= PRICES.resident.price ? "" : priceBox({ title: t("price.allYear"), old: PRICES.all.old, price: PRICES.all.price });
   /** One course or one profession on its own (the team opens it by the payment note). */
@@ -513,9 +515,9 @@
       { k: "events", ic: "calendar", go: { view: "events" } },
       { k: "recordings", ic: "play", go: { view: "recordings" } },
       { k: "video", ic: "phone", go: { call: true }, resident: true, perks: 3 },
-      { k: "messages", ic: "chat", go: { view: "messages" } },
-      { k: "market", ic: "percent", go: { view: "discounts" } },
-      { k: "members", ic: "users", go: { view: "members" } },
+      { k: "messages", ic: "chat", go: { view: "messages" }, members: true },
+      { k: "market", ic: "percent", go: { view: "discounts" }, members: true },
+      { k: "members", ic: "users", go: { view: "members" }, members: true },
       { k: "brunch", ic: "coffee", go: { view: "events" }, resident: true, free: true, perks: 3 },
       { k: "blogger", ic: "megaphone", go: { view: "partner-apply" } }]]];
   const featByKey = k => FEATURES.flatMap(g => g[1]).find(f => f.k === k);
@@ -543,7 +545,7 @@
   function featTiles() {
     const tile = f => {
       const locked = featLocked(f);
-      const sub = locked ? t(f.resident ? "feat.resident" : "feat.paid") : (f.paid || f.resident) ? t("feat.open") : t("feat.free");
+      const sub = locked ? t(f.resident ? "feat.resident" : "feat.paid") : (f.paid || f.resident) ? t("feat.open") : t(f.members && !token() ? "feat.resident" : "feat.free");
       return '<button type="button" class="feat-tile' + (locked ? " locked" : "") + '" data-feat="' + f.k + '"><span class="feat-ic" aria-hidden="true">' + ic(f.ic) + "</span>" +
         (locked ? '<span class="feat-lock">' + ic("lock") + '<span class="sr-only">' + esc(t("feat.lockSr")) + "</span></span>" : "") +
         "<b>" + esc(t("feat." + f.k + ".name")) + "</b><small>" + esc(sub) + "</small></button>";
@@ -561,6 +563,8 @@
     if (["learn", "books", "reads", "professions", "templates", "tests"].includes(g.view) && document.querySelector(".guest-lib")) { openGuestLib(); return; }
     accessSheet(f);
   }
+  /** The menu items «Люди» and «Маркет» open their own window for a guest, not the list of all sections. */
+  const GUEST_SHEET = { messages: "members", members: "members", discounts: "market", announcements: "market", deals: "market" };
   /** Opens a section for a signed-in person; for a guest it remembers the section and asks for the phone (as before). */
   function featGo(f) {
     const g = f.go;
@@ -611,7 +615,7 @@
       (perks ? '<h4>' + esc(t("access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
       (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + "</p>" + (allYearBox() ? '<p class="access-alt">' + esc(t("access.allAlt")) + "</p>" : "") + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
       residentBox() +
-      '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="primary-button" data-acc-try>' + esc(t("gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
+      '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="primary-button" data-acc-try>' + esc(t(f.members || f.resident ? "guest.login" : "gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
       '<button type="button" class="text-button" data-acc-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-acc-x]").addEventListener("click", dlg.close);
     dlg.q("[data-acc-try]")?.addEventListener("click", () => { dlg.close(); featGo(f); });
@@ -5999,7 +6003,7 @@
         '</div><div class="decode-cta"><p class="eyebrow">' + esc(t("decode.eyebrow")) + "</p><h3>" + esc(t("talent.lockTitle", { n })) + "</h3><p>" + esc(t("talent.lockText")) + "</p>" +
         priceBox({ title: t("talent.price"), old: PRICES.talent.old, price: PRICES.talent.price, item: t("talent.price") + ": " + money(PRICES.talent.price) }) +
         priceBox({ title: t("price.decodeAll"), old: PRICES.all.old, price: PRICES.all.price }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-decode-buy="all-access"') +
-        '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>" + talentReviewCta(sorted) + disclaimer;
+        '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a>" + kaspiSum(PRICES.resident.price) + "</div></section>" + talentReviewCta(sorted) + disclaimer;
     }
     const lead = doms[0];
     const sec = (k, v) => v ? "<h4>" + esc(t("talent.d." + k)) + "</h4><p>" + esc(tx(v)) + "</p>" : "";
@@ -6015,14 +6019,14 @@
     const sorted = [...r.scales].sort((a, b) => b.score - a.score);
     // A diagnostic test links each scale to a course; the button shows only where the band calls for action.
     const courseBtn = s => opts.courses && s.course && s.band !== "low" ? '<div class="receipt-actions"><button type="button" class="outline-button" data-course="' + esc(s.course) + '">' + esc(t("tests.openCourse")) + "</button></div>" : "";
-    const offer = opts.courses && r.offer ? '<section class="lesson-box test-offer"><h3>' + esc(tx(r.offer.title)) + "</h3><p>" + esc(tx(r.offer.text)) + '</p><div class="receipt-actions"><a class="primary-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(tx(r.offer.cta)) + "</a></div></section>" : "";
+    const offer = opts.courses && r.offer ? '<section class="lesson-box test-offer"><h3>' + esc(tx(r.offer.title)) + "</h3><p>" + esc(tx(r.offer.text)) + '</p><div class="receipt-actions"><a class="primary-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(tx(r.offer.cta)) + "</a></div>" + kaspiSum(PRICES.resident.price) + "</section>" : "";
     return (r.overall != null ? '<div class="kpi-grid">' + statTile(t("tests.overall"), r.overall + "%") + "</div>" : "") +
       '<figure class="lesson-figure"><figcaption class="fig-title">' + esc(t("tests.profile")) + '</figcaption><div class="fig-rows" role="img" aria-label="' + esc(sorted.map(s => tx(s.title) + " " + s.score + "%").join("; ")) + '"><div aria-hidden="true">' + sorted.map(bar).join("") + "</div></div></figure>" +
       (opts.locked
         ? '<div class="test-scales">' + sorted.slice(0, 1).map(s => '<section class="lesson-box top-scale"><h3>' + esc(tx(s.title)) + " · " + s.score + "%</h3><p>" + esc(tx(s.text)) + "</p>" + courseBtn(s) + "</section>").join("") + offer + "</div>" +
           '<section class="decode-lock"><div class="decode-blur" aria-hidden="true">' + sorted.slice(1, 4).map(s => "<h3>" + esc(tx(s.title)) + "</h3><p>" + esc(tx(s.text)).slice(0, 160) + "</p>").join("") + '</div><div class="decode-cta"><p class="eyebrow">' + esc(t("decode.eyebrow")) + "</p><h3>" + esc(t("decode.title", { n: sorted.length - 1 })) + "</h3><p>" + esc(t("decode.text", { n: sorted.length - 1 })) + "</p>" + priceBox({ title: t("price.decode"), old: PRICES.decode.old, price: PRICES.decode.price, pct: PRICES.decode.pct, item: t("price.decode") + " — " + money(PRICES.decode.price) }) +
             priceBox({ title: t("price.decodeAll"), old: PRICES.all.old, price: PRICES.all.price }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-decode-buy="all-access"') +
-            '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a></div></section>"
+            '<a class="text-button" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("decode.friends")) + "</a>" + kaspiSum(PRICES.resident.price) + "</div></section>"
         : '<div class="test-scales">' + sorted.map(s => '<section class="lesson-box' + (r.top.includes(s.id) && s.band === "high" ? " top-scale" : "") + '"><h3>' + esc(tx(s.title)) + " · " + s.score + "%</h3><p>" + esc(tx(s.text)) + "</p>" + courseBtn(s) + "</section>").join("") + "</div>" + offer) +
       (opts.review && r.review ? '<details class="lesson-box"><summary>' + esc(t("tests.review")) + "</summary><ol>" + r.review.map(q => "<li><p>" + esc(tx(q.text)) + "</p><p class=\"" + (q.answer === q.correct ? "good-text" : "warn-text") + '">' + esc(t("tests.answered")) + ": " + esc(tx(q.options[q.answer])) + (q.answer === q.correct ? " ✓" : " ✕ · " + esc(t("tests.correctIs")) + ": " + esc(tx(q.options[q.correct]))) + "</p>" + (q.explanation ? '<p class="muted">' + esc(tx(q.explanation)) + "</p>" : "") + "</li>").join("") + "</ol></details>" : "") +
       '<p class="muted test-disclaimer">' + esc(tx(r.disclaimer)) + "</p>";
@@ -6794,7 +6798,7 @@
     active = allowed(view) ? view : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? "admin-stats" : "overview");
     I18N.applyStatic();
     if (isGuestPreview(view)) { active = view; return guestPreview(view); }
-    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) openGuestLib(); else if (navBlock(active) === "me") document.querySelector("#guest-login")?.click(); else if (active !== "overview") { const d = document.querySelector(".feat-all")?.closest("details"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } } return; }
+    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) openGuestLib(); else if (navBlock(active) === "me") document.querySelector("#guest-login")?.click(); else if (GUEST_SHEET[active]) { const f = featByKey(GUEST_SHEET[active]); active = "overview"; await accessSheet(f); } else if (active !== "overview") { const d = document.querySelector(".feat-all")?.closest("details"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } } return; }
     authBar();
     viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }

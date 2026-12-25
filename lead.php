@@ -28,6 +28,7 @@ if (($in['t'] ?? '') === 'wa') {
 $name = $clean($in['name'] ?? '', 120);
 $phone = $clean($in['phone'] ?? '', 40);
 if ($name === '' || $phone === '') { http_response_code(400); exit('name and phone required'); }
+if (strlen(preg_replace('/\D/', '', $phone)) < 10) { http_response_code(400); exit('phone is incomplete'); }
 $row = [date('c'), $name, $phone, $clean($in['biz'] ?? '', 200), $clean($in['b'] ?? 'site', 60), $clean($in['page'] ?? '', 300), $clean($in['utm'] ?? '', 120)];
 foreach ($row as &$c) { if (preg_match('/^[=+\-@]/', $c) && !preg_match('/^\+[0-9 ()-]+$/', $c)) { $c = "'" . $c; } } unset($c);
 $dir = $privateDir();

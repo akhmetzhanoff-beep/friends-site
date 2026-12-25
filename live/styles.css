@@ -1524,8 +1524,8 @@ html[data-theme="dark"][data-palette="sunset"] .nav-item.active,html[data-theme=
 .guest-plan em{margin-top:auto;padding:11px 8px;border-radius:10px;text-align:center;font-style:normal;font-weight:700;font-size:14px;border:1px solid currentColor}
 .guest-plan span,.guest-plan b{color:var(--fb-text,#111)}.guest-plan span+em{margin-top:auto}
 .guest-plan>span:not(.guest-plan-name){margin-bottom:10px}
-.guest-plan.main{border-color:var(--fb-blue,#1468d8);border-width:2px}
-.guest-plan.main em{background:var(--btn-bg,var(--fb-blue,#1468d8));border-color:transparent;color:var(--on-accent,#fff)}
+.guest-plan.is-first{border-color:var(--fb-blue,#1468d8);border-width:2px}
+.guest-plan.is-first em{background:var(--btn-bg,var(--fb-blue,#1468d8));border-color:transparent;color:var(--on-accent,#fff)}
 .guest-plan:focus-visible{outline:3px solid var(--fb-blue,#1468d8);outline-offset:2px}
 .guest-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}
 .guest-links .text-button{min-height:44px;display:inline-flex;align-items:center;padding:0 2px;font-size:14px;text-decoration:none}

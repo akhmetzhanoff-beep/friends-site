@@ -294,6 +294,8 @@
   const promoBanner = () => !DEC_PROMO || Date.now() >= PROMO_END ? "" : '<div class="promo-dec"><b>' + esc(t("promo.dec.title")) + "</b><p>" + esc(t("promo.dec.text")) + '</p><a class="primary-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
   /** The Kaspi link carries no amount, so every button to it says which sum to enter. */
   const kaspiSum = price => '<p class="muted price-note">' + esc(t("join.kaspiSum", { sum: money(price) })) + "</p>";
+  /** A guest pays without an account, so the only way to match the money with the person is the receipt in WhatsApp. */
+  const receiptLine = item => token() ? "" : '<p class="muted price-note">' + esc(t("pay.receipt")) + ' <a target="_blank" rel="noopener noreferrer" href="' + esc("https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("pay.receiptMsg", { item }))) + '">' + esc(t("pay.receiptBtn")) + "</a></p>";
   const payButton = () => '<div class="pay-line"><a class="primary-button pay-btn" data-amount="' + PRICES.resident.price + '" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(t("pay.become")) + "</a>" + kaspiSum(PRICES.resident.price) + "</div>";
   document.addEventListener("click", e => {
     const vb = e.target.closest && e.target.closest("[data-viewas]");
@@ -312,15 +314,13 @@
     const pb = e.target.closest && e.target.closest("a.pay-btn, a[data-pw-go]");
     if (pb) { trackSend({ view: "pay-click", hit: true }); atrack("click", "pay"); payNote(pb && Number(pb.dataset.amount) === PRICES.focus.price ? t("pay.noteFocus") : undefined); }
   });
-  // ---------- One price block for everything paid (old price, discount, Kaspi 12-month installments, pay button) ----------
+  // ---------- One price block for everything paid (old price, discount, pay button) ----------
   const LEARN_PAY_URL = "https://pay.kaspi.kz/pay/ua1nzukp";
   // Owner decision 06.12: first money from small checks (9 900–39 900 ₸), prices go up later. Old prices are the regular ones.
   // «Код талантов KZ» (owner, 06.12): full talent decoding 20 000 ₸, now 5 000 ₸ (−75%); the team confirms the payment by hand, as for any decoding.
-  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, talent: { old: 20000, price: 5000 }, course: { old: 49900, price: 19900 }, ai: { old: 79900, price: 29900 }, all: { old: 250000, price: 100000 }, resident: { price: 100000 }, focus: { price: 400000 } }; // owner, 25.12: 100 000 ₸ a year online, 400 000 ₸ focus group for 2 months; the 200 000 ₸ format with offline meetings is paused
-  /** Kaspi 12-month installments are shown only from this price up. */
-  const KASPI_MIN = 30000;
+  const PRICES = { decode: { old: 20000, price: 9900, pct: 50 }, talent: { old: 20000, price: 5000 }, course: { old: 49900, price: 19900 }, all: { old: 250000, price: 100000 }, resident: { price: 100000 }, focus: { price: 400000 } }; // owner, 25.12: 100 000 ₸ a year online, 400 000 ₸ focus group for 2 months; the 200 000 ₸ format with offline meetings is paused
   /** Regular (old) price of a learning product by slug; anything else falls back to oldFor(). */
-  const PRODUCT_OLD = { "ai-academy": PRICES.ai.old, "all-access": PRICES.all.old, restaurateur: PRICES.course.old };
+  const PRODUCT_OLD = { "all-access": PRICES.all.old, restaurateur: PRICES.course.old };
   /** Regular price for a launch discount of pct% (40–70% by the owner's rules), rounded to 1 000 ₸. */
   const oldFor = (price, pct = 60) => Math.round(price / (1 - pct / 100) / 1000) * 1000;
   // ---------- Offer before payment (owner, 06.12): a required checkbox in front of every pay button ----------
@@ -386,9 +386,9 @@
     const off = pct || (old > price ? Math.round((1 - price / old) * 100) : 0);
     return '<div class="price-box">' + (badge ? '<p class="price-flag">' + esc(badge) + "</p>" : "") + (title ? '<p class="price-title">' + esc(title) + "</p>" : "") +
       (off ? '<p class="price-line"><s>' + esc(money(old)) + '</s> <span class="price-off">−' + off + "%</span></p>" : "") +
-      '<p class="price-new">' + esc(money(price)) + "</p>" + (price >= KASPI_MIN && !kind && !resident ? '<p class="price-kaspi">' + esc(t("price.kaspi", { monthly: money(Math.round(price / 12)) })) + "</p>" : "") +
+      '<p class="price-new">' + esc(money(price)) + "</p>" +
       (note ? '<p class="muted price-note">' + esc(note) + "</p>" : "") + extra + (url.includes("pay.kaspi.kz") ? kaspiSum(price) : "") +
-      '<a class="primary-button ' + (kind || (resident ? "pay-btn" : "learn-pay")) + '"' + (buy ? ' data-buy="' + esc(buy) + '"' : "") + ' data-item="' + esc(item || title) + '" data-amount="' + esc(price) + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta || t("price.pay")) + "</a></div>";
+      '<a class="primary-button ' + (kind || (resident ? "pay-btn" : "learn-pay")) + '"' + (buy ? ' data-buy="' + esc(buy) + '"' : "") + ' data-item="' + esc(item || title) + '" data-amount="' + esc(price) + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta || t("price.pay")) + "</a>" + (url.includes("pay.kaspi.kz") ? receiptLine(item || title) : "") + "</div>";
   }
   /** December offer for women inside the residency price (hidden after 31.12.2026 23:59 Almaty, same as the banner). */
   const promoBadge = () => !DEC_PROMO || Date.now() >= PROMO_END ? "" : '<div class="price-promo"><p class="price-promo-flag">' + esc(t("price.womenDec")) + '</p><a class="outline-button" href="https://wa.me/77010999592?text=' + encodeURIComponent(t("promo.dec.msg")) + '" target="_blank" rel="noopener noreferrer">' + esc(t("promo.dec.btn")) + "</a></div>";
@@ -458,10 +458,10 @@
     dlg.q("a.pay-btn").addEventListener("click", () => dlg.close());
   }
   /** Course paywall after the free lessons: the yearly learning pass or Friends membership (learning included). */
-  function paidSheet(name = "") {
+  function paidSheet(name = "", track = "") {
     if (document.querySelector(".paywall")) return;
     trackSend({ view: "paywall-learn", hit: true });
-    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("learnPay.title")) + "</h3><p>" + esc(t("learnPay.text")) + "</p>" + courseBox(name) + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + residentBox() +
+    const dlg = authDialog('<div class="paywall"><h3>' + esc(t("learnPay.title")) + "</h3><p>" + esc(t(track === "ai-academy" ? "access.aiYear" : "learnPay.text")) + "</p>" + (track === "ai-academy" ? "" : courseBox(name)) + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + residentBox() +
       '<div class="auth-actions auth-actions-col"><button type="button" class="text-button" data-lp-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-lp-x]").addEventListener("click", dlg.close);
     dlg.q("a.pay-btn").addEventListener("click", () => dlg.close());
@@ -560,6 +560,7 @@
     atrack("click", "feat-" + f.k);
     if (g.test) { testSlug = g.test; testResult = null; render("test"); return; }
     if (g.prof) { profPreview(g.prof); return; }
+    if (f.paid) { accessSheet(f); return; }
     if (["learn", "books", "reads", "professions", "templates", "tests"].includes(g.view) && document.querySelector(".guest-lib")) { openGuestLib(); return; }
     accessSheet(f);
   }
@@ -604,8 +605,6 @@
       const p = await featProf(f.paid), o = (p && p.offer) || (f.paid === "restaurateur" ? { old: PRICES.course.old, price: PRICES.course.price } : null);
       if (o) main = priceBox({ title: name, old: o.old, price: o.price, note: [was(o.old, o.price), mbaNote(o)].filter(Boolean).join(". "), url: o.pay_url || LEARN_PAY_URL, item: name + ": " + money(o.price) })
         .replace('class="primary-button learn-pay"', 'class="primary-button learn-pay"' + (p && p.track ? ' data-track-buy="' + esc(p.track) + '"' : ""));
-    } else if (f.paid === "ai") {
-      main = priceBox({ title: name, old: PRICES.ai.old, price: PRICES.ai.price, note: was(PRICES.ai.old, PRICES.ai.price), item: name + ": " + money(PRICES.ai.price) }).replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-track-buy="ai-academy"');
     } else if (f.paid === "talent") {
       main = priceBox({ title: t("talent.price"), old: PRICES.talent.old, price: PRICES.talent.price, note: was(PRICES.talent.old, PRICES.talent.price), item: t("talent.price") + ": " + money(PRICES.talent.price) });
     }
@@ -614,12 +613,12 @@
       (f.resident ? '<p class="access-only">' + ic("lock", "ic-inline") + " " + esc(t("access.residentOnly")) + "</p>" : "") +
       (perks ? '<h4>' + esc(t("access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
       (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + "</p>" + (allYearBox() ? '<p class="access-alt">' + esc(t("access.allAlt")) + "</p>" : "") + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
-      residentBox() +
-      '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="primary-button" data-acc-try>' + esc(t(f.members || f.resident ? "guest.login" : "gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
+      (f.paid === "ai" ? '<p class="access-alt">' + esc(t("access.aiYear")) + "</p>" : "") + residentBox() +
+      '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="' + (f.paid ? "outline-button" : "primary-button") + '" data-acc-try>' + esc(t(f.members || f.resident ? "guest.login" : f.paid ? "access.freePart" : "gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
       '<button type="button" class="text-button" data-acc-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-acc-x]").addEventListener("click", dlg.close);
     dlg.q("[data-acc-try]")?.addEventListener("click", () => { dlg.close(); featGo(f); });
-    dlg.q(".paywall").querySelectorAll("a").forEach(a => a.addEventListener("click", () => dlg.close()));
+    if (token()) dlg.q(".paywall").querySelectorAll("a").forEach(a => a.addEventListener("click", () => dlg.close())); // a guest comes back from Kaspi to the receipt link
     dlg.q("a.learn-pay[data-all]")?.addEventListener("click", () => { if (token()) api("/v1/learn/products/all-access/orders", { method: "POST", body: JSON.stringify({}) }).catch(() => {}); });
   }
   document.addEventListener("click", e => {
@@ -1423,7 +1422,7 @@
   function guestHero() {
     const plan = (id, price, per, text, cls) => '<a class="guest-plan ' + cls + '" data-join="' + id + '" href="' + esc(joinUrl(id)) + '"><span class="guest-plan-name">' + esc(t("join.plan." + id)) + "</span><b>" + esc(money(price)) + "</b><small>" + esc(per) + "</small><span>" + esc(text) + '</span><em>' + esc(t("join.choose")) + "</em></a>";
     return '<section class="guest-hero" aria-labelledby="guest-title"><p class="eyebrow">' + esc(t("guest.eyebrow")) + '</p><h2 id="guest-title">' + esc(t("guest.title")) + "</h2><p>" + esc(t("guest.text")) + '</p><p class="login-counts" hidden></p><div class="guest-plans">' +
-      plan("online", PRICES.resident.price, t("join.perYear"), t("join.onlineShort"), "main") + plan("fokus", PRICES.focus.price, t("join.perTwo"), t("join.fokusShort"), "") + "</div>" +
+      plan("online", PRICES.resident.price, t("join.perYear"), t("join.onlineShort"), "is-first") + plan("fokus", PRICES.focus.price, t("join.perTwo"), t("join.fokusShort"), "") + "</div>" +
       '<div class="guest-links"><button type="button" class="text-button" id="guest-login">' + esc(t("guest.login")) + '</button><a class="text-button guest-wa" target="_blank" rel="noopener noreferrer" href="' + esc("https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("guest.waMsg"))) + '">' + esc(t("guest.wa")) + "</a></div></section>";
   }
   /** An invented dialogue that shows how residents help each other. Labelled as an example: no real people, chats or messages. */
@@ -1570,19 +1569,24 @@
     const mods = Array.isArray(p.modules) ? p.modules : [];
     const free = (p.offer && p.offer.free_modules) || 1;
     const what = id === "entrepreneur" ? t("gift.mba") : t("gift.prof", { title: L(p.title) });
+    const sells = p.offer && p.offer.price && p.offer.pay_url;
     authBar(); setHeading("professions"); status(""); clearTimeout(leadTimer);
     atrack("view", "preview-prof");
     if (p.offer && p.offer.price) atrack("view", "price-prof");
     content.innerHTML = '<button type="button" class="text-button guest-back">' + esc(t("gift.back")) + "</button>" +
-      panel(L(p.title), L(p.desc), '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + mods.map((m, mi) => {
+      panel(L(p.title), L(p.desc), (sells ? '<button type="button" class="primary-button" data-pv-pay>' + esc(t("prof.buyFor", { sum: money(p.offer.price) })) + "</button>" : "") + '<h3>' + esc(t("prof.steps")) + '</h3><ol class="lesson-list">' + mods.map((m, mi) => {
         const slug = (m.courses || [])[0], open = mi === 0 && slug;
-        return '<li class="lesson-row' + (open ? "" : " locked") + '"><button type="button" class="lesson-link" ' + (open ? 'data-pv-course="' + esc(slug) + '"' : "data-pv-gift") + '><span class="lesson-num" aria-hidden="true">' + (open ? mi + 1 : ic("lock")) + "</span><span><strong>" + esc(L(m.title) || t("prof.modTest", { n: mi + 1 })) + "</strong><small>" + esc(open ? t("gift.previewFree") : mi < free ? t("gift.afterNumber") : t("prof.payLocked") + (p.offer && p.offer.price ? " · " + money(p.offer.price) : "")) + "</small></span></button></li>";
-      }).join("") + "</ol>" + '<div class="card-cta gift-cta"><div><strong>' + esc(t("gift.title", { what })) + '</strong></div><button type="button" class="primary-button" data-pv-gift>' + esc(t("gift.cta")) + "</button></div>" +
-      (p.offer && p.offer.price ? priceBox({ title: L(p.title), old: p.offer.old, price: p.offer.price, badge: t("prof.offerFree"), note: [mbaNote(p.offer), t("prof.offerFreeMods", { n: free })].filter(Boolean).join(". "), url: "#" }).replace(/<a class="primary-button[^>]*>[^<]*<\/a>/, '<button type="button" class="primary-button" data-pv-gift>' + esc(t("gift.cta")) + "</button>") : ""));
+        return '<li class="lesson-row' + (open ? "" : " locked") + '"><button type="button" class="lesson-link" ' + (open ? 'data-pv-course="' + esc(slug) + '"' : sells && mi >= free ? "data-pv-pay" : "data-pv-gift") + '><span class="lesson-num" aria-hidden="true">' + (open ? mi + 1 : ic("lock")) + "</span><span><strong>" + esc(L(m.title) || t("prof.modTest", { n: mi + 1 })) + "</strong><small>" + esc(open ? t("gift.previewFree") : mi < free ? t("gift.afterNumber") : t("prof.payLocked") + (p.offer && p.offer.price ? " · " + money(p.offer.price) : "")) + "</small></span></button></li>";
+      }).join("") + "</ol>" +
+      (sells ? priceBox({ title: L(p.title), old: p.offer.old, price: p.offer.price, badge: t("prof.offerFree"), note: mbaNote(p.offer), url: p.offer.pay_url, item: L(p.title) + ": " + money(p.offer.price) }).replace('class="price-box"', 'class="price-box" id="prof-pay"') + '<p class="muted access-manual">' + esc(t("access.manual")) + "</p>" : "") +
+      '<div class="card-cta gift-cta"><div><strong>' + esc(t("gift.title", { what })) + '</strong></div><button type="button" class="' + (sells ? "outline-button" : "primary-button") + '" data-pv-gift>' + esc(t("gift.cta")) + "</button></div>");
+    const toPay = () => document.querySelector("#prof-pay")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    content.querySelectorAll("[data-pv-pay]").forEach(x => x.addEventListener("click", () => { atrack("click", "prof-pay"); toPay(); }));
     content.querySelector(".guest-back").addEventListener("click", () => { guestProf = null; render("overview"); });
     content.querySelectorAll("[data-pv-course]").forEach(b => b.addEventListener("click", () => { guestProf = { id, what }; learnCourse = b.dataset.pvCourse; learnLesson = null; render("course"); }));
     content.querySelectorAll("[data-pv-gift]").forEach(b => b.addEventListener("click", () => giftOffer(what, () => { profOpen = id; pendingView = "professions"; })));
     window.scrollTo(0, 0);
+    if (sells && new URLSearchParams(location.search).get("p") === "pay") setTimeout(toPay, 300); // «Оплатить» on an ad page
   }
   var pendingAnswers = null; // a guest's test answers: the result is computed right after the number
   // Guests see the library before signing in (owner, 05.12): covers are tappable, a tap asks for the phone and opens that book right after.
@@ -3045,7 +3049,7 @@
     if (c.preview) content.insertAdjacentHTML("afterbegin", '<p class="app-status dev-note" role="note">' + esc(t("learn.previewBanner", { n: c.free_lessons || 2 })) + (c.bonus_lesson ? " " + esc(t("learn.bonusLesson")) : "") + "</p>");
     content.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.locked === "exam") return status(t("learn.locked.examHint"), true);
-      if (b.dataset.locked === "paid") return paidSheet(c.title);
+      if (b.dataset.locked === "paid") return paidSheet(c.title, c.track || "");
       if (b.dataset.locked === "signup") return giftFor(c.title);
       atrack("click", "course-start");
       learnLesson = b.dataset.lesson; render("lesson");
@@ -5026,6 +5030,7 @@
       const state = owned.has(pr.track) ? '<p class="demo-note">' + esc(t("academy.owned")) + "</p>"
         : o && o.status === "pending" ? '<div class="demo-note"><strong>' + esc(t("academy.orderTitle", { number: o.order_number, amount: money(o.amount_kzt) })) + "</strong><p>" + esc(prods.payment_instructions) + "</p>" +
             (o.marked_paid_at ? "<p><strong>" + esc(t("academy.checking")) + "</strong></p>" : '<form class="inline-form" data-order-paid="' + esc(o.id) + '"><label class="field"><span>' + esc(t("academy.payerNote")) + '</span><input name="note" maxlength="300"></label><button class="primary-button">' + esc(t("academy.iPaid")) + "</button></form>") + "</div>"
+        : pr.track === "ai-academy" ? '<p class="access-alt">' + esc(t("access.aiYear")) + "</p>" + residentBox() // sold only inside the online year
         : priceBox({ old: PRODUCT_OLD[pr.slug] || oldFor(pr.price_kzt), price: pr.price_kzt, item: pr.title, buy: pr.slug });
       return '<section class="academy-card"><p class="eyebrow">' + esc(t("academy.eyebrow")) + "</p><h2>" + esc(pr.title) + "</h2><p>" + esc(pr.description || "") + '</p><p class="academy-meta">' + esc(t("academy.meta", { courses: pr.course_count, lessons: pr.lesson_count })) + "</p>" + state + "</section>";
     }).join("");

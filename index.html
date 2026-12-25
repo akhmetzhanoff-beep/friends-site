@@ -60,7 +60,7 @@ section{padding:56px 0}
 form{background:#fff;color:var(--ink);border-radius:18px;padding:24px;display:grid;gap:14px}fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{padding:0 0 8px;font-weight:600}
 .opt{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:56px}.opt:has(input:checked){border-color:var(--g);background:var(--soft)}.opt input{width:20px;height:20px;margin:0;accent-color:var(--g);flex:none}.opt span{flex:1}.opt b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .f label{display:block;font-size:14px;margin-bottom:5px;color:var(--mut)}.f input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:16px Onest,system-ui,sans-serif;color:var(--ink);background:#fff}
-.note{font-size:13px;line-height:1.45;color:var(--mut)}.paysum{margin:0 0 12px;font-size:16px}.paysum b{display:block;font-size:26px;line-height:1.2}
+.note{font-size:13px;line-height:1.45;color:var(--mut)}.err{margin:6px 0 0;font-size:14px;color:#B3261E}[hidden]{display:none!important}.ov .line{color:#fff;border-color:#CFE0D7}.ov .line:hover{background:none}.ov .txt{background:none;border:0;color:#CFE0D7;font:inherit;text-decoration:underline;cursor:pointer;min-height:44px}.paysum{margin:0 0 12px;font-size:16px}.paysum b{display:block;font-size:26px;line-height:1.2}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:18px 40px 18px 0;font-weight:600;font-size:17px;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:8px;top:24px;width:9px;height:9px;border-right:2px solid var(--g3);border-bottom:2px solid var(--g3);transform:rotate(45deg)}details[open] summary::after{transform:translateY(4px) rotate(225deg)}
 details>div{padding:0 0 22px;display:grid;gap:12px;color:#33473D}details>div>p{max-width:680px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px;background:#fff}
@@ -106,7 +106,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <section><div class="wrap"><div class="head"><h2>Что говорят резиденты</h2></div><div class="rev"><div><p>Благодаря сообществу познакомилась с Шакиром. Он помог запустить рекламу, всё чётко настроил и даже видео для неё сняли.</p><b>Айнур Т.</b><small>резидент</small></div><div><p>Многие предложили свою помощь. Если есть задачи, лучше всего обращаться в сообщество, так намного легче и быстрее решить.</p><b>Дамир Е.</b><small>резидент</small></div><div><p>В этом сообществе я приобрела очень много новых знакомств, друзей с различными интересами. Здесь постоянный движ.</p><b>Динара Ж.</b><small>резидент</small></div></div></div></section>
 <section class="pay" id="pay"><div class="wrap"><div class="side"><h2>Вступить в Friends</h2><p>Оставьте имя и номер, дальше откроется Kaspi. В Kaspi укажите сумму выбранного формата.</p><p>После оплаты напишем вам в WhatsApp и пришлём анкету.</p></div>
 <form id="frf"><fieldset><legend>Формат</legend><label class="opt"><input type="radio" name="plan" value="online" checked><span>Онлайн на год</span><b>100 000 ₸</b></label><label class="opt"><input type="radio" name="plan" value="fokus"><span>Фокус-группа, 2 месяца</span><b>400 000 ₸</b></label></fieldset>
-<div class="f"><label for="fName">Имя</label><input id="fName" name="name" required autocomplete="name" placeholder="Как к вам обращаться"></div><div class="f"><label for="fPhone">WhatsApp</label><input id="fPhone" name="phone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"></div><div class="f"><label for="fBiz">Ваш бизнес или сфера</label><input id="fBiz" name="biz" placeholder="Например, кофейня"></div>
+<div class="f"><label for="fName">Имя</label><input id="fName" name="name" required autocomplete="name" placeholder="Как к вам обращаться"></div><div class="f"><label for="fPhone">WhatsApp</label><input id="fPhone" name="phone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"><p class="err" id="phErr" role="alert" hidden>Проверьте номер WhatsApp: нужны все цифры с кодом страны</p></div><div class="f"><label for="fBiz">Ваш бизнес или сфера</label><input id="fBiz" name="biz" placeholder="Например, кофейня"></div>
 <p class="paysum">В Kaspi введите ровно эту сумму: <b id="paySum">100 000 ₸</b></p><button class="btn" type="submit">Перейти к оплате в Kaspi</button><p class="note">Нажимая кнопку, вы принимаете <a href="offer.html">договор-оферту</a> и <a href="privacy.html">политику конфиденциальности</a>.</p><a class="btn line" id="wa" target="_blank" rel="noopener" href="https://wa.me/77010999592?text=%28%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%29%20%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B2%D1%81%D1%82%D1%83%D0%BF%D0%B8%D1%82%D1%8C%20%D0%B2%20Friends">Задать вопрос в WhatsApp</a></form></div></section>
 <section><div class="wrap" style="max-width:820px"><div class="head"><h2>Вопросы</h2></div>
 <details><summary>Я не из Астаны, мне подойдёт?</summary><div><p>Да. Участие онлайн, город не важен: чат, знакомства, материалы и фокус-группа идут дистанционно.</p></div></details>
@@ -119,25 +119,26 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </div></section>
 <footer><div class="wrap"><div><a class="logo" href="#" style="color:#fff">FRIENDS</a><p>Сообщество предпринимателей Казахстана</p><p>ТОО OTES COMPANY, БИН 211040003575</p></div><div><nav><a href="offer.html">Договор-оферта</a><a href="privacy.html">Политика конфиденциальности</a><a href="support.html">Поддержка</a><a href="delete-account.html">Удаление аккаунта</a><a href="biznes-kluby/">Бизнес-клубы Казахстана</a></nav><p>WhatsApp <a href="https://wa.me/77010999592?text=%28%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%29%20%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%20Friends" target="_blank" rel="noopener">+7 701 099 95 92</a>, Instagram <a href="https://instagram.com/frnds.global" target="_blank" rel="noopener">@frnds.global</a></p></div></div></footer>
 <div class="sticky" id="sticky"><a class="btn" href="#pay">Вступить в Friends</a></div>
-<div class="ov" id="ov" role="dialog" aria-modal="true"><div><h2>Заявка принята</h2><p>Сейчас откроется Kaspi. Укажите там сумму</p><p class="sum" id="ovSum">100 000 ₸</p><a class="btn lt" id="ovGo" href="https://pay.kaspi.kz/pay/ua1nzukp">Открыть Kaspi</a></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div><h2 id="ovWait">Отправляем заявку</h2><h2 id="ovOk" hidden>Заявка принята</h2><h2 id="ovErr" hidden>Заявка не отправилась</h2><h2 id="ovBack" hidden>Оплатили? Пришлите чек</h2><p id="ovNext">Сейчас откроется Kaspi. Укажите там сумму</p><p id="ovFail" hidden>Имя и номер до нас не дошли. Нажмите «Написать в WhatsApp», они уже в сообщении. Для оплаты укажите в Kaspi сумму</p><p class="sum" id="ovSum">100 000 ₸</p><a class="btn lt" id="ovGo" href="https://pay.kaspi.kz/pay/ua1nzukp">Открыть Kaspi</a><p id="ovRcpt">После оплаты пришлите чек, по нему откроем доступ</p><a class="btn line" id="ovWa" target="_blank" rel="noopener" href="https://wa.me/77010999592?text=%28%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%29%20Friends">Написать в WhatsApp</a><button class="txt" type="button" id="ovX">Вернуться на сайт</button></div></div>
 <script>
 (function(){
 var KASPI = "https://pay.kaspi.kz/pay/ua1nzukp";
-var APP = "live/";
+var APP = "/live/"; // absolute: short links like /kappas/ open this page too
 var API = "https://api.friendscommunity.kz"; // counts visits and shows any blogger registered in the system
 var WA = "77010999592";
-var SCRIPT_URL = "lead.php";
+var SCRIPT_URL = "/lead.php";
 var BLOGGERS = {
   kappas: {name:"Азамат Каппас", photo:""}
 };
 var PLANS = {online:{sum:"100\u00a0000\u00a0₸",note:"онлайн на год 100 000"},fokus:{sum:"400\u00a0000\u00a0₸",note:"фокус-группа 400 000"}};
 var VIDEOS = ["Kv6A1CAVfco","ZnmGq8eBz6k","2XLYp6zfx54","x1pbr3Mc4zk","sP6ODvro4yg","aTluOt2fYNo","3E-mzqSy6DQ","eNyRFP3947Y","jZfzWBlJPgA"];
 function q(k){try{return new URLSearchParams(location.search).get(k)}catch(e){return null}}
+if(/^\/kz\/?$/i.test(location.pathname)){location.replace("/kk/"+location.search+location.hash);return} // a common typo for the Kazakh page
 var seg=(location.pathname.split("/").filter(Boolean).pop()||"").toLowerCase();
 var RESERVED={"":1,"index.html":1,"privacy":1,"support":1,"delete-account":1,"offer":1,"live":1,"app":1,"admin":1,"kk":1,"ru":1,"en":1,"stats":1,"academy":1,"server":1,"landing":1,"terms":1};
 var segCode=(/^[a-z0-9_-]{2,40}$/.test(seg)&&!RESERVED[seg])?seg:"";
 var code=(q("b")||q("ref")||segCode||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").trim();
-try{ if(code) localStorage.setItem("fr_ref",code); else code=localStorage.getItem("fr_ref")||""; }catch(e){}
+try{ if(code) localStorage.setItem("fr_ref",code); else{code=localStorage.getItem("fr_ref")||"";if(code==="kz"){code="";localStorage.removeItem("fr_ref")}} }catch(e){}
 var B=BLOGGERS[code];
 var source=B?code:(code||"site");
 if(B){
@@ -171,15 +172,33 @@ function showSum(){document.getElementById("paySum").textContent=PLANS[plan()].s
 document.querySelectorAll('input[name="plan"]').forEach(function(i){i.addEventListener("change",showSum)});
 setPlan(q("t")); // the app opens this page as /?t=online#pay or /?t=fokus#pay
 document.querySelectorAll("[data-plan]").forEach(function(a){a.addEventListener("click",function(){setPlan(a.getAttribute("data-plan"))})});
-document.getElementById("frf").addEventListener("submit",function(e){
+var $=function(i){return document.getElementById(i)};
+function phoneDigits(v){var d=String(v||"").replace(/\D/g,"");if(d.length===10&&d.charAt(0)==="7")d="7"+d;if(d.length===11&&d.charAt(0)==="8")d="7"+d.slice(1);return d}
+function phoneOk(d){return !/^(\d)\1+$/.test(d.slice(1))&&(d.charAt(0)==="7"?/^7\d{10}$/.test(d):/^[1-9]\d{9,14}$/.test(d))}
+var kaspiTimer;
+function ovState(k){["ovWait","ovOk","ovErr","ovBack"].forEach(function(i){$(i).hidden=i!==k});$("ovNext").hidden=k==="ovBack"||k==="ovErr";$("ovFail").hidden=k!=="ovErr";$("ovRcpt").hidden=k==="ovErr";$("ovWa").hidden=k==="ovWait";$("ov").classList.add("on")}
+function planText(){var o=document.querySelector('input[name="plan"]:checked').parentNode;return o.querySelector("span").textContent+", "+PLANS[plan()].sum}
+function receiptText(){return "Здравствуйте! Отправляю чек за оплату Friends: "+planText()}
+function setWa(t){$("ovWa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(t)}
+function leaving(){try{sessionStorage.setItem("fr_pay",plan()+"|"+Date.now())}catch(e){}}
+$("fPhone").addEventListener("input",function(){$("phErr").hidden=true});
+$("ovGo").addEventListener("click",leaving);
+$("ovX").addEventListener("click",function(){clearTimeout(kaspiTimer);$("ov").classList.remove("on")});
+$("frf").addEventListener("submit",function(e){
   e.preventDefault();
-  var d=new FormData(e.target),pl=PLANS[plan()],biz=String(d.get("biz")||"").trim();
-  var p=new URLSearchParams({b:source,name:d.get("name"),phone:d.get("phone"),biz:"Тариф: "+pl.note+(biz?". "+biz:""),page:location.href,utm:utmStr});
-  document.getElementById("ovSum").textContent=pl.sum;
-  document.getElementById("ov").classList.add("on");
-  try{fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:p,keepalive:true})}catch(x){}
-  setTimeout(function(){location.href=KASPI},6000); // time to read the amount; the button opens Kaspi at once
+  var d=new FormData(e.target),pl=PLANS[plan()],biz=String(d.get("biz")||"").trim(),name=String(d.get("name")||"").trim(),ph=phoneDigits(d.get("phone"));
+  if(!phoneOk(ph)){$("phErr").hidden=false;$("fPhone").focus();return}
+  var p=new URLSearchParams({b:source,name:name,phone:"+"+ph,biz:"Тариф: "+pl.note+(biz?". "+biz:""),page:location.href,utm:utmStr});
+  $("ovSum").textContent=pl.sum;setWa(receiptText());ovState("ovWait");
+  var done=false,fin=function(ok){if(done)return;done=true;
+    if(!ok){setWa("Здравствуйте! Хочу вступить в Friends"+": "+planText()+". "+name+", +"+ph);ovState("ovErr");return} // no redirect: the person must see that the request was lost
+    ovState("ovOk");kaspiTimer=setTimeout(function(){leaving();location.href=KASPI},6000)}; // time to read the amount; the button opens Kaspi at once
+  setTimeout(function(){fin(false)},9000);
+  try{fetch(SCRIPT_URL,{method:"POST",body:p,keepalive:true}).then(function(r){return r.ok?r.text():""}).then(function(t){fin(t.trim()==="ok")}).catch(function(){fin(false)})}catch(x){fin(false)}
 });
+// back from Kaspi: the amount stays on the screen and the receipt has a way to us
+function backFromKaspi(){var v="";try{v=sessionStorage.getItem("fr_pay")||"";sessionStorage.removeItem("fr_pay")}catch(e){}v=v.split("|");if(!PLANS[v[0]]||Date.now()-Number(v[1])>72e5)return;clearTimeout(kaspiTimer);setPlan(v[0]);$("ovSum").textContent=PLANS[v[0]].sum;setWa(receiptText());ovState("ovBack")}
+backFromKaspi();addEventListener("pageshow",backFromKaspi);
 // live numbers: everyone in the base (the app and the WhatsApp chat list), not only paying residents
 fetch(API+"/v1/public/showcase").then(function(r){return r.ok?r.json():null}).then(function(d){var c=d&&d.counts;if(!c)return;if(c.residents>1)document.getElementById("cntPeople").textContent=c.residents;if(c.ads>1)document.getElementById("cntAds").textContent=c.ads}).catch(function(){});
 // the bottom button hides while the tariffs or the form are on the screen

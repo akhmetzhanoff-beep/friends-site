@@ -472,7 +472,8 @@
   /** Stepped launch price: "first N participants, then X ₸". */
   const mbaNote = o => !o.first ? "" : o.next ? t("prof.offerFirstNext", { n: o.first, next: money(o.next) }) : t("prof.offerFirst", { n: o.first });
   /** Dosbol's consultation upsell of a profession (owner, 06.12): booked in WhatsApp, the team confirms by hand; with the course as a bundle for those who have not bought it. */
-  function consultBlock(p, owned) {
+  function consultBlock(p, owned) { if (ROOM) return ""; // the personal review is not sold on the site any more
+   
     const c = p.consult;
     if (!c || !RESTO_CONSULT) return "";
     const wa = msg => "https://wa.me/" + c.wa + "?text=" + encodeURIComponent(msg);
@@ -518,7 +519,7 @@
       { k: "messages", ic: "chat", go: { view: "messages" }, members: true },
       { k: "market", ic: "percent", go: { view: "discounts" }, members: true },
       { k: "members", ic: "users", go: { view: "members" }, members: true },
-      { k: "brunch", ic: "coffee", go: { view: "events" }, resident: true, free: true, perks: 3 },
+      { k: "brunch", ic: "coffee", go: { view: "events" }, resident: true, free: true, perks: 3, paused: true },
       { k: "blogger", ic: "megaphone", go: { view: "partner-apply" } }]]];
   const featByKey = k => FEATURES.flatMap(g => g[1]).find(f => f.k === k);
   let featAccess = null; // signed in: { resident, tracks, learn } from the server; null = guest (everything locked shows the lock)
@@ -611,9 +612,9 @@
     const paid = !!main;
     const dlg = authDialog('<div class="paywall access-sheet"><p class="eyebrow">' + esc(t("access.eyebrow")) + "</p><h3>" + esc(name) + "</h3><p>" + esc(t("feat." + f.k + ".text")) + "</p>" +
       (f.resident ? '<p class="access-only">' + ic("lock", "ic-inline") + " " + esc(t("access.residentOnly")) + "</p>" : "") +
-      (perks ? '<h4>' + esc(t("access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
+      (perks ? '<h4>' + esc(t(f.paused ? "access.later" : "access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
       (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + "</p>" + (allYearBox() ? '<p class="access-alt">' + esc(t("access.allAlt")) + "</p>" : "") + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
-      (f.paid === "ai" ? '<p class="access-alt">' + esc(t("access.aiYear")) + "</p>" : "") + residentBox() +
+      (f.paid === "ai" ? '<p class="access-alt">' + esc(t("access.aiYear")) + "</p>" : "") + (f.paused ? '<p class="access-alt">' + esc(t("access.onlineNow")) + "</p>" : "") + residentBox() +
       '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="' + (f.paid ? "outline-button" : "primary-button") + '" data-acc-try>' + esc(t(f.members || f.resident ? "guest.login" : f.paid ? "access.freePart" : "gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
       '<button type="button" class="text-button" data-acc-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-acc-x]").addEventListener("click", dlg.close);
@@ -940,11 +941,13 @@
     if (pendingAnswers && APP !== "admin") {
       testSlug = pendingAnswers.slug;
       try { testResult = await api("/v1/tests/" + encodeURIComponent(testSlug) + "/submit", { method: "POST", body: JSON.stringify({ answers: pendingAnswers.answers, locale: I18N.getLocale() }) }); } catch { testResult = null; }
+      if (testResult) dropTestDraft(testSlug, pendingAnswers.answers.length); // the server has them; otherwise they stay for another try
       pendingAnswers = null; active = "test";
     }
     await render(active);
     applyWatermark();
 
+    if (ROOM) { justQuick = false; return; }
     showTrialNotice();
     const fresh = justQuick; justQuick = false;
     setTimeout(() => verifyNudge(fresh), fresh ? 1200 : 600);
@@ -1222,7 +1225,7 @@
   }
   function blockTabs() {
     const block = BLOCK_OF[active] || active;
-    const tabs = BLOCK_TABS[block];
+    const tabs = !ROOM ? BLOCK_TABS[block] : block === "learn" && roomCache && roomCache.full ? ROOM_TABS : null;
     if (!tabs || tabs.length < 2 || !content.firstChild) return;
     const row = document.createElement("div");
     if (block === "learn") {
@@ -1395,7 +1398,54 @@
     } catch (x) { if (x.status === 409) { store.set(TRIAL_KEY, "1"); store.set(INVITE_KEY, ""); } }
   }
 
+  // ---------- 26.12 (owner): the platform left the site ----------
+  // friendscommunity.kz is a presentation site now. /live/ stays only for people who already paid for a course or the year:
+  // they sign in and see their courses. Chat, catalogue, ads, experts and tests are not shown. The full platform is kept in
+  // the branch archive/platform-2026-12-26; the server, the accounts and the admin app are untouched.
+  var ROOM = APP === "resident"; // var: used by code above and below during start-up
+  const ROOM_VIEWS = ["learn", "books", "reads", "course", "lesson", "professions", "templates", "certificate", "profile", "settings"];
+  const ROOM_TABS = ["learn", "books", "reads", "professions", "templates"];
+  var roomCache = null; // { tk, has, full, tracks }
+  async function roomAccess() {
+    if (roomCache && roomCache.tk === token()) return roomCache;
+    const a = await api("/v1/learn/access");
+    roomCache = { tk: token(), full: !!a.access, tracks: a.tracks || [], has: !!(a.access || (a.tracks || []).length) };
+    return roomCache;
+  }
+  /** The closed door: for guests (with the way in for buyers) and for a signed-in number with nothing bought. */
+  function roomClosed(signedIn) {
+    authBar();
+    document.body.classList.add("room-closed");
+    document.querySelector(".welcome")?.classList.add("is-compact");
+    title.textContent = t("room.title");
+    content.innerHTML = '<div class="empty-panel room-panel"><h2>' + esc(t("room.title")) + "</h2><p>" + esc(t("room.text")) + '</p><a class="primary-button" href="' + esc(SITE_URL + (I18N.getLocale() === "kk" ? "/kk/" : "/")) + '">' + esc(t("room.site")) + "</a></div>" +
+      '<div class="empty-panel room-panel"><h2>' + esc(t(signedIn ? "room.noneTitle" : "room.buyersTitle")) + "</h2><p>" + esc(t(signedIn ? "room.noneText" : "room.buyersText")) + '</p><div class="receipt-actions">' +
+      (signedIn ? '<a class="outline-button" target="_blank" rel="noopener noreferrer" href="' + esc("https://wa.me/" + HELP_WA + "?text=" + encodeURIComponent(t("room.waMsg"))) + '">' + esc(t("room.wa")) + '</a><button type="button" class="text-button" data-view="settings">' + esc(t("nav.settings")) + "</button>"
+        : '<button type="button" class="outline-button" id="room-login">' + esc(t("room.login")) + "</button>") + "</div></div>";
+    document.querySelector("#room-login")?.addEventListener("click", () => { atrack("click", "room-login"); login({ what: t("room.loginWhat") }); });
+  }
+  /** «Мои курсы»: only what this person paid for, no offers. */
+  async function roomHome() {
+    const a = await roomAccess(), has = k => a.full || a.tracks.includes("all") || a.tracks.includes(k);
+    const d = await api("/v1/learn/courses");
+    await loadCovers();
+    const items = scoped(d.items).filter(c => a.full || !c.locked);
+    const routes = catalogScope === "books" ? "" : [["mini-mba", "entrepreneur"], ["restaurateur", "restaurateur"]].filter(x => has(x[0])).map(x =>
+      '<div class="card-cta"><div><strong>' + esc(t("feat." + (x[1] === "entrepreneur" ? "minimba" : x[1]) + ".name")) + '</strong></div><button type="button" class="primary-button" data-room-prof="' + x[1] + '">' + esc(t("room.open")) + "</button></div>").join("");
+    const draw = () => {
+      const cards = items.filter(catalogMatch).map(c => '<article class="invoice-card course-card">' + courseCover(c) + "<h3>" + esc(c.title) + "</h3><small>" + esc(t("learn.meta", { lessons: c.lesson_count, minutes: c.duration_min })) + "</small>" + progressBar(c.completed_count, c.lesson_count) +
+        '<div class="receipt-actions"><button class="primary-button" data-course="' + esc(c.slug) + '">' + esc(t(c.completed_count ? (c.completed_count >= c.lesson_count ? "learn.review" : "learn.continue") : "learn.start")) + "</button></div></article>").join("");
+      content.innerHTML = routes + catalogTools(items) + '<div class="course-grid">' + (cards || '<p class="muted">' + esc(t("learn.nothingFound")) + "</p>") + "</div>";
+      content.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => { learnCourse = b.dataset.course; render("course"); }));
+      content.querySelectorAll("[data-room-prof]").forEach(b => b.addEventListener("click", () => { profOpen = b.dataset.roomProf; render("professions"); }));
+      wireCatalog(draw);
+    };
+    draw();
+  }
+
   function signedOut() {
+    roomCache = null;
+    if (ROOM) return roomClosed(false);
     authBar();
     setHeading("overview"); document.querySelector(".welcome")?.classList.add("is-compact"); // the guest page opens with its own headline
     setTimeout(() => { expertInviteBanner(); inviteBanner(); }, 0);
@@ -1552,7 +1602,7 @@
       status(e.message, true);
     }
   }
-  const isGuestPreview = view => !token() && APP === "resident" && ((view === "course" && !!learnCourse) || (view === "lesson" && !!learnLesson) || (view === "test" && !!testSlug));
+  const isGuestPreview = view => !ROOM && !token() && APP === "resident" && ((view === "course" && !!learnCourse) || (view === "lesson" && !!learnLesson) || (view === "test" && !!testSlug));
   const courseGift = title => /^mini-mba/.test(String(learnCourse || "")) ? t("gift.mba") : t(/^book-/.test(String(learnCourse || "")) ? "gift.book" : "gift.course", { title });
   /** The gift at the end of a course preview: after the number the same course opens. */
   var guestProf = null; // { id, what }: the guest came to this course from a profession route (Mini-MBA and others)
@@ -1600,7 +1650,7 @@
     const get = async u => { try { return await (await fetch(u)).json(); } catch { return {}; } };
     const [books, courses, profs] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json"), get("professions.json"), loadFreeBooks()]);
     const panel = document.querySelector(".login-panel");
-    if (!panel || token()) return;
+    if (!panel || token() || document.querySelector(".guest-lib")) return; // the guest screen can be drawn twice in a row (a wrong link)
     const b = Object.entries(books), c = Object.entries(courses), pr = Array.isArray(profs) ? profs : [];
     if (!b.length && !c.length) return;
     const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru";
@@ -1639,7 +1689,7 @@
     if (!panel || token()) return;
     const c = document.querySelector(".guest-hero .login-counts");
     if (c && counts && counts.residents > 1) { c.textContent = t("showcase.counts", { n: counts.residents, ads: counts.ads }); c.hidden = false; }
-    if (!items.length) return;
+    if (!items.length || document.querySelector(".showcase")) return; // the guest screen can be drawn twice in a row (a wrong link)
     const box = document.createElement("section");
     box.className = "showcase";
     box.innerHTML = "<h3>" + esc(t("showcase.title")) + '</h3><p class="muted">' + esc(t("showcase.text")) + '</p><div class="showcase-grid">' +
@@ -6051,13 +6101,16 @@
   }
   // One question per screen (owner 09.12, T-0912d): «Вопрос 12 из 120», large answers, auto-advance,
   // «Назад», answers kept on the device so a closed tab continues from the first open question.
+  const testDraftKey = (slug, n) => "fr_test_" + (slug || "x") + "_" + n;
+  const dropTestDraft = (slug, n) => { try { localStorage.removeItem(testDraftKey(slug, n)); } catch { /* private mode */ } };
+  /** onSubmit returns "keep" when the result is not shown yet (a guest still has to enter the code): the saved answers stay on the device. */
   function wireRunner(test, onSubmit) {
     const form = document.querySelector("#test-form");
     const n = test.items.length;
     const qs = [...form.querySelectorAll(".test-q")];
     const btn = form.querySelector("button.primary-button");
     const count = document.querySelector("#test-count");
-    const key = "fr_test_" + (test.slug || "x") + "_" + n;
+    const key = testDraftKey(test.slug, n);
     const picked = i => form.querySelector('input[name="a' + i + '"]:checked');
     const save = () => { try { const a = {}; for (let i = 0; i < n; i++) { const c = picked(i); if (c) a[i] = c.value; } localStorage.setItem(key, JSON.stringify(a)); } catch { /* private mode: no autosave */ } };
     try { const a = JSON.parse(localStorage.getItem(key) || "{}"); Object.keys(a).forEach(i => { const el = form.querySelector('input[name="a' + Number(i) + '"][value="' + Number(a[i]) + '"]'); if (el) el.checked = true; }); } catch { /* ignore */ }
@@ -6100,7 +6153,7 @@
       const f = new FormData(form);
       const answers = test.items.map((_, i) => Number(f.get("a" + i)));
       btn.disabled = true;
-      try { await onSubmit(answers, f); try { localStorage.removeItem(key); } catch { /* ignore */ } } catch (x) { status(x.message, true); btn.disabled = false; }
+      try { if (await onSubmit(answers, f) === "keep") btn.disabled = false; else dropTestDraft(test.slug, n); } catch (x) { status(x.message, true); btn.disabled = false; }
     });
   }
 
@@ -6190,7 +6243,7 @@
     const tdef = await api("/v1/tests/" + encodeURIComponent(testSlug));
     content.innerHTML = back + runnerHtml(tdef) + (testSlug === "strengths" ? gallupNote() : "");
     wireRunner(tdef, async answers => {
-      if (!token()) { const slug = testSlug; giftOffer(t("gift.test", { title: tx(tdef.title) }), () => { pendingAnswers = { slug, answers }; }); return; }
+      if (!token()) { const slug = testSlug; giftOffer(t("gift.test", { title: tx(tdef.title) }), () => { pendingAnswers = { slug, answers }; }); return "keep"; }
       testResult = await api("/v1/tests/" + encodeURIComponent(testSlug) + "/submit", { method: "POST", body: JSON.stringify({ answers, locale: I18N.getLocale() }) });
       await render("test");
       window.scrollTo(0, 0);
@@ -6758,12 +6811,12 @@
     content.querySelectorAll("[data-deal]").forEach(b => b.addEventListener("click", () => { dealId = b.dataset.deal; render("deal"); }));
   }
 
-  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return learn(); }, books: () => { switchCatalog("books"); return learn(); }, reads, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-channels": adminStats, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
+  const RENDERERS = { journal, thanks, together, support: async () => { const r = await api("/v1/chats/support", { method: "POST", body: "{}" }); chatRoom = r.room_id; return chat(); }, "my-card": myCard, "admin-bans": adminBans, "admin-activity": adminActivity, "admin-subscriptions": adminSubscriptions, blogger, overview, profile: profileView, members, companies, events, "events-admin": eventsAdmin, notifications, admin, experts, "admin-experts": adminExperts, learn: () => { switchCatalog("courses"); return ROOM ? roomHome() : learn(); }, books: () => { switchCatalog("books"); return ROOM ? roomHome() : learn(); }, reads, course, lesson, team, "admin-learn": adminLearn, announcements, "admin-announcements": adminAnnouncements, discounts, card, partner, "admin-discounts": adminDiscounts, membership: membershipWithInvite, feedback, "admin-stats": adminStats, "admin-channels": adminStats, "admin-feedback": adminFeedback, "admin-referrals": adminReferrals, "admin-staff": adminStaff, business, "admin-loans": adminLoans, certificate, checkin, polls, "admin-pulse": adminPulse, "admin-polls": adminPolls, "admin-learning-orders": adminLearningOrders, services: me, me, messages, chat, "admin-chats": adminChats, tests, test, settings, member, trust, "admin-trust": adminTrust, deals, deal, "admin-deals": adminDeals, "admin-partners": () => adminPartners(), "admin-proposals": adminProposals, "partner-apply": partnerApply, host, recordings, templates, professions };
 
   function allowed(view) {
     if (!RENDERERS[view]) return false;
     if (APP === "pilot") return pilotMode() === "admin" ? !RESIDENT_ONLY.includes(view) || view === "me" : !ADMIN_VIEWS.includes(view);
-    if (APP === "resident" && ADMIN_VIEWS.includes(view)) return false;
+    if (ROOM && !ROOM_VIEWS.includes(view)) return false;
     if (APP === "admin" && RESIDENT_ONLY.includes(view)) return false;
     return true;
   }
@@ -6800,14 +6853,22 @@
     if (typeof cardTimer !== "undefined") clearInterval(cardTimer);
     if (typeof chatTimer !== "undefined") clearInterval(chatTimer);
     if ("speechSynthesis" in window) speechSynthesis.cancel();
-    active = allowed(view) ? view : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? "admin-stats" : "overview");
+    active = allowed(view) ? view : (APP === "admin" || (APP === "pilot" && pilotMode() === "admin") ? "admin-stats" : ROOM ? "learn" : "overview");
+    if (active === "professions" && ROOM && !profOpen && roomCache && !roomCache.full) active = "learn"; // the list of all professions sells what is not sold any more
     I18N.applyStatic();
     if (isGuestPreview(view)) { active = view; return guestPreview(view); }
+    if (ROOM) {
+      if (!token()) { signedOut(); return; }
+      let a = null;
+      try { a = await roomAccess(); } catch (e) { if (e.status === 401) { clearTokens(); signedOut(); status(t("auth.sessionExpired"), true); return; } status(e.message, true); }
+      if (a && !a.has && !["settings", "profile"].includes(active)) { roomClosed(true); return; }
+      document.body.classList.remove("room-closed");
+    }
     if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) openGuestLib(); else if (navBlock(active) === "me") document.querySelector("#guest-login")?.click(); else if (GUEST_SHEET[active]) { const f = featByKey(GUEST_SHEET[active]); active = "overview"; await accessSheet(f); } else if (active !== "overview") { const d = document.querySelector(".feat-all")?.closest("details"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } } return; }
     authBar();
     viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }
-    if (APP === "resident" && view !== "settings") { const ent = await entitlements(); if (ent.expired && !(!FREE_TRIAL && OPEN_VIEWS.includes(view)) && !(EXPIRED_LEARN_VIEWS.includes(view) && (await ownTracks()).length)) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); await renderExpired(); return; } }
+    if (APP === "resident" && !ROOM && view !== "settings") { const ent = await entitlements(); if (ent.expired && !(!FREE_TRIAL && OPEN_VIEWS.includes(view)) && !(EXPIRED_LEARN_VIEWS.includes(view) && (await ownTracks()).length)) { document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); setHeading("overview"); await renderExpired(); return; } }
     syncShareUrl(active);
     const navActive = navBlock(active);
     openNavGroup(navActive);
@@ -6828,8 +6889,7 @@
       // «Сейчас в эфире» is the very first thing on the screen, above the tabs and the search.
       const toTop = () => { const lb = content.querySelector(".live-banner"); if (lb && content.firstElementChild !== lb) content.prepend(...content.querySelectorAll(".live-banner")); };
       toTop(); setTimeout(toTop, 0); setTimeout(toTop, 400);
-      refreshMessageBadge();
-      maybeNudge();
+      if (!ROOM) { refreshMessageBadge(); maybeNudge(); }
     } catch (e) {
       if (e.status === 401) { clearTokens(); signedOut(); status(t("auth.sessionExpired"), true); return; }
       content.innerHTML = '<div class="empty-panel"><h2>' + esc(t("render.errorTitle")) + "</h2><p>" + esc(e.message) + '</p><button class="primary-button" id="retry">' + esc(t("render.retry")) + "</button></div>";
@@ -6886,7 +6946,7 @@
     const courseParam = /^[a-z0-9-]{2,80}$/.test((new URLSearchParams(location.search).get("course") || "").trim().toLowerCase()) ? new URLSearchParams(location.search).get("course").trim().toLowerCase() : "";
     // ?book=<id>: a free full-text book opens in the reader, signed in or not.
     const bookParam = (new URLSearchParams(location.search).get("book") || "").trim().toLowerCase();
-    if (/^[a-z0-9-]{2,60}$/.test(bookParam)) setTimeout(() => openFreeBook(bookParam), 700);
+    if (!ROOM && /^[a-z0-9-]{2,60}$/.test(bookParam)) setTimeout(() => openFreeBook(bookParam), 700);
     // ?cert=<fr-stu-code>.<course>: the QR of a course certificate; the check opens over the app.
     const certParam = (new URLSearchParams(location.search).get("cert") || "").trim().toLowerCase();
     const certM = /^(fr-stu-[0-9a-f]{10})\.([a-z0-9-]{2,80})$/.exec(certParam);
@@ -6908,6 +6968,7 @@
       const q0 = new URLSearchParams(location.search), campParam = String(q0.get("utm_campaign") || q0.get("utm_content") || q0.get("p") || "").toLowerCase();
       guestFocus = APP === "resident" && (/^(youtube|yt|tiktok|tt|ig-bio|dosbol)([-_].*)?$/.test(srcParam.toLowerCase()) || /[-_]bio$/.test(srcParam.toLowerCase()) || /^link[-_]in[-_]bio$/.test(campParam));
       signedOut();
+      if (ROOM) return;
       // A link from a post opens what the post promised, not the general screen (owner 08.12: «ресторатор» led to 20 tiles, 0 sign-ups).
       try {
         if (profOpen) await profPreview(profOpen);

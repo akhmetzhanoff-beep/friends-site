@@ -38,12 +38,14 @@
     var href=a.getAttribute('href')||'',L=txt(a),S=secOf(a);
     if(/wa\.me|whatsapp/i.test(href)){var m='';try{m=decodeURIComponent((href.split('text=')[1]||'')).slice(0,180)}catch(_){}send('wa',{lbl:L,sec:S,v:m});return}
     if(/^tel:/.test(href)){send('tel',{lbl:L,sec:S});return}
-    if(/#pay|kaspi|pay/i.test(href)||/оплат|вступить|купить|тариф/i.test(L)){send('pay',{lbl:L,sec:S});return}
+    if(/#pay$/.test(href)){send('nav',{lbl:L});return} // only the way to the form
+    if(/kaspi|pay/i.test(href)||/оплат|вступить|купить|тариф/i.test(L)){send('pay',{lbl:L,sec:S});return}
     if(/\/app\/|\/live\/|\/download|apps\.apple|play\.google|\.apk/i.test(href)||/приложени|скачать/i.test(L)){send('app',{lbl:L,sec:S});return}
     if(a.tagName==='SUMMARY'){send('faq',{lbl:L});return}
     if(/^https?:/.test(href)&&href.indexOf(location.hostname)<0){send('out',{lbl:L,sec:S,v:href.slice(0,120)});return}
     if(/^#/.test(href)){send('nav',{lbl:L});return}
   },true);
+  addEventListener('fr:lead',function(){send('lead',{lbl:'Анкета отправлена'})}); // the server has stored the request
   var act=0,last=Date.now(),vis=!document.hidden;
   function tick(){if(vis){var n=Date.now();act+=Math.min(n-last,30000);last=n}}
   setInterval(tick,5000);

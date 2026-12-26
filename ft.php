@@ -8,7 +8,7 @@ $d = json_decode($raw, true);
 if (!is_array($d)) { http_response_code(204); exit; }
 $ua = substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 300);
 if ($ua === '' || preg_match('/bot|crawl|spider|headless|lighthouse|preview|monitor|curl|python|wget|scrapy/i', $ua)) { http_response_code(204); exit; }
-$ev = ['pv','sc','sec','wa','tel','pay','app','out','faq','nav','tm'];
+$ev = ['pv','sc','sec','wa','tel','pay','app','out','faq','nav','tm','lead'];
 if (!isset($d['e'], $d['sid']) || !in_array($d['e'], $ev, true)) { http_response_code(204); exit; }
 $o = ['t' => time()];
 foreach (['e','sid','vid','p','ref','src','med','camp','term','mt','gclid','w','h','lang','nw','v','sec','lbl'] as $k) {

@@ -27,6 +27,7 @@ if ($f && is_readable($f)) {
       case 'sec': $s['sec'][$o['lbl']??'']=1; break;
       case 'wa': $s['wa']++; break;
       case 'tel': $s['tel']++; break;
+      case 'lead': $s['lead']=($s['lead']??0)+1; break;
       case 'pay': $s['pay']=($s['pay']??0)+1; break;
       case 'app': $s['app']=($s['app']??0)+1; break;
     }
@@ -67,7 +68,7 @@ foreach ($S as $id=>$s) {
   $agg['hour'][(int)date('G',$s['t0'])]++; $dk=date('Y-m-d',$s['t0']);
   if(!isset($agg['day'][$dk])) $agg['day'][$dk]=['s'=>0,'c'=>0,'wa'=>0,'tel'=>0];
   $agg['day'][$dk]['s']++;
-  $c = ($s['wa']+$s['tel']+$s['pay'])>0; if($c){$conv++; $agg['day'][$dk]['c']++; inc($srcConv,$sr); if($a) inc($devConv,$a['dev']??'—');}
+  $c = ($s['wa']+$s['tel']+$s['pay']+($s['lead']??0))>0; if($c){$conv++; $agg['day'][$dk]['c']++; inc($srcConv,$sr); if($a) inc($devConv,$a['dev']??'—');}
   if($s['wa']){$waS++; $agg['day'][$dk]['wa']++;} if($s['tel']){$telS++; $agg['day'][$dk]['tel']++;} if($s['pay'])$zamS++; if($s['app'])$appS=($appS??0)+1;
   foreach($sc as $m=>$_) if($s['sc']>=$m) $sc[$m]++;
   if($s['tm']>0) $tms[]=$s['tm'];
@@ -154,7 +155,7 @@ a.lk{color:var(--ac)}
 <div class="c" style="margin-top:10px"><h2>Последние визиты</h2><div class="sc"><table><tr><th>Когда</th><th>Откуда</th><th>Устройство</th><th>Время</th><th>Листал</th><th>Что делал</th></tr>
 <?php uasort($S,function($a,$b){return $b['t0']<=>$a['t0'];}); $i=0; if(!$S) echo '<tr><td colspan="6" class="mu">Пока нет данных</td></tr>';
 foreach($S as $s){ if($i++>=60)break; $a=$s['a']??[]; $act='';
-  foreach($s['ev'] as $e){ $c=($e['e']==='wa'||$e['e']==='tel'||$e['e']==='pay'); $pre=['wa'=>'WhatsApp','tel'=>'Звонок','pay'=>'Оплата','app'=>'Приложение','out'=>'Ушёл по ссылке','faq'=>'Вопрос','nav'=>'Переход'][$e['e']]??$e['e']; $act.='<span class="tg'.($c?' c':'').'">'.h($pre.': '.($e['lbl']??'')).'</span>'; }
+  foreach($s['ev'] as $e){ $c=($e['e']==='wa'||$e['e']==='tel'||$e['e']==='pay'||$e['e']==='lead'); $pre=['wa'=>'WhatsApp','lead'=>'Заявка','tel'=>'Звонок','pay'=>'Оплата','app'=>'Приложение','out'=>'Ушёл по ссылке','faq'=>'Вопрос','nav'=>'Переход'][$e['e']]??$e['e']; $act.='<span class="tg'.($c?' c':'').'">'.h($pre.': '.($e['lbl']??'')).'</span>'; }
   echo '<tr><td>'.date('d.m H:i',$s['t0']).'</td><td>'.h(src($a)).(!empty($a['term'])?'<br><span class="mu">'.h($a['term']).'</span>':'').'</td><td>'.h(($a['dev']??'—').' · '.($a['os']??'')).'</td><td>'.($s['tm']?dur($s['tm']):'—').'</td><td>'.$s['sc'].' %</td><td>'.($act?:'<span class="mu">только смотрел</span>').'</td></tr>'; } ?>
 </table></div></div>
 

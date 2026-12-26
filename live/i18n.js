@@ -204,6 +204,8 @@
     "feat.blogger.text": "Для блогеров, которые рассказывают о Friends своей аудитории.",
     "access.eyebrow": "Доступ",
     "access.incl": "Что входит",
+    "access.later": "Что будет, когда встречи вернутся",
+    "access.onlineNow": "Сейчас можно вступить онлайн. Офлайн-встречи в эту цену не входят.",
     "access.wasNow": "Было {old} → стало {now}",
     "access.manual": "Оплата через Kaspi. Команда сверит платёж и откроет доступ вручную.",
     "access.allAlt": "Или сразу всё обучение:",
@@ -414,7 +416,7 @@
     "profile.firstName": "Имя",
     "showcase.title": "Лица Friends",
     "guestLib.title": "Тесты, курсы и книги",
-    "guestLib.text": "{profs} профессий, {courses} курсов и {books} книг в кратком пересказе. Часть книг озвучена, озвучка на русском. Первые уроки и тесты можно посмотреть бесплатно.",
+    "guestLib.text": "{profs|профессия|профессии|профессий}, {courses|курс|курса|курсов} и {books|книга|книги|книг} в кратком пересказе. Часть книг озвучена, озвучка на русском. Первые уроки и тесты можно посмотреть бесплатно.",
     "guestLib.profs": "Получить профессию",
     "guestLib.quizzes": "Пройти тест бесплатно",
     "guestLib.quiz.entrepreneur-potential": "Предпринимательский потенциал",
@@ -1227,7 +1229,7 @@
     "tests.selfText": "Результат покажет сильные стороны и подскажет, что делегировать.",
     "tests.hiringTitle": "Тесты для найма",
     "tests.hiringText": "Отправьте кандидату ссылку в WhatsApp — он пройдёт тест без регистрации, а результат увидите только вы.",
-    "tests.meta": "{n} вопросов · {minutes} мин",
+    "tests.meta": "{n|вопрос|вопроса|вопросов} · {minutes} мин",
     "tests.start": "Пройти тест",
     "tests.retake": "Пройти ещё раз",
     "tests.tryYourself": "Пройти самому",
@@ -1437,7 +1439,7 @@
     "view.adminLearningOrders.title": "Оплаты курсов",
     "view.adminLearningOrders.subtitle": "Заказы ИИ-академии от тех, кто ещё не резидент.",
     "academy.eyebrow": "Для тех, кто ещё не в Friends",
-    "academy.meta": "{courses} курсов · {lessons} уроков с тестами и сертификатами",
+    "academy.meta": "{courses|курс|курса|курсов} · {lessons|урок|урока|уроков} с тестами и сертификатами",
     "academy.buy": "Купить доступ за {price}",
     "academy.ordered": "Заказ создан. Оплатите по инструкции.",
     "academy.orderTitle": "Заказ {number} на {amount}",
@@ -1890,7 +1892,7 @@
     "lib.role.marketing": "Маркетинг",
     "lib.role.start": "Начинаю бизнес",
     "lib.collections": "Подборки под задачу",
-    "lib.books": "{n} книг",
+    "lib.books": "{n|книга|книги|книг}",
     "lib.col.sales": "Если упали продажи",
     "lib.col.team": "Первый найм и команда",
     "lib.col.money": "Деньги под контролем",
@@ -2396,9 +2398,9 @@
     "prof.title": "Получите профессию",
     "prof.text": "Выберите направление: курсы по порядку, книги и шаблоны в одном маршруте. Проходите уроки и получайте навык.",
     "prof.pill": "Профессия",
-    "prof.meta": "{courses} курсов · {books} книг",
+    "prof.meta": "{courses|курс|курса|курсов} · {books|книга|книги|книг}",
     "prof.metaCourses": "Курсов: {courses}",
-    "prof.cert": "{courses} курсов · сертификат Friends",
+    "prof.cert": "{courses|курс|курса|курсов} · сертификат Friends",
     "prof.all": "Все профессии",
     "prof.steps": "Курсы по порядку",
     "prof.books": "Книги для этой профессии",
@@ -3294,7 +3296,7 @@
     "fbooks.shelfGuest": "Бесплатные книги целиком: {n} шт., читать можно без входа",
     "fbooks.all": "Все",
     "fbooks.note": "Классика бизнеса и казахская литература в общественном достоянии: читаете полный текст бесплатно.",
-    "fbooks.heroTitle": "{n} книг целиком, бесплатно",
+    "fbooks.heroTitle": "{n|книга|книги|книг} целиком, бесплатно",
     "fbooks.continue": "Продолжить чтение",
     "fbooks.kk": "Казахская классика (на казахском)",
     "fbooks.t.money": "Деньги и богатство",
@@ -3338,7 +3340,7 @@
     "learn.section": "Курсы",
     "learn.sectionText": "Короткие практические уроки: читайте по одному в день и применяйте в своём бизнесе.",
     "learn.empty": "Курсы скоро появятся.",
-    "learn.meta": "{lessons} уроков · {minutes} мин",
+    "learn.meta": "{lessons|урок|урока|уроков} · {minutes} мин",
     "learn.minutes": "{minutes} мин чтения",
     "learn.progress": "Пройдено {done} из {total}",
     "learn.start": "Начать",
@@ -3713,6 +3715,8 @@
     "feat.blogger.text": "Friends туралы өз аудиториясына айтатын блогерлерге арналған.",
     "access.eyebrow": "Қолжетімділік",
     "access.incl": "Не кіреді",
+    "access.later": "Кездесулер қайта басталғанда не болады",
+    "access.onlineNow": "Қазір онлайн қосылуға болады. Офлайн кездесулер бұл бағаға кірмейді.",
     "access.wasNow": "Бұрын {old} → қазір {now}",
     "access.manual": "Kaspi арқылы төлеу. Команда төлемді тексеріп, қолжетімділікті қолмен ашады.",
     "access.allAlt": "Немесе бірден барлық оқу:",
@@ -7200,6 +7204,8 @@
     "feat.blogger.text": "For bloggers who tell their audience about Friends.",
     "access.eyebrow": "Access",
     "access.incl": "What is included",
+    "access.later": "What you get when the meetings are back",
+    "access.onlineNow": "You can join online now. Offline meetings are not part of this price.",
     "access.wasNow": "Was {old} → now {now}",
     "access.manual": "Payment via Kaspi. The team checks the payment and opens access by hand.",
     "access.allAlt": "Or all learning at once:",
@@ -10508,6 +10514,13 @@
   let current = detectLocale();
   const listeners = [];
 
+  /** Russian ending for a count: 1, 21, 151 курс; 2, 24 курса; 5, 11, 112 курсов. */
+  function ruForm(n, one, few, many) {
+    const m10 = Math.abs(n) % 10, m100 = Math.abs(n) % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    return m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+  }
+
   function t(key, params) {
     const dict = DICTIONARIES[current] || ru;
     let text = dict[key];
@@ -10515,8 +10528,9 @@
     if (text === undefined) text = en[key];
     if (text === undefined) return key;
     if (params) {
-      text = text.replace(/\{(\w+)\}/g, (match, name) =>
-        Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match);
+      // {n} puts the number in; {n|курс|курса|курсов} puts the number with the right Russian ending.
+      text = text.replace(/\{(\w+)(?:\|([^|{}]+)\|([^|{}]+)\|([^|{}]+))?\}/g, (match, name, one, few, many) =>
+        !Object.prototype.hasOwnProperty.call(params, name) ? match : String(params[name]) + (one ? " " + ruForm(params[name], one, few, many) : ""));
     }
     return text;
   }

@@ -518,7 +518,7 @@
       { k: "messages", ic: "chat", go: { view: "messages" }, members: true },
       { k: "market", ic: "percent", go: { view: "discounts" }, members: true },
       { k: "members", ic: "users", go: { view: "members" }, members: true },
-      { k: "brunch", ic: "coffee", go: { view: "events" }, resident: true, free: true, perks: 3 },
+      { k: "brunch", ic: "coffee", go: { view: "events" }, resident: true, free: true, perks: 3, paused: true },
       { k: "blogger", ic: "megaphone", go: { view: "partner-apply" } }]]];
   const featByKey = k => FEATURES.flatMap(g => g[1]).find(f => f.k === k);
   let featAccess = null; // signed in: { resident, tracks, learn } from the server; null = guest (everything locked shows the lock)
@@ -611,9 +611,9 @@
     const paid = !!main;
     const dlg = authDialog('<div class="paywall access-sheet"><p class="eyebrow">' + esc(t("access.eyebrow")) + "</p><h3>" + esc(name) + "</h3><p>" + esc(t("feat." + f.k + ".text")) + "</p>" +
       (f.resident ? '<p class="access-only">' + ic("lock", "ic-inline") + " " + esc(t("access.residentOnly")) + "</p>" : "") +
-      (perks ? '<h4>' + esc(t("access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
+      (perks ? '<h4>' + esc(t(f.paused ? "access.later" : "access.incl")) + '</h4><ul class="access-list">' + perks + "</ul>" : "") +
       (paid ? main + '<p class="muted access-manual">' + esc(t("access.manual")) + "</p>" + (allYearBox() ? '<p class="access-alt">' + esc(t("access.allAlt")) + "</p>" : "") + allYearBox().replace('class="primary-button learn-pay"', 'class="primary-button learn-pay" data-all') + '<p class="access-alt">' + esc(t("access.residentAlt")) + "</p>" : "") +
-      (f.paid === "ai" ? '<p class="access-alt">' + esc(t("access.aiYear")) + "</p>" : "") + residentBox() +
+      (f.paid === "ai" ? '<p class="access-alt">' + esc(t("access.aiYear")) + "</p>" : "") + (f.paused ? '<p class="access-alt">' + esc(t("access.onlineNow")) + "</p>" : "") + residentBox() +
       '<div class="auth-actions auth-actions-col">' + (!token() ? '<button type="button" class="' + (f.paid ? "outline-button" : "primary-button") + '" data-acc-try>' + esc(t(f.members || f.resident ? "guest.login" : f.paid ? "access.freePart" : "gift.cta")) + "</button>" : paid || f.free ? '<button type="button" class="outline-button" data-acc-try>' + esc(t("access.try")) + "</button>" : "") +
       '<button type="button" class="text-button" data-acc-x>' + esc(t("paywall.later")) + "</button></div></div>");
     dlg.q("[data-acc-x]").addEventListener("click", dlg.close);
@@ -940,6 +940,7 @@
     if (pendingAnswers && APP !== "admin") {
       testSlug = pendingAnswers.slug;
       try { testResult = await api("/v1/tests/" + encodeURIComponent(testSlug) + "/submit", { method: "POST", body: JSON.stringify({ answers: pendingAnswers.answers, locale: I18N.getLocale() }) }); } catch { testResult = null; }
+      if (testResult) dropTestDraft(testSlug, pendingAnswers.answers.length); // the server has them; otherwise they stay for another try
       pendingAnswers = null; active = "test";
     }
     await render(active);
@@ -1600,7 +1601,7 @@
     const get = async u => { try { return await (await fetch(u)).json(); } catch { return {}; } };
     const [books, courses, profs] = await Promise.all([get("covers/manifest.json"), get("covers-course/manifest.json"), get("professions.json"), loadFreeBooks()]);
     const panel = document.querySelector(".login-panel");
-    if (!panel || token()) return;
+    if (!panel || token() || document.querySelector(".guest-lib")) return; // the guest screen can be drawn twice in a row (a wrong link)
     const b = Object.entries(books), c = Object.entries(courses), pr = Array.isArray(profs) ? profs : [];
     if (!b.length && !c.length) return;
     const lang = ["kk", "en"].includes(I18N.getLocale()) ? I18N.getLocale() : "ru";
@@ -1639,7 +1640,7 @@
     if (!panel || token()) return;
     const c = document.querySelector(".guest-hero .login-counts");
     if (c && counts && counts.residents > 1) { c.textContent = t("showcase.counts", { n: counts.residents, ads: counts.ads }); c.hidden = false; }
-    if (!items.length) return;
+    if (!items.length || document.querySelector(".showcase")) return; // the guest screen can be drawn twice in a row (a wrong link)
     const box = document.createElement("section");
     box.className = "showcase";
     box.innerHTML = "<h3>" + esc(t("showcase.title")) + '</h3><p class="muted">' + esc(t("showcase.text")) + '</p><div class="showcase-grid">' +
@@ -6051,13 +6052,16 @@
   }
   // One question per screen (owner 09.12, T-0912d): «Вопрос 12 из 120», large answers, auto-advance,
   // «Назад», answers kept on the device so a closed tab continues from the first open question.
+  const testDraftKey = (slug, n) => "fr_test_" + (slug || "x") + "_" + n;
+  const dropTestDraft = (slug, n) => { try { localStorage.removeItem(testDraftKey(slug, n)); } catch { /* private mode */ } };
+  /** onSubmit returns "keep" when the result is not shown yet (a guest still has to enter the code): the saved answers stay on the device. */
   function wireRunner(test, onSubmit) {
     const form = document.querySelector("#test-form");
     const n = test.items.length;
     const qs = [...form.querySelectorAll(".test-q")];
     const btn = form.querySelector("button.primary-button");
     const count = document.querySelector("#test-count");
-    const key = "fr_test_" + (test.slug || "x") + "_" + n;
+    const key = testDraftKey(test.slug, n);
     const picked = i => form.querySelector('input[name="a' + i + '"]:checked');
     const save = () => { try { const a = {}; for (let i = 0; i < n; i++) { const c = picked(i); if (c) a[i] = c.value; } localStorage.setItem(key, JSON.stringify(a)); } catch { /* private mode: no autosave */ } };
     try { const a = JSON.parse(localStorage.getItem(key) || "{}"); Object.keys(a).forEach(i => { const el = form.querySelector('input[name="a' + Number(i) + '"][value="' + Number(a[i]) + '"]'); if (el) el.checked = true; }); } catch { /* ignore */ }
@@ -6100,7 +6104,7 @@
       const f = new FormData(form);
       const answers = test.items.map((_, i) => Number(f.get("a" + i)));
       btn.disabled = true;
-      try { await onSubmit(answers, f); try { localStorage.removeItem(key); } catch { /* ignore */ } } catch (x) { status(x.message, true); btn.disabled = false; }
+      try { if (await onSubmit(answers, f) === "keep") btn.disabled = false; else dropTestDraft(test.slug, n); } catch (x) { status(x.message, true); btn.disabled = false; }
     });
   }
 
@@ -6190,7 +6194,7 @@
     const tdef = await api("/v1/tests/" + encodeURIComponent(testSlug));
     content.innerHTML = back + runnerHtml(tdef) + (testSlug === "strengths" ? gallupNote() : "");
     wireRunner(tdef, async answers => {
-      if (!token()) { const slug = testSlug; giftOffer(t("gift.test", { title: tx(tdef.title) }), () => { pendingAnswers = { slug, answers }; }); return; }
+      if (!token()) { const slug = testSlug; giftOffer(t("gift.test", { title: tx(tdef.title) }), () => { pendingAnswers = { slug, answers }; }); return "keep"; }
       testResult = await api("/v1/tests/" + encodeURIComponent(testSlug) + "/submit", { method: "POST", body: JSON.stringify({ answers, locale: I18N.getLocale() }) });
       await render("test");
       window.scrollTo(0, 0);

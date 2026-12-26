@@ -1558,3 +1558,5 @@ html[data-theme="dark"][data-palette="sunset"] .nav-item.active,html[data-theme=
 /* 26.12: /live/ is a closed door for guests and a small course room for buyers */
 .room-closed .sidebar,.room-closed .welcome{display:none}.room-closed .app-shell{display:block}.room-closed .main{margin-left:0}
 .room-panel{max-width:560px;margin:0 auto 14px;text-align:left}.room-panel .primary-button,.room-panel .outline-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.room-closed .palette-btn{display:none}.room-closed .primary-button,.room-closed .lang-option.active{background:#0b3d2e!important;border-color:#0b3d2e!important;color:#fff!important}.room-closed .outline-button{border:1px solid #0b3d2e!important;color:var(--fb-text)!important;background:transparent!important}.room-closed .brand-dot{color:#0b3d2e!important}html[data-theme="dark"] .room-closed .outline-button{border-color:#5fae8f!important}
+.main .card-cta+.course-grid,.main .card-cta+*{margin-top:12px}

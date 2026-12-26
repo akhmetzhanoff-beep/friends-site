@@ -41,8 +41,9 @@ $fh = @fopen($file, 'a');
 if (!$fh) { http_response_code(500); exit('storage error'); }
 flock($fh, LOCK_EX);
 if ($new) { fwrite($fh, "\xEF\xBB\xBF"); fputcsv($fh, ['Дата', 'Имя', 'WhatsApp', 'Бизнес', 'Источник', 'Страница', 'Метка', 'Город', 'БИН или ИИН', 'Соцсеть'], ';'); }
-fputcsv($fh, $row, ';');
+$put = fputcsv($fh, $row, ';'); $put = $put && fflush($fh);
 flock($fh, LOCK_UN); fclose($fh);
+if (!$put) { http_response_code(500); exit('storage error'); } // the disk is full: the form then offers WhatsApp instead of saying the request is accepted
 $to = @trim((string)@file_get_contents($dir . '/notify-email.txt'));
 if ($to && filter_var($to, FILTER_VALIDATE_EMAIL)) {
   @mail($to, '=?UTF-8?B?' . base64_encode('Новая заявка Friends: ' . $name) . '?=',

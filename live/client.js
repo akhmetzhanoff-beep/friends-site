@@ -1443,9 +1443,19 @@
     draw();
   }
 
+  /** The admin app for someone who is not signed in: only the way in, no showcase and no prices. */
+  function adminDoor() {
+    authBar();
+    document.body.classList.add("room-closed");
+    title.textContent = t("login.sms");
+    content.innerHTML = '<div class="empty-panel room-panel"><h2>Friends Admin</h2><div class="receipt-actions"><button type="button" class="primary-button" id="room-login">' + esc(t("login.sms")) + "</button></div></div>";
+    document.querySelector("#room-login")?.addEventListener("click", () => login());
+  }
+
   function signedOut() {
     roomCache = null;
     if (ROOM) return roomClosed(false);
+    return adminDoor();
     authBar();
     setHeading("overview"); document.querySelector(".welcome")?.classList.add("is-compact"); // the guest page opens with its own headline
     setTimeout(() => { expertInviteBanner(); inviteBanner(); }, 0);
@@ -1602,7 +1612,7 @@
       status(e.message, true);
     }
   }
-  const isGuestPreview = view => !ROOM && !token() && APP === "resident" && ((view === "course" && !!learnCourse) || (view === "lesson" && !!learnLesson) || (view === "test" && !!testSlug));
+  const isGuestPreview = view => false && !token() && APP === "resident" && ((view === "course" && !!learnCourse) || (view === "lesson" && !!learnLesson) || (view === "test" && !!testSlug));
   const courseGift = title => /^mini-mba/.test(String(learnCourse || "")) ? t("gift.mba") : t(/^book-/.test(String(learnCourse || "")) ? "gift.book" : "gift.course", { title });
   /** The gift at the end of a course preview: after the number the same course opens. */
   var guestProf = null; // { id, what }: the guest came to this course from a profession route (Mini-MBA and others)
@@ -6864,7 +6874,8 @@
       if (a && !a.has && !["settings", "profile"].includes(active)) { roomClosed(true); return; }
       document.body.classList.remove("room-closed");
     }
-    if (!token()) { await signedOut(); if (["learn", "books", "course", "lesson", "professions", "tests", "templates", "recordings"].includes(view)) openGuestLib(); else if (navBlock(active) === "me") document.querySelector("#guest-login")?.click(); else if (GUEST_SHEET[active]) { const f = featByKey(GUEST_SHEET[active]); active = "overview"; await accessSheet(f); } else if (active !== "overview") { const d = document.querySelector(".feat-all")?.closest("details"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } } return; }
+    if (!token()) { await signedOut(); return; } // the guest showcase left the site on 26.12
+    document.body.classList.remove("room-closed");
     authBar();
     viewAsChip();
     if (APP === "admin" && !isStaff(await loadRoles())) { noAdminAccess(); return; }
@@ -6968,7 +6979,7 @@
       const q0 = new URLSearchParams(location.search), campParam = String(q0.get("utm_campaign") || q0.get("utm_content") || q0.get("p") || "").toLowerCase();
       guestFocus = APP === "resident" && (/^(youtube|yt|tiktok|tt|ig-bio|dosbol)([-_].*)?$/.test(srcParam.toLowerCase()) || /[-_]bio$/.test(srcParam.toLowerCase()) || /^link[-_]in[-_]bio$/.test(campParam));
       signedOut();
-      if (ROOM) return;
+      return;
       // A link from a post opens what the post promised, not the general screen (owner 08.12: «ресторатор» led to 20 tiles, 0 sign-ups).
       try {
         if (profOpen) await profPreview(profOpen);
